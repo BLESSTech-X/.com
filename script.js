@@ -181,13 +181,13 @@ function renderServices(services) {
     const image = safe(s.image || brandLogo);
     const category = safe(s.category || 'all');
     const badge = s.badge ? safe(s.badge) : 'Digital service';
-    const shareUrl = new URL('service.html?id=' + encodeURIComponent(s.id), location.href).href;
+    const shareUrl = new URL('services/' + encodeURIComponent(s.id) + '/', location.href).href;
     const waMessage = encodeURIComponent('Hello AEmet Systems! I am interested in: ' + s.title + '. Please tell me what is included and how to get started.');
     return `
     <article class="service-card service-post-card" data-category="${category}" data-search="${(String(s.title||'')+' '+String(s.description||'')).toLowerCase().replace(/&/g,'&amp;').replace(/"/g,'&quot;')}">
       <div class="service-post-head">
         <img class="service-post-avatar" src="${safe(brandLogo)}" alt="AEmet Systems" loading="lazy">
-        <div class="service-post-author"><strong>AEmet Systems<span>-X</span></strong><small><i class="fas fa-check-circle" aria-hidden="true"></i> Digital solutions · Zambia</small></div>
+        <div class="service-post-author"><strong>AEmet Systems</strong><small><i class="fas fa-check-circle" aria-hidden="true"></i> Digital solutions · Zambia</small></div>
         <span class="service-post-tag">${badge}</span>
       </div>
       <div class="service-post-copy">
@@ -214,7 +214,7 @@ function renderServices(services) {
   }).join('');
 }
 function serviceShareUrl(id) {
-  return new URL('service.html?id=' + encodeURIComponent(id), location.href).href;
+  return new URL('services/' + encodeURIComponent(id) + '/', location.href).href;
 }
 async function copyServiceLink(id) {
   const s = (SITE_DATA?.services || []).find(x => x.id === id);
@@ -298,7 +298,7 @@ function openServiceModal(id, fromHash = false) {
 async function shareService(id) {
   const s = (SITE_DATA?.services || []).find(x => x.id === id);
   if (!s) return;
-  const url = location.origin + location.pathname.replace(/[^/]*$/, 'service.html') + '?id=' + encodeURIComponent(id);
+  const url = location.origin + location.pathname.replace(/[^/]*$/, 'services/' + encodeURIComponent(id) + '/');
   const payload = { title: s.title + ' | AEmet Systems', text: s.description || 'Explore this AEmet Systems service.', url };
   try {
     if (navigator.share) await navigator.share(payload);
