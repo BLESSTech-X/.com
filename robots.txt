@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://blesstech-x.pages.dev/sitemap.xml
+Sitemap: https://aemetsys.pages.dev/sitemap.xml
