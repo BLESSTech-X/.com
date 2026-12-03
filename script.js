@@ -194,12 +194,12 @@ function renderServices(services) {
         <h3>${title}</h3>
         <p>${description}</p>
       </div>
-      <a class="service-post-image-link" href="service.html?id=${encodeURIComponent(s.id)}" aria-label="View details for ${title}">
+      <a class="service-post-image-link" href="/services/${encodeURIComponent(s.id)}/" aria-label="View details for ${title}">
         <img class="service-post-image" src="${image}" alt="${title}" loading="lazy" onerror="this.onerror=null;this.src='${safe(brandLogo)}';">
       </a>
       <div class="service-post-offer">
         <div><span class="service-post-price-label">STARTING PRICE</span><div class="service-price">${price}</div></div>
-        <a class="service-post-details" href="service.html?id=${encodeURIComponent(s.id)}">Details <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+        <a class="service-post-details" href="/services/${encodeURIComponent(s.id)}/">Details <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
       </div>
       <div class="service-post-actions" aria-label="Share this service">
         <button type="button" onclick="shareService('${id}')" aria-label="Share ${title}" title="Share service"><i class="fas fa-share-nodes" aria-hidden="true"></i><span>Share</span></button>
