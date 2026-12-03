@@ -298,7 +298,7 @@ function openServiceModal(id, fromHash = false) {
 async function shareService(id) {
   const s = (SITE_DATA?.services || []).find(x => x.id === id);
   if (!s) return;
-  const url = location.origin + location.pathname.replace(/[^/]*$/, 'services/' + encodeURIComponent(id) + '/');
+  const url = location.origin + '/services/' + encodeURIComponent(id) + '/';
   const payload = { title: s.title + ' | AEmet Systems', text: s.description || 'Explore this AEmet Systems service.', url };
   try {
     if (navigator.share) await navigator.share(payload);
