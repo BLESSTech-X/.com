@@ -1,0 +1,163 @@
+import { signSession,verifySession,verifyPassword,json,cookie,clearCookie,id,audit } from "../_lib/security.js";
+
+const COLLECTIONS=new Set(["leads","clients","projects","documents","tasks","campaigns","expenses","income","automations","notes","activities"]);
+const now=()=>new Date().toISOString();
+const safeText=(v,max=500)=>String(v??"").trim().slice(0,max);
+const parse=(v,fallback={})=>{try{return JSON.parse(v)}catch{return fallback}};
+const getSession=async(req,env)=>{const t=(req.headers.get("Cookie")||"").split(";").map(x=>x.trim()).find(x=>x.startsWith("aemet_session="))?.slice(14);return verifySession(t,env.AUTH_SECRET)};
+const originOK=req=>{const origin=req.headers.get("Origin");return !origin||origin===new URL(req.url).origin};
+async function githubToken(env){
+  const appId=env.GITHUB_APP_ID,installation=env.GITHUB_INSTALLATION_ID,privateKey=env.GITHUB_APP_PRIVATE_KEY;
+  if(!appId||!installation||!privateKey) throw new Error("GitHub App credentials are not configured");
+  const b64=o=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/=/g,"").replace(/\+/g,"-").replace(/\//g,"_");
+  const pem=privateKey.replace(/\\n/g,"\n").replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----|\s/g,"");
+  const der=Uint8Array.from(atob(pem),c=>c.charCodeAt(0));
+  const key=await crypto.subtle.importKey("pkcs8",der,{name:"RSASSA-PKCS1-v1_5",hash:"SHA-256"},false,["sign"]);
+  const iat=Math.floor(Date.now()/1000)-30, header=b64({alg:"RS256",typ:"JWT"}), body=b64({iss:appId,iat,exp:iat+540});
+  const unsigned=header+"."+body, sig=await crypto.subtle.sign("RSASSA-PKCS1-v1_5",key,new TextEncoder().encode(unsigned));
+  const jwt=unsigned+"."+btoa(String.fromCharCode(...new Uint8Array(sig))).replace(/=/g,"").replace(/\+/g,"-").replace(/\//g,"_");
+  const r=await fetch("https://api.github.com/app/installations/"+installation+"/access_tokens",{method:"POST",headers:{authorization:"Bearer "+jwt,accept:"application/vnd.github+json","x-github-api-version":"2022-11-28","user-agent":"AEmet-Command-Centre"}});
+  if(!r.ok) throw new Error("GitHub installation token request failed ("+r.status+")");
+  return (await r.json()).token;
+}
+async function githubRequest(env,path,options={}){
+  const token=await githubToken(env);
+  const r=await fetch("https://api.github.com/repos/BLESSTech-X/.com"+path,{...options,headers:{authorization:"Bearer "+token,accept:"application/vnd.github+json","content-type":"application/json","x-github-api-version":"2022-11-28","user-agent":"AEmet-Command-Centre",...(options.headers||{})}});
+  const data=await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(data.message||"GitHub request failed ("+r.status+")");
+  return data;
+}
+function decodeBase64(s){const bin=atob(s.replace(/\n/g,""));const bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));return new TextDecoder().decode(bytes)}
+function encodeBase64(s){const bytes=new TextEncoder().encode(s);let bin="";for(let i=0;i<bytes.length;i+=0x8000)bin+=String.fromCharCode(...bytes.subarray(i,i+0x8000));return btoa(bin)}
+async function contentRead(env){
+  const f=await githubRequest(env,"/contents/data.json?ref=main");
+  return {data:JSON.parse(decodeBase64(f.content)),sha:f.sha};
+}
+async function contentWrite(env,data,sha,message){
+  const content=JSON.stringify(data,null,2)+"\n";
+  return githubRequest(env,"/contents/data.json",{method:"PUT",body:JSON.stringify({message:message||"Update AEmet website content from Command Centre",content:encodeBase64(content),sha,branch:"main"})});
+}
+async function api(context){
+  const {request,env}=context, url=new URL(request.url), parts=(context.params.path||[]).filter(Boolean);
+  const route=parts.join("/"), method=request.method;
+  if(route==="health"&&method==="GET") return json({ok:true,service:"AEmet Command Centre API",time:now(),database:!!env.DB,media:!!env.MEDIA,authConfigured:!!(env.AUTH_SECRET&&env.ADMIN_EMAIL&&env.ADMIN_PASSWORD_HASH),githubConfigured:!!(env.GITHUB_APP_ID&&env.GITHUB_INSTALLATION_ID&&env.GITHUB_APP_PRIVATE_KEY)});
+  if(route==="auth/login"&&method==="POST"){
+    if(!originOK(request)) return json({error:"Invalid request origin"},403);
+    if(!env.AUTH_SECRET||!env.ADMIN_EMAIL||!env.ADMIN_PASSWORD_HASH) return json({error:"Authentication is not configured yet. Add the required Cloudflare secrets first."},503);
+    if(!env.DB) return json({error:"Database binding DB is missing. Apply the database migration and add the binding."},503);
+    const ip=request.headers.get("CF-Connecting-IP")||"unknown", key="login:"+ip, time=Math.floor(Date.now()/60000);
+    const rate=await env.DB.prepare("SELECT attempts,window_started_at FROM rate_limits WHERE key=?").bind(key).first();
+    if(rate&&rate.window_started_at===time&&rate.attempts>=8) return json({error:"Too many attempts. Wait one minute and try again."},429);
+    await env.DB.prepare("INSERT INTO rate_limits(key,attempts,window_started_at) VALUES(?,1,?) ON CONFLICT(key) DO UPDATE SET attempts=CASE WHEN window_started_at=excluded.window_started_at THEN attempts+1 ELSE 1 END,window_started_at=excluded.window_started_at").bind(key,time).run();
+    const input=await request.json().catch(()=>({}));
+    const email=safeText(input.email,254).toLowerCase(), password=String(input.password||"");
+    const valid=email===String(env.ADMIN_EMAIL).toLowerCase()&&await verifyPassword(password,env.ADMIN_PASSWORD_HASH);
+    if(!valid) return json({error:"Email or password is incorrect."},401);
+    await env.DB.prepare("DELETE FROM rate_limits WHERE key=?").bind(key).run();
+    const token=await signSession({email,role:"owner",exp:Date.now()+12*60*60*1000},env.AUTH_SECRET);
+    await audit(env.DB,email,"auth.login",null,null,"Owner signed in");
+    return json({ok:true,user:{email,role:"owner"}},200,{"set-cookie":cookie("aemet_session",token,43200)});
+  }
+  if(route==="auth/logout"&&method==="POST"){
+    const s=await getSession(request,env); if(s&&env.DB) await audit(env.DB,s.email,"auth.logout");
+    return json({ok:true},200,{"set-cookie":clearCookie("aemet_session")});
+  }
+  const session=await getSession(request,env);
+  if(!session) return json({error:"Authentication required",code:"AUTH_REQUIRED"},401);
+  if(!env.DB) return json({error:"Database binding DB is not configured."},503);
+  if(route==="auth/me"&&method==="GET") return json({ok:true,user:{email:session.email,role:session.role}});
+  if(route==="content"&&method==="GET"){
+    try{const x=await contentRead(env);return json({ok:true,data:x.data,sha:x.sha,source:"GitHub main"});}
+    catch(e){return json({error:e.message,code:"GITHUB_NOT_READY"},503);}
+  }
+  if(route==="content"&&method==="PUT"){
+    if(!originOK(request)) return json({error:"Invalid request origin"},403);
+    const input=await request.json().catch(()=>({}));
+    if(!input.data||typeof input.data!=="object"||Array.isArray(input.data)) return json({error:"Content must be a JSON object."},400);
+    if(!input.sha) return json({error:"Missing content version SHA. Reload before saving."},409);
+    try{const result=await contentWrite(env,input.data,input.sha,safeText(input.message,120)||"Update website content in Command Centre");await audit(env.DB,session.email,"content.publish","website","data.json","Published website content to main");return json({ok:true,commit:result.commit?.sha||null,contentUrl:result.content?.html_url||null});}
+    catch(e){return json({error:e.message,code:"PUBLISH_FAILED"},409);}
+  }
+  if(route==="integrations"&&method==="GET") return json({items:[
+    {id:"github",name:"GitHub App",configured:!!(env.GITHUB_APP_ID&&env.GITHUB_INSTALLATION_ID&&env.GITHUB_APP_PRIVATE_KEY),purpose:"Publish approved website content to main"},
+    {id:"database",name:"Cloudflare D1",configured:!!env.DB,purpose:"Business records and audit history"},
+    {id:"media",name:"Cloudflare R2",configured:!!env.MEDIA,purpose:"Media asset storage"},
+    {id:"analytics",name:"Google Analytics 4",configured:!!(env.GA4_PROPERTY_ID&&env.GOOGLE_SERVICE_ACCOUNT_JSON),purpose:"Website traffic and conversion reporting"},
+    {id:"search",name:"Google Search Console",configured:!!(env.GSC_SITE_URL&&env.GOOGLE_SERVICE_ACCOUNT_JSON),purpose:"Search performance and indexing"},
+    {id:"email",name:"Email delivery",configured:!!env.EMAIL_API_KEY,purpose:"Notifications and document delivery"},
+    {id:"meta",name:"Meta platforms",configured:!!env.META_ACCESS_TOKEN,purpose:"Social publishing and reporting"},
+    {id:"tiktok",name:"TikTok",configured:!!env.TIKTOK_ACCESS_TOKEN,purpose:"Social publishing and reporting"}
+  ]});
+  if(route==="analytics"&&method==="GET") return json({connected:!!(env.GA4_PROPERTY_ID&&env.GOOGLE_SERVICE_ACCOUNT_JSON),searchConnected:!!(env.GSC_SITE_URL&&env.GOOGLE_SERVICE_ACCOUNT_JSON),message:"Analytics adapters are ready for credentials. No sample figures are shown as live data.",metrics:null});
+  if(route==="audit"&&method==="GET"){
+    const rows=await env.DB.prepare("SELECT * FROM audit_logs ORDER BY created_at DESC LIMIT 100").all();return json({items:rows.results||[]});
+  }
+  if(route==="media"&&method==="GET"){
+    const rows=await env.DB.prepare("SELECT * FROM media_assets ORDER BY created_at DESC LIMIT 200").all();return json({items:rows.results||[]});
+  }
+  if(route==="media"&&method==="POST"){
+    if(!env.MEDIA) return json({error:"R2 bucket binding MEDIA is not configured."},503);
+    const form=await request.formData(), file=form.get("file");
+    if(!file||typeof file.arrayBuffer!=="function") return json({error:"Choose a file to upload."},400);
+    if(file.size>10*1024*1024) return json({error:"Maximum upload size is 10 MB."},413);
+    if(!/^image\/(jpeg|png|webp|gif|svg\+xml)$/.test(file.type)) return json({error:"Only JPG, PNG, WebP, GIF and SVG images are supported."},415);
+    const assetId=id("med"), ext=(file.name.split(".").pop()||"img").toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,8), key="uploads/"+assetId+"."+ext;
+    await env.MEDIA.put(key,file.stream(),{httpMetadata:{contentType:file.type}});
+    await env.DB.prepare("INSERT INTO media_assets(id,filename,content_type,object_key,size_bytes,created_at) VALUES(?,?,?,?,?,?)").bind(assetId,safeText(file.name,180),file.type,key,file.size,now()).run();
+    await audit(env.DB,session.email,"media.upload","media",assetId,file.name);
+    return json({ok:true,item:{id:assetId,filename:file.name,key,size:file.size,url:"/api/media/"+assetId}});
+  }
+  if(parts[0]==="media"&&parts.length===2&&method==="GET"){
+    const row=await env.DB.prepare("SELECT * FROM media_assets WHERE id=?").bind(parts[1]).first();
+    if(!row||!env.MEDIA) return json({error:"Media asset not found."},404);
+    const obj=await env.MEDIA.get(row.object_key); if(!obj) return json({error:"Media object missing."},404);
+    return new Response(obj.body,{headers:{"content-type":row.content_type,"cache-control":"private, max-age=300","content-length":String(row.size_bytes),"x-content-type-options":"nosniff"}});
+  }
+  if(parts[0]==="records"&&(parts.length===2||parts.length===3)){
+    const collection=parts[1];
+    if(!COLLECTIONS.has(collection)) return json({error:"Unknown collection."},404);
+    if(parts.length===2&&method==="GET"){
+      const rows=await env.DB.prepare("SELECT id,title,status,data_json,created_at,updated_at FROM records WHERE collection=? ORDER BY updated_at DESC LIMIT 500").bind(collection).all();
+      return json({items:(rows.results||[]).map(r=>({...r,data:parse(r.data_json)}))});
+    }
+    if(parts.length===2&&method==="POST"){
+      if(!originOK(request)) return json({error:"Invalid request origin"},403);
+      const input=await request.json().catch(()=>({})), data=input.data||{};
+      if(typeof data!=="object"||Array.isArray(data)) return json({error:"Record data must be an object."},400);
+      const rid=id(collection.slice(0,3)), title=safeText(data.title||data.name||data.client_name||data.subject||data.number||"Untitled",180), status=safeText(data.status||"active",40), stamp=now();
+      await env.DB.prepare("INSERT INTO records(id,collection,title,status,data_json,created_at,updated_at) VALUES(?,?,?,?,?,?,?)").bind(rid,collection,title,status,JSON.stringify(data),stamp,stamp).run();
+      await audit(env.DB,session.email,"record.create",collection,rid,title);
+      return json({ok:true,item:{id:rid,collection,title,status,data,created_at:stamp,updated_at:stamp}},201);
+    }
+    if(parts.length===3){
+      const rid=parts[2], row=await env.DB.prepare("SELECT * FROM records WHERE id=? AND collection=?").bind(rid,collection).first();
+      if(!row) return json({error:"Record not found."},404);
+      if(method==="GET") return json({item:{...row,data:parse(row.data_json)}});
+      if(method==="PUT"){
+        if(!originOK(request)) return json({error:"Invalid request origin"},403);
+        const input=await request.json().catch(()=>({})), data=input.data||{};
+        if(typeof data!=="object"||Array.isArray(data)) return json({error:"Record data must be an object."},400);
+        const title=safeText(data.title||data.name||data.client_name||data.subject||data.number||row.title,180), status=safeText(data.status||row.status,40), stamp=now();
+        await env.DB.prepare("UPDATE records SET title=?,status=?,data_json=?,updated_at=? WHERE id=? AND collection=?").bind(title,status,JSON.stringify(data),stamp,rid,collection).run();
+        await audit(env.DB,session.email,"record.update",collection,rid,title);
+        return json({ok:true,item:{id:rid,collection,title,status,data,updated_at:stamp}});
+      }
+      if(method==="DELETE"){
+        await env.DB.prepare("DELETE FROM records WHERE id=? AND collection=?").bind(rid,collection).run();
+        await audit(env.DB,session.email,"record.delete",collection,rid,row.title);
+        return json({ok:true});
+      }
+    }
+  }
+  if(route==="documents/next-number"&&method==="POST"){
+    const input=await request.json().catch(()=>({})), prefix=["QUO","INV","REC","CTR"].includes(input.prefix)?input.prefix:"QUO";
+    await env.DB.prepare("INSERT OR IGNORE INTO document_sequences(prefix,next_number) VALUES(?,1)").bind(prefix).run();
+    const row=await env.DB.prepare("SELECT next_number FROM document_sequences WHERE prefix=?").bind(prefix).first();
+    await env.DB.prepare("UPDATE document_sequences SET next_number=next_number+1 WHERE prefix=?").bind(prefix).run();
+    return json({number:prefix+"-"+String(row.next_number).padStart(4,"0")});
+  }
+  return json({error:"API route not found.",route},404);
+}
+export async function onRequest(context){
+  try{return await api(context)}catch(e){return json({error:e.message||"Unexpected server error."},500)}
+}
