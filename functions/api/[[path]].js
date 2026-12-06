@@ -65,6 +65,7 @@ async function api(context){
   }
   const session=await getSession(request,env);
   if(!session) return json({error:"Authentication required",code:"AUTH_REQUIRED"},401);
+  if(["POST","PUT","PATCH","DELETE"].includes(method)&&!originOK(request)) return json({error:"Invalid request origin"},403);
   if(!env.DB) return json({error:"Database binding DB is not configured."},503);
   if(route==="auth/me"&&method==="GET") return json({ok:true,user:{email:session.email,role:session.role}});
   if(route==="content"&&method==="GET"){
