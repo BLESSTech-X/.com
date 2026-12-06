@@ -85,6 +85,15 @@ async function searchConsoleReport(env,range){
   const totals=(data.rows||[]).reduce((a,r)=>({clicks:a.clicks+(r.clicks||0),impressions:a.impressions+(r.impressions||0)}),{clicks:0,impressions:0});
   return {totals,queries:(data.rows||[]).map(r=>({query:r.keys?.[0]||"",clicks:r.clicks||0,impressions:r.impressions||0,ctr:r.ctr||0,position:r.position||0}))};
 }
+async function sendBrevoEmail(env,{to,subject,htmlContent,textContent}){
+  if(!env.EMAIL_API_KEY||!env.EMAIL_FROM_ADDRESS) throw new Error("Brevo email credentials or sender address are not configured");
+  const recipients=(Array.isArray(to)?to:[to]).map(x=>String(x||"").trim()).filter(Boolean);
+  if(!recipients.length||recipients.length>5||recipients.some(x=>!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(x))) throw new Error("Provide between one and five valid recipient email addresses");
+  const response=await fetch("https://api.brevo.com/v3/smtp/email",{method:"POST",headers:{"api-key":env.EMAIL_API_KEY,"content-type":"application/json","accept":"application/json"},body:JSON.stringify({sender:{name:env.EMAIL_FROM_NAME||"AEmet Systems",email:env.EMAIL_FROM_ADDRESS},to:recipients.map(email=>({email})),subject:String(subject||"AEmet Systems notification").slice(0,180),htmlContent:String(htmlContent||"").slice(0,30000),textContent:String(textContent||"").slice(0,10000)})});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok) throw new Error(data.message||"Email provider rejected the message");
+  return data;
+}
 function decodeBase64(s){const bin=atob(s.replace(/\n/g,""));const bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));return new TextDecoder().decode(bytes)}
 function encodeBase64(s){const bytes=new TextEncoder().encode(s);let bin="";for(let i=0;i<bytes.length;i+=0x8000)bin+=String.fromCharCode(...bytes.subarray(i,i+0x8000));return btoa(bin)}
 async function contentRead(env){
@@ -137,6 +146,14 @@ async function api(context){
     if(!input.sha) return json({error:"Missing content version SHA. Reload before saving."},409);
     try{const result=await contentWrite(env,input.data,input.sha,safeText(input.message,120)||"Update website content in Command Centre");await audit(env.DB,session.email,"content.publish","website","data.json","Published website content to main");return json({ok:true,commit:result.commit?.sha||null,contentUrl:result.content?.html_url||null});}
     catch(e){return json({error:e.message,code:"PUBLISH_FAILED"},409);}
+  }
+  if(route==="notifications/email"&&method==="POST"){
+    const input=await request.json().catch(()=>({}));
+    try{
+      const result=await sendBrevoEmail(env,{to:input.to,subject:input.subject,htmlContent:input.htmlContent,textContent:input.textContent});
+      await audit(env.DB,session.email,"notification.email",null,null,"Email sent to "+(Array.isArray(input.to)?input.to.join(","):input.to));
+      return json({ok:true,messageId:result.messageId||null});
+    }catch(e){return json({error:e.message},503);}
   }
   if(route==="integrations"&&method==="GET") return json({items:[
     {id:"github",name:"GitHub App",configured:!!(env.GITHUB_APP_ID&&env.GITHUB_INSTALLATION_ID&&env.GITHUB_APP_PRIVATE_KEY),purpose:"Publish approved website content to main"},
@@ -194,6 +211,9 @@ async function api(context){
       const rid=id(collection.slice(0,3)), title=safeText(data.title||data.name||data.client_name||data.subject||data.number||"Untitled",180), status=safeText(data.status||"active",40), stamp=now();
       await env.DB.prepare("INSERT INTO records(id,collection,title,status,data_json,created_at,updated_at) VALUES(?,?,?,?,?,?,?)").bind(rid,collection,title,status,JSON.stringify(data),stamp,stamp).run();
       await audit(env.DB,session.email,"record.create",collection,rid,title);
+      if(collection==="leads"&&env.LEAD_NOTIFY_EMAIL&&env.EMAIL_API_KEY&&env.EMAIL_FROM_ADDRESS){
+        try{await sendBrevoEmail(env,{to:env.LEAD_NOTIFY_EMAIL,subject:"New AEmet enquiry: "+title,textContent:"A new enquiry has been recorded. Contact: "+safeText(data.name,120)+". Business: "+safeText(data.business,120)+". Service: "+safeText(data.service,120)+". Phone: "+safeText(data.phone,80)+"."});}catch(e){await audit(env.DB,"system","notification.failed","leads",rid,e.message);}
+      }
       return json({ok:true,item:{id:rid,collection,title,status,data,created_at:stamp,updated_at:stamp}},201);
     }
     if(parts.length===3){
