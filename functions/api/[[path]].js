@@ -59,6 +59,7 @@ async function api(context){
     return json({ok:true,user:{email,role:"owner"}},200,{"set-cookie":cookie("aemet_session",token,43200)});
   }
   if(route==="auth/logout"&&method==="POST"){
+    if(!originOK(request)) return json({error:"Invalid request origin"},403);
     const s=await getSession(request,env); if(s&&env.DB) await audit(env.DB,s.email,"auth.logout");
     return json({ok:true},200,{"set-cookie":clearCookie("aemet_session")});
   }
@@ -105,7 +106,7 @@ async function api(context){
     await env.MEDIA.put(key,file.stream(),{httpMetadata:{contentType:file.type}});
     await env.DB.prepare("INSERT INTO media_assets(id,filename,content_type,object_key,size_bytes,created_at) VALUES(?,?,?,?,?,?)").bind(assetId,safeText(file.name,180),file.type,key,file.size,now()).run();
     await audit(env.DB,session.email,"media.upload","media",assetId,file.name);
-    return json({ok:true,item:{id:assetId,filename:file.name,key,size:file.size,url:"/api/media/"+assetId}});
+    return json({ok:true,item:{id:assetId,filename:file.name,key,size:file.size,url:"/media/"+assetId}});
   }
   if(parts[0]==="media"&&parts.length===2&&method==="GET"){
     const row=await env.DB.prepare("SELECT * FROM media_assets WHERE id=?").bind(parts[1]).first();
@@ -152,9 +153,8 @@ async function api(context){
   if(route==="documents/next-number"&&method==="POST"){
     const input=await request.json().catch(()=>({})), prefix=["QUO","INV","REC","CTR"].includes(input.prefix)?input.prefix:"QUO";
     await env.DB.prepare("INSERT OR IGNORE INTO document_sequences(prefix,next_number) VALUES(?,1)").bind(prefix).run();
-    const row=await env.DB.prepare("SELECT next_number FROM document_sequences WHERE prefix=?").bind(prefix).first();
-    await env.DB.prepare("UPDATE document_sequences SET next_number=next_number+1 WHERE prefix=?").bind(prefix).run();
-    return json({number:prefix+"-"+String(row.next_number).padStart(4,"0")});
+    const row=await env.DB.prepare("UPDATE document_sequences SET next_number=next_number+1 WHERE prefix=? RETURNING next_number-1 AS number").bind(prefix).first();
+    return json({number:prefix+"-"+String(row.number).padStart(4,"0")});
   }
   return json({error:"API route not found.",route},404);
 }
