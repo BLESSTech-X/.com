@@ -2,5 +2,11 @@ name = "aemetsys"
 compatibility_date = "2026-12-01"
 pages_build_output_dir = "."
 
-# Add DB (D1) and MEDIA (R2) bindings in Cloudflare Pages settings.
-# Keep database IDs and all secrets out of this public repository.
+# D1 database binding. Also add this binding in Cloudflare Pages settings.
+[[d1_databases]]
+binding = "DB"
+database_name = "aemet-command-centre"
+database_id = "bf0c9f10-b268-45a5-8104-122953e5d368"
+migrations_dir = "migrations"
+
+# Add the MEDIA (R2) binding in Cloudflare Pages settings when the bucket is created.
