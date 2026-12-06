@@ -105,3 +105,16 @@ npx wrangler deploy --config wrangler.automation.toml
 ```
 
 In the deployed Worker settings, attach the same D1 database using binding name `DB`. The cron trigger runs once per hour in the Worker; business date calculations use the Africa/Lusaka timezone. It automatically activates scheduled campaigns on their start date, completes campaigns after their end date, and creates dated follow-up tasks for leads whose follow-up date is due. The worker can be manually triggered only when `AUTOMATION_RUN_SECRET` is set.
+
+## 8. Google Analytics and Search Console access
+
+1. In Google Cloud Console, enable the Google Analytics Data API and Google Search Console API for the project that owns the service account.
+2. Create a service account and download its JSON key. Store the complete JSON privately as the Cloudflare secret `GOOGLE_SERVICE_ACCOUNT_JSON`.
+3. Add the service account email as a Viewer on the AEmet GA4 property.
+4. Grant that service account access to the verified AEmet Search Console property.
+5. Set `GA4_PROPERTY_ID` to the numeric GA4 property ID and `GSC_SITE_URL` to the exact Search Console property identifier (for example, a URL-prefix property or `sc-domain:example.com`).
+6. Use the Analytics screen's date filter to retrieve actual reports. Search Console retains a shorter reporting window than GA4, so its all-time view is limited to the available Search Console history.
+
+## 9. Brevo email notifications
+
+Set `EMAIL_API_KEY`, `EMAIL_FROM_NAME`, `EMAIL_FROM_ADDRESS` and optionally `LEAD_NOTIFY_EMAIL` as Cloudflare variables/secrets. The sender must be verified in Brevo. When configured, new CRM leads trigger a notification to `LEAD_NOTIFY_EMAIL`; email sending is also available through the authenticated notification API. No email is sent while these settings are absent.
