@@ -1,0 +1,12 @@
+name = "aemet-command-centre"
+compatibility_date = "2026-12-01"
+pages_build_output_dir = "."
+
+[[d1_databases]]
+binding = "DB"
+database_name = "aemet-command-centre"
+database_id = "ADD_D1_DATABASE_ID"
+
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "aemet-command-centre-media"
