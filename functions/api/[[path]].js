@@ -38,7 +38,7 @@ async function contentWrite(env,data,sha,message){
   return githubRequest(env,"/contents/data.json",{method:"PUT",body:JSON.stringify({message:message||"Update AEmet website content from Command Centre",content:encodeBase64(content),sha,branch:"main"})});
 }
 async function api(context){
-  const {request,env}=context, url=new URL(request.url), parts=(context.params.path||[]).filter(Boolean);
+  const {request,env}=context, url=new URL(request.url), rawPath=context.params.path, parts=(Array.isArray(rawPath)?rawPath:(typeof rawPath==="string"?rawPath.split("/"):[])).filter(Boolean);
   const route=parts.join("/"), method=request.method;
   if(route==="health"&&method==="GET") return json({ok:true,service:"AEmet Command Centre API",time:now(),database:!!env.DB,media:!!env.MEDIA,authConfigured:!!(env.AUTH_SECRET&&env.ADMIN_EMAIL&&env.ADMIN_PASSWORD_HASH),githubConfigured:!!(env.GITHUB_APP_ID&&env.GITHUB_INSTALLATION_ID&&env.GITHUB_APP_PRIVATE_KEY)});
   if(route==="auth/login"&&method==="POST"){
