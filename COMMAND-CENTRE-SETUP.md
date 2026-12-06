@@ -1,30 +1,95 @@
-# AEmet Command Centre — infrastructure setup
+# AEmet Systems — Command Centre infrastructure
 
-This repository contains the application and Cloudflare Pages Functions. Do not put credentials in this file or in browser code.
+The application is built as Cloudflare Pages static files plus Pages Functions. Keep all credentials in Cloudflare Pages secrets. Never commit passwords, private keys, API tokens or database identifiers.
 
-## Required Cloudflare resources
-1. Create a D1 database named `aemet-command-centre`.
-2. Apply `migrations/0001_command_centre.sql` to that database.
-3. Create an R2 bucket named `aemet-command-centre-media`.
-4. Add Pages Functions bindings named `DB` (D1) and `MEDIA` (R2). The `wrangler.toml` values are deployment placeholders; replace the D1 database ID only after the database is created.
-5. Set Pages secrets: `AUTH_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH`.
-6. Add GitHub App secrets after creating and installing the app: `GITHUB_APP_ID`, `GITHUB_INSTALLATION_ID`, `GITHUB_APP_PRIVATE_KEY`.
-7. Optional later: `GA4_PROPERTY_ID`, `GSC_SITE_URL`, `GOOGLE_SERVICE_ACCOUNT_JSON`, `EMAIL_API_KEY`, `META_ACCESS_TOKEN`, `TIKTOK_ACCESS_TOKEN`.
+## 1. Cloudflare resources
 
-## Password hash
-Generate a random 16-byte salt and PBKDF2-SHA256 hash with 310,000 iterations. Store as `base64url(salt).base64url(hash)` in `ADMIN_PASSWORD_HASH`. Never store the plain password.
+Create these resources in the same Cloudflare account/project that hosts `aemetsys.pages.dev`:
 
-## GitHub App permissions
-Install only on `BLESSTech-X/.com`. Grant repository Contents: Read and write; Metadata: Read-only. The app private key and installation ID must be Cloudflare secrets only. The publishing endpoint writes only `data.json` on `main`.
+- D1 database: `aemet-command-centre`
+- R2 bucket: `aemet-command-centre-media`
 
-## Routes
-- `/command-centre-login.html` — secure sign-in
-- `/command-center.html` — protected workspace
-- `/api/health` — non-sensitive configuration health
-- `/api/auth/login|logout|me`
-- `/api/content` — read/publish website data via GitHub App
-- `/api/records/{collection}` — authenticated business records
-- `/api/media` — R2 media library
+In the Pages project settings, add Functions bindings:
+- D1 binding variable: `DB` → database `aemet-command-centre`
+- R2 binding variable: `MEDIA` → bucket `aemet-command-centre-media`
+
+Apply the schema from the repository root:
+
+```bash
+npx wrangler d1 execute aemet-command-centre --remote --file=migrations/0001_command_centre.sql
+```
+
+The project is configured for static output from the repository root and Pages Functions under `functions/`. No build command is required for the existing HTML website.
+
+## 2. Secure administrator login
+
+Generate the password hash locally from the repository root:
+
+```bash
+node scripts/generate-admin-hash.mjs
+```
+
+The script hides password input. Use a password of at least 14 characters.
+
+Add these as Cloudflare Pages production secrets/variables (and preview secrets only if preview environments are intentionally used):
+- `AUTH_SECRET`: a random secret of at least 32 bytes (generate with `openssl rand -hex 32`)
+- `ADMIN_EMAIL`: the owner login email
+- `ADMIN_PASSWORD_HASH`: the output of the local hash script
+
+Never add the plain password or `AUTH_SECRET` to GitHub. Login is unavailable until the D1 binding and all three auth values are configured.
+
+## 3. GitHub App for native CMS publishing
+
+Create a GitHub App and install it only on `BLESSTech-X/.com`.
+
+Permissions:
+- Repository Contents: Read and write
+- Metadata: Read-only
+
+Generate a private key. Cloudflare Workers WebCrypto expects PKCS#8 PEM. If GitHub supplies an RSA PKCS#1 PEM, convert it locally:
+
+```bash
+openssl pkcs8 -topk8 -inform PEM -outform PEM -nocrypt -in github-app-private-key.pem -out github-app-private-key-pkcs8.pem
+```
+
+Add these as Cloudflare secrets:
+- `GITHUB_APP_ID`
+- `GITHUB_INSTALLATION_ID`
+- `GITHUB_APP_PRIVATE_KEY` (the complete PKCS#8 PEM)
+
+The native Content Studio reads and publishes `data.json` to `main`. It uses GitHub's current file SHA to prevent overwriting a newer edit.
+
+## 4. Optional integrations — add later
+
+- `GA4_PROPERTY_ID`
+- `GSC_SITE_URL`
+- `GOOGLE_SERVICE_ACCOUNT_JSON`
+- `EMAIL_API_KEY`
+- `META_ACCESS_TOKEN`
+- `TIKTOK_ACCESS_TOKEN`
+
+These values must be added as Cloudflare secrets/variables. The current analytics screens deliberately show no invented metrics while the provider adapters are unconfigured.
+
+## 5. Application routes
+
+- `/command-centre-login.html` — owner sign-in
+- `/command-center.html` — protected Command Centre
+- `/api/health` — non-sensitive runtime configuration status
+- `/api/auth/login`, `/api/auth/logout`, `/api/auth/me`
+- `/api/content` — native CMS read/publish
+- `/api/records/{leads|clients|projects|documents|tasks|campaigns|expenses|income|automations|notes}`
+- `/api/media` — authenticated media management
+- `/media/{id}` — public read-only raster image delivery for public website pages
 - `/api/analytics`, `/api/integrations`, `/api/audit`
 
-The app fails closed when required bindings or secrets are absent. Analytics never displays fabricated live values.
+## 6. Security and deployment notes
+
+- The dashboard is protected by a signed, expiring, HttpOnly, Secure, SameSite cookie.
+- Password verification uses PBKDF2-SHA256 with 310,000 iterations and constant-time comparison.
+- Login attempts are rate-limited per source IP.
+- Business records are stored in D1; changes are written to an audit log.
+- Uploaded media is restricted to raster image formats and stored in R2.
+- GitHub credentials stay on the server; the browser never receives an installation token.
+- Public site content remains in the existing `data.json` structure.
+- Legacy Decap CMS routes now point to the native Command Centre.
+- Cloudflare Pages must complete a deployment after each commit. A GitHub commit is not proof that the live deployment has completed.
