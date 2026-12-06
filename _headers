@@ -1,0 +1,17 @@
+/command-center.html
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: same-origin
+  Cache-Control: no-store
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+/command-centre-login.html
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  Cache-Control: no-store
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+/media/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
