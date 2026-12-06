@@ -104,7 +104,7 @@ After the D1 database exists and the Pages schema is applied, deploy the worker:
 npx wrangler deploy --config wrangler.automation.toml
 ```
 
-In the deployed Worker settings, attach the same D1 database using binding name `DB`. The cron trigger runs once per hour in the Worker; business date calculations use the Africa/Lusaka timezone. It automatically activates scheduled campaigns on their start date, completes campaigns after their end date, and creates dated follow-up tasks for leads whose follow-up date is due. The worker can be manually triggered only when `AUTOMATION_RUN_SECRET` is set.
+In the deployed Worker settings, attach the same D1 database using binding name `DB`. The cron trigger runs once per hour in the Worker; business date calculations use the Africa/Lusaka timezone. It automatically activates scheduled campaigns on their start date, completes campaigns after their end date, creates dated follow-up tasks for leads whose follow-up date is due, and moves scheduled social posts to ready-to-publish while creating a publishing task. Social platform posting itself remains manual until the respective platform APIs and permissions are configured. The worker can be manually triggered only when `AUTOMATION_RUN_SECRET` is set.
 
 ## 8. Google Analytics and Search Console access
 
