@@ -173,6 +173,14 @@ async function api(context){
     result.message=result.connected||result.searchConnected?"Live provider data retrieved.":"Analytics adapters are ready for credentials. No sample figures are shown as live data.";
     return json(result);
   }
+  if(route==="export"&&method==="GET"){
+    const records=await env.DB.prepare("SELECT id,collection,title,status,data_json,created_at,updated_at FROM records ORDER BY collection,created_at").all();
+    const settings=await env.DB.prepare("SELECT key,value_json,updated_at FROM workspace_settings ORDER BY key").all();
+    const logs=await env.DB.prepare("SELECT actor,action,collection,record_id,summary,created_at FROM audit_logs ORDER BY created_at DESC LIMIT 5000").all();
+    const media=await env.DB.prepare("SELECT id,filename,content_type,object_key,size_bytes,created_at FROM media_assets ORDER BY created_at DESC").all();
+    const payload={exported_at:now(),workspace:"AEmet Systems",records:(records.results||[]).map(x=>({...x,data:parse(x.data_json),data_json:undefined})),settings:(settings.results||[]).map(x=>({...x,value:parse(x.value_json),value_json:undefined})),audit_logs:logs.results||[],media_assets:media.results||[]};
+    return new Response(JSON.stringify(payload,null,2),{headers:{"content-type":"application/json; charset=utf-8","content-disposition":'attachment; filename="aemet-command-centre-backup.json"',"cache-control":"no-store","x-content-type-options":"nosniff"}});
+  }
   if(route==="audit"&&method==="GET"){
     const rows=await env.DB.prepare("SELECT * FROM audit_logs ORDER BY created_at DESC LIMIT 100").all();return json({items:rows.results||[]});
   }
