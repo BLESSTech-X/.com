@@ -1,188 +1,98 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="robots" content="noindex,nofollow">
-  <title>AEmet Systems Command Centre</title>
-  <meta name="description" content="AEmet Systems site management shortcuts and operational workspace.">
-  <link rel="icon" href="https://i.ibb.co/q3tBYPWT/IMG-20261127-WA2531.jpg">
-  <link rel="stylesheet" href="style.css">
-  <style>
-    :root{--cc-ink:#0b1220;--cc-panel:#111c2e;--cc-line:rgba(148,163,184,.2);--cc-blue:#0ea5e9}
-    body{min-height:100vh;background:radial-gradient(ellipse at top right,#123654 0,transparent 42%),#08111f;color:#e5edf7;padding:28px 16px 50px}
-    .cc-wrap{width:min(1080px,100%);margin:auto}
-    .cc-top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:8px 0 28px}
-    .cc-brand{display:flex;align-items:center;gap:12px}.cc-brand img{width:46px;height:46px;border-radius:12px;object-fit:cover}.cc-brand strong{font-size:1.25rem;letter-spacing:-.03em}.cc-brand small{display:block;color:#94a3b8;font-size:.8rem}
-    .cc-hero{padding:32px;border:1px solid var(--cc-line);border-radius:24px;background:linear-gradient(135deg,rgba(15,34,55,.96),rgba(14,26,43,.92));box-shadow:0 24px 70px #0003;margin-bottom:22px}
-    .cc-eyebrow{text-transform:uppercase;letter-spacing:.16em;font-size:.75rem;font-weight:800;color:#38bdf8}.cc-hero h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.1;margin:12px 0}.cc-hero p{max-width:700px;color:#b8c6d8}
-    .cc-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}.cc-actions a,.cc-card a{display:inline-flex;align-items:center;gap:8px}
-    .cc-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-    .cc-card{padding:22px;border:1px solid var(--cc-line);border-radius:18px;background:rgba(17,28,46,.86);min-width:0;transition:transform .2s,border-color .2s}
-    .cc-card:hover{transform:translateY(-3px);border-color:rgba(56,189,248,.55)}
-    .cc-icon{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:#0ea5e91c;color:#7dd3fc;font-size:1.3rem;margin-bottom:16px}
-    .cc-card h2{font-size:1.08rem;margin-bottom:8px;color:#f8fafc}.cc-card p{color:#a8b6c8;font-size:.92rem;min-height:68px;margin-bottom:16px}
-    .cc-card a{font-weight:750;color:#7dd3fc}.cc-card a:hover{color:#bae6fd}
-    .cc-note{margin-top:20px;padding:16px 18px;border:1px solid var(--cc-line);border-radius:14px;color:#a8b6c8;font-size:.88rem}
-    .cc-note strong{color:#e2e8f0}
-    .cc-footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#718198;font-size:.8rem;padding-top:24px}
-    .cc-btn{padding:11px 16px;border-radius:11px;font-weight:800;background:#0ea5e9;color:#fff!important}.cc-btn:hover{background:#0284c7}
-    .cc-ghost{padding:10px 14px;border:1px solid var(--cc-line);border-radius:11px;color:#e2e8f0!important}
-    @media(max-width:850px){.cc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.cc-hero{padding:25px}}
-    @media(max-width:560px){body{padding:14px 12px 30px}.cc-grid{grid-template-columns:1fr}.cc-card p{min-height:0}.cc-hero{padding:22px}.cc-hero h1{font-size:2.1rem}.cc-top{padding-bottom:18px}}
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>AEmet Systems | Command Centre</title>
+<meta name="theme-color" content="#081426">
+<link rel="icon" href="https://i.ibb.co/q3tBYPWT/IMG-20261127-WA2531.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#07111f;--panel:#0d1b2d;--panel2:#10233a;--line:rgba(148,163,184,.16);--muted:#91a4bb;--text:#edf5ff;--blue:#38bdf8;--blue2:#0284c7;--green:#4ade80;--amber:#fbbf24}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -10%,#123b5c 0,transparent 38%),var(--bg);color:var(--text);font-family:"DM Sans",sans-serif;min-height:100vh}a{color:inherit;text-decoration:none}button{font:inherit}.app{min-height:100vh;display:grid;grid-template-columns:252px minmax(0,1fr)}.sidebar{position:sticky;top:0;height:100vh;padding:22px 15px;border-right:1px solid var(--line);background:rgba(5,14,26,.88);backdrop-filter:blur(18px);display:flex;flex-direction:column;z-index:5}.brand{display:flex;align-items:center;gap:11px;padding:2px 9px 25px}.brand img{width:42px;height:42px;border-radius:12px;object-fit:cover}.brand strong{display:block;font:800 15px Manrope}.brand small{display:block;color:var(--muted);font-size:11px;margin-top:3px}.nav-label{font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:#60758e;font-weight:800;padding:12px 11px 8px}.nav{display:grid;gap:5px}.nav button{display:flex;align-items:center;gap:12px;width:100%;border:1px solid transparent;background:transparent;color:#aebed0;padding:11px 12px;border-radius:11px;text-align:left;cursor:pointer;font-size:13px;font-weight:650}.nav button .ico{width:20px;text-align:center;font-size:16px}.nav button:hover,.nav button.active{background:rgba(56,189,248,.1);border-color:rgba(56,189,248,.18);color:#e8f7ff}.nav button.active{box-shadow:inset 3px 0 #38bdf8}.side-bottom{margin-top:auto;padding:14px 10px 4px;border-top:1px solid var(--line);color:#71859d;font-size:11px;line-height:1.6}.side-bottom b{color:#d5e7f8}.main{min-width:0;padding:26px clamp(16px,3vw,42px) 50px;max-width:1500px;width:100%;margin:0 auto}.topbar{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:27px}.crumb{font-size:12px;color:var(--muted)}.top-actions{display:flex;gap:9px;align-items:center}.pill{border:1px solid var(--line);background:#0d1b2d;border-radius:10px;padding:9px 12px;font-size:12px;color:#c9d9e9}.pill.primary{background:linear-gradient(120deg,#0284c7,#0369a1);border-color:#0ea5e9;color:white;font-weight:750}.hero{border:1px solid rgba(56,189,248,.2);border-radius:20px;padding:clamp(22px,4vw,36px);background:linear-gradient(120deg,rgba(14,42,68,.96),rgba(10,25,43,.92));box-shadow:0 20px 60px #0002;position:relative;overflow:hidden}.hero:after{content:"";position:absolute;width:250px;height:250px;border-radius:50%;right:-65px;top:-130px;background:#0ea5e9;filter:blur(80px);opacity:.17}.eyebrow{font-size:10px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--blue)}h1,h2,h3{font-family:Manrope,sans-serif}h1{font-size:clamp(27px,4vw,39px);line-height:1.12;letter-spacing:-.04em;margin:10px 0}.hero p{max-width:720px;color:#a9bdd2;line-height:1.7;font-size:14px;margin:0}.hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:11px 15px;background:#10243a;color:#e7f5ff;font-size:12px;font-weight:750;cursor:pointer}.btn.blue{background:linear-gradient(120deg,#0284c7,#0369a1);border-color:#0ea5e9;color:white}.btn:hover{filter:brightness(1.12)}.section-head{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:28px 0 14px}.section-head h2{font-size:18px;margin:0}.section-head p{font-size:12px;color:var(--muted);margin:5px 0 0}.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-top:17px}.stat,.card,.panel{background:rgba(13,27,45,.88);border:1px solid var(--line);border-radius:15px}.stat{padding:16px}.stat span{display:block;color:var(--muted);font-size:11px}.stat strong{display:block;font:800 24px Manrope;margin-top:7px}.stat small{color:#6f859d;font-size:10px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.card{padding:18px;min-width:0;transition:.18s}.card:hover{border-color:rgba(56,189,248,.38);transform:translateY(-2px)}.card-icon{width:39px;height:39px;border-radius:12px;display:grid;place-items:center;background:rgba(56,189,248,.1);font-size:18px;margin-bottom:13px}.card h3{font-size:14px;margin:0 0 7px}.card p{font-size:12px;line-height:1.6;color:var(--muted);margin:0 0 14px;min-height:56px}.card a,.text-link{font-size:12px;color:#7dd3fc;font-weight:750}.panel{padding:20px;margin-top:16px}.panel h3{font-size:15px;margin:0 0 7px}.panel p{color:var(--muted);font-size:12px;line-height:1.65;margin:0}.cms-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:15px}.cms-item{padding:15px;border:1px solid var(--line);border-radius:13px;background:#0a1727}.cms-item strong{display:block;font-size:13px;margin-bottom:5px}.cms-item span{display:block;color:var(--muted);font-size:11px;line-height:1.5;margin-bottom:12px}.cms-item a{color:#7dd3fc;font-size:11px;font-weight:800}.health-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:15px}.health-row{display:flex;align-items:center;gap:10px;padding:12px;border-radius:11px;background:#091626;border:1px solid var(--line);font-size:12px}.dot{width:8px;height:8px;border-radius:50%;background:#64748b;flex:0 0 auto}.dot.good{background:var(--green);box-shadow:0 0 0 4px #4ade8018}.dot.bad{background:#fb7185}.health-row small{display:block;color:var(--muted);font-size:10px;margin-top:3px}.muted-note{font-size:11px;color:#8297ae;line-height:1.65;margin-top:15px}.page{display:none}.page.active{display:block}.footer{padding:24px 2px;color:#61768f;font-size:10px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.mobile-head{display:none}
+@media(max-width:1050px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.app{grid-template-columns:220px minmax(0,1fr)}}
+@media(max-width:700px){.app{display:block}.sidebar{position:fixed;inset:auto 0 0;height:auto;width:100%;padding:7px 8px calc(7px + env(safe-area-inset-bottom));border-right:0;border-top:1px solid var(--line);background:rgba(5,14,26,.97)}.brand,.nav-label,.side-bottom{display:none}.nav{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}.nav button{padding:8px 2px;justify-content:center;flex-direction:column;gap:3px;font-size:9px;border-radius:8px}.nav button .ico{font-size:16px}.nav button.active{box-shadow:inset 0 2px #38bdf8}.main{padding:17px 13px 100px}.topbar{margin-bottom:17px}.topbar .crumb{font-size:10px}.top-actions .pill:not(.primary){display:none}.hero{border-radius:16px}.stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.stat{padding:12px 9px}.stat strong{font-size:19px}.stat span{font-size:9px}.stat small{font-size:9px}.grid{grid-template-columns:1fr}.card p{min-height:0}.cms-grid,.health-list{grid-template-columns:1fr}.section-head{margin-top:22px}}
+</style>
 </head>
 <body>
-  <section class="cc-login" id="ccLogin" aria-labelledby="loginTitle">
-    <div class="cc-login-card">
-      <a class="cc-login-brand" href="./"><img src="https://i.ibb.co/q3tBYPWT/IMG-20261127-WA2531.jpg" alt=""><span>AEmet Systems<small>Private owner workspace</small></span></a>
-      <div class="cc-login-icon"><i class="fas fa-shield-halved"></i></div><p class="cc-eyebrow">Restricted area</p>
-      <h1 id="loginTitle">Command Centre</h1><p class="cc-login-copy">Sign in to open your website management workspace.</p>
-      <form id="ccLoginForm" autocomplete="on"><label for="ccEmail">Email address</label><input id="ccEmail" name="username" type="email" autocomplete="username" inputmode="email" required>
-      <label for="ccPassword">Password</label><div class="cc-password-wrap"><input id="ccPassword" name="password" type="password" autocomplete="current-password" required><button type="button" id="ccReveal" aria-label="Show password">Show</button></div>
-      <button class="cc-login-submit" type="submit"><i class="fas fa-lock-open"></i> Sign in</button><p id="ccLoginError" class="cc-login-error" role="alert" aria-live="polite"></p></form>
-      <p class="cc-login-foot"><i class="fas fa-circle-info"></i> This is a convenience gate for the static dashboard, not server-side security. Public files and direct CMS links are not protected by this screen.</p>
-    </div>
-  </section><div id="ccWorkspace" hidden>
-  <main class="cc-wrap">
-    <header class="cc-top">
-      <a class="cc-brand" href="./" aria-label="AEmet Systems homepage">
-        <img src="https://i.ibb.co/q3tBYPWT/IMG-20261127-WA2531.jpg" alt="AEmet Systems logo">
-        <span><strong>AEmet Systems</strong><small>Command Centre</small></span>
-      </a>
-      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><a class="cc-ghost" href="./contact.html">← Back to Contact</a><button class="cc-ghost" id="ccLogout" type="button" style="cursor:pointer;background:transparent">Sign out</button></div>
-    </header>
-    <section class="cc-hero">
-      <div class="cc-eyebrow">Owner workspace</div>
-      <h1>Run the website.<br>Improve the business.</h1>
-      <p>Manage website content, update service offers, publish articles, review your work and open the tools you use to understand performance. Content editing happens through Decap CMS and saves to the GitHub repository.</p>
-      <div class="cc-actions">
-        <a class="cc-btn" href="./admin.html">Open Content Manager ↗</a>
-        <a class="cc-ghost" href="./">View Live Website ↗</a>
-      </div>
-    </section>
-    <section class="cc-health" aria-labelledby="ccHealthTitle">
-      <div class="cc-health-head"><div><div class="cc-eyebrow">Quick diagnostics</div><h2 id="ccHealthTitle">Site pulse</h2><p>Run a quick check of key pages and content files from this browser.</p></div><button type="button" class="cc-ghost" id="ccRunChecks">Run checks ↻</button></div>
-      <div class="cc-health-grid" id="ccHealthResults" aria-live="polite">
-        <div class="cc-health-item"><span class="cc-health-dot pending"></span><span><strong>Website homepage</strong><small>Waiting to check</small></span><b>—</b></div>
-        <div class="cc-health-item"><span class="cc-health-dot pending"></span><span><strong>Contact page</strong><small>Waiting to check</small></span><b>—</b></div>
-        <div class="cc-health-item"><span class="cc-health-dot pending"></span><span><strong>CMS content data</strong><small>Waiting to check</small></span><b>—</b></div>
-        <div class="cc-health-item"><span class="cc-health-dot pending"></span><span><strong>Free tools page</strong><small>Waiting to check</small></span><b>—</b></div>
-        <div class="cc-health-item"><span class="cc-health-dot pending"></span><span><strong>Content Manager route</strong><small>Waiting to check</small></span><b>—</b></div>
-      </div>
-      <p class="cc-health-foot" id="ccHealthSummary">Checks run only when this dashboard is open. A successful response confirms the route responds, not that every feature works.</p>
-    </section>
-    <section class="cc-grid" aria-label="Command centre shortcuts">
-      <article class="cc-card"><div class="cc-icon">✍️</div><h2>Website Content</h2><p>Edit services, homepage content, site information, FAQs, team members and other configured content.</p><a href="./admin.html">Open Decap CMS →</a></article>
-      <article class="cc-card"><div class="cc-icon">🧩</div><h2>Services & Galleries</h2><p>Add or update service descriptions, prices, features, gallery images, delivery expectations and sample-work links.</p><a href="./admin.html#/collections/services">Manage Services →</a></article>
-      <article class="cc-card"><div class="cc-icon">🗂️</div><h2>Portfolio & Case Studies</h2><p>Maintain project examples and make sure public case studies link to genuine live work or clearly labelled demonstrations.</p><a href="./admin.html#/collections/portfolio">Manage Portfolio →</a></article>
-      <article class="cc-card"><div class="cc-icon">📝</div><h2>Blog & Updates</h2><p>Publish useful digital-business guidance, project updates and articles that can attract visitors from search and social sharing.</p><a href="./admin.html#/collections/blog">Manage Blog →</a></article>
-      <article class="cc-card"><div class="cc-icon">📈</div><h2>Traffic & Analytics</h2><p>Open the analytics tools to review visits, engagement and which pages deserve improvement. Access depends on your signed-in account.</p><a href="https://analytics.google.com/" target="_blank" rel="noopener">Google Analytics ↗</a></article>
-      <article class="cc-card"><div class="cc-icon">🛠️</div><h2>Free Tools</h2><p>Review the free-tools area and its links. Useful tools should solve real problems and introduce relevant paid services naturally.</p><a href="./tools/index.html">View Free Tools →</a></article>
-      <article class="cc-card"><div class="cc-icon">📬</div><h2>Enquiries</h2><p>Test the public contact route and WhatsApp handoff regularly so potential clients always have a clear next step.</p><a href="./contact.html">Test Contact Page →</a></article>
-      <article class="cc-card"><div class="cc-icon">🔎</div><h2>Search Visibility</h2><p>Check the preferred domain, sitemap, indexed pages and search queries. Search-engine dashboards require your account access.</p><a href="https://search.google.com/search-console/" target="_blank" rel="noopener">Search Console ↗</a></article>
-      <article class="cc-card"><div class="cc-icon">💻</div><h2>Source & Publishing</h2><p>Inspect committed changes, repository files and deployment history. This site uses GitHub-backed content and static hosting.</p><a href="https://github.com/BLESSTech-X/.com" target="_blank" rel="noopener">Open GitHub Repo ↗</a></article>
-    </section>
-    <aside class="cc-note"><strong>Publishing note:</strong> This is a shortcut dashboard, not a claim that every external integration is connected. CMS access requires the configured GitHub authentication to work. If a CMS link opens but login fails, that is an authentication configuration issue—not a content-editor issue.</aside>
-    <footer class="cc-footer"><span>AEmet Systems · Command Centre</span><span>Built for practical site management</span></footer>
-  </main>
-  </div>
-  <style>
-    [hidden]{display:none!important}body{padding:0!important}
-    .cc-login{min-height:100vh;display:grid;place-items:center;padding:24px 16px;background:radial-gradient(ellipse at 80% 5%,#0c4a6e 0,transparent 36%),radial-gradient(ellipse at 0 100%,#172554 0,transparent 40%),#07111f;color:#e5edf7}
-    .cc-login-card{width:min(440px,100%);padding:clamp(24px,5vw,38px);border:1px solid rgba(148,163,184,.24);border-radius:24px;background:rgba(12,24,42,.94);box-shadow:0 28px 90px rgba(0,0,0,.4)}
-    .cc-login-brand{display:flex;align-items:center;gap:12px;margin-bottom:30px;color:#f8fafc;text-decoration:none;font-weight:900}.cc-login-brand img{width:45px;height:45px;object-fit:cover;border-radius:12px}.cc-login-brand small{display:block;color:#8fa4bd;font-size:.76rem;font-weight:600}
-    .cc-login-icon{display:grid;place-items:center;width:52px;height:52px;border:1px solid rgba(56,189,248,.3);border-radius:16px;background:rgba(14,165,233,.12);color:#7dd3fc;font-size:1.3rem;margin-bottom:17px}
-    .cc-login-card h1{font-size:2.1rem;letter-spacing:-.05em;line-height:1.1;margin:8px 0 10px;color:#f8fafc}.cc-login-copy{color:#9eb0c6;margin:0 0 23px}
-    .cc-login-card form label{display:block;color:#d5e1ef;font-size:.82rem;font-weight:750;margin:15px 0 7px}.cc-login-card input{width:100%;height:47px;padding:0 13px;border-radius:11px;border:1px solid #33445b;background:#091525;color:#f8fafc;outline:none}.cc-login-card input:focus{border-color:#38bdf8;box-shadow:0 0 0 3px rgba(56,189,248,.14)}
-    .cc-password-wrap{display:flex;gap:8px}.cc-password-wrap input{min-width:0;flex:1}#ccReveal{border:1px solid #33445b;border-radius:10px;background:#15243a;color:#dbeafe;padding:0 12px;font-weight:750;cursor:pointer}
-    .cc-login-submit{width:100%;margin-top:23px;min-height:48px;border:0;border-radius:11px;background:linear-gradient(110deg,#0284c7,#0369a1);color:white;font-weight:850;cursor:pointer}.cc-login-submit:hover{filter:brightness(1.08)}
-    .cc-login-error{min-height:20px;margin:10px 0 0;color:#fca5a5;font-size:.84rem}.cc-login-foot{margin:19px 0 0;padding-top:16px;border-top:1px solid rgba(148,163,184,.17);font-size:.72rem;line-height:1.55;color:#8193aa}.cc-login-foot i{color:#7dd3fc;margin-right:5px}
-
-    .cc-health{margin:0 0 22px;padding:22px;border:1px solid var(--cc-line);border-radius:18px;background:linear-gradient(135deg,rgba(14,165,233,.09),rgba(17,28,46,.92))}
-    .cc-health-head{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:17px}
-    .cc-health h2{font-size:1.35rem;color:#f8fafc;margin:6px 0}.cc-health-head p{margin:0;color:#a8b6c8;font-size:.9rem}
-    .cc-health-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
-    .cc-health-item{display:flex;align-items:flex-start;gap:9px;min-width:0;padding:13px 11px;border:1px solid rgba(148,163,184,.15);border-radius:12px;background:rgba(3,12,24,.38)}
-    .cc-health-item>span:nth-child(2){min-width:0;flex:1}.cc-health-item strong{display:block;font-size:.78rem;color:#e5edf7;line-height:1.35}.cc-health-item small{display:block;color:#91a2b8;font-size:.72rem;margin-top:5px;overflow-wrap:anywhere}.cc-health-item>b{font-size:.72rem;color:#cbd5e1;white-space:nowrap}
-    .cc-health-dot{width:8px;height:8px;flex:0 0 8px;margin-top:5px;border-radius:50%;background:#64748b}.cc-health-dot.pending{background:#64748b}.cc-health-dot.checking{background:#38bdf8;box-shadow:0 0 0 4px #38bdf822}.cc-health-dot.good{background:#4ade80}.cc-health-dot.bad{background:#fb7185}
-    .cc-health-foot{font-size:.78rem;color:#8193aa;margin:14px 0 0}
-    #ccRunChecks:disabled{opacity:.6;cursor:wait}
-    @media(max-width:850px){.cc-health-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.cc-health-item:last-child{grid-column:1/-1}}
-    @media(max-width:560px){.cc-health{padding:16px}.cc-health-grid{grid-template-columns:1fr}.cc-health-item:last-child{grid-column:auto}.cc-health-head{align-items:flex-start}.cc-health-head button{width:100%;justify-content:center}}
-
-    .cc-wrap{padding-top:20px}#ccLogout{font:inherit}
-  </style>
-  <script>
-  (()=>{const EXPECTED='0a4818cad7a954cce7ef0ab30b1b683f0b0b136568d4c230878ccb247cbf9f08',login=document.getElementById('ccLogin'),workspace=document.getElementById('ccWorkspace'),form=document.getElementById('ccLoginForm'),email=document.getElementById('ccEmail'),password=document.getElementById('ccPassword'),error=document.getElementById('ccLoginError'),KEY='btx_cc_session_v1',ttl=30*60*1000;
-  async function digest(value){const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value));return Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join('')}
-  function showWorkspace(){login.hidden=true;workspace.hidden=false}function clearSession(){sessionStorage.removeItem(KEY);workspace.hidden=true;login.hidden=false;password.value=''}
-  try{const s=JSON.parse(sessionStorage.getItem(KEY)||'null');if(s&&s.ok===true&&Date.now()-s.at<ttl)showWorkspace();else sessionStorage.removeItem(KEY)}catch(_){sessionStorage.removeItem(KEY)}
-  form.addEventListener('submit',async e=>{e.preventDefault();error.textContent='';const user=email.value.trim().toLowerCase(),pass=password.value;if(!user||!pass){error.textContent='Enter both your email and password.';return}const submit=form.querySelector('button[type="submit"]');submit.disabled=true;submit.textContent='Checking…';try{if(await digest(user+'|'+pass)===EXPECTED){sessionStorage.setItem(KEY,JSON.stringify({ok:true,at:Date.now()}));showWorkspace()}else{error.textContent='Those sign-in details do not match. Please try again.';password.value='';password.focus()}}catch(_){error.textContent='This browser could not run the sign-in check. Please use an up-to-date browser.'}finally{submit.disabled=false;submit.innerHTML='<i class="fas fa-lock-open"></i> Sign in'}});
-  document.getElementById('ccReveal').addEventListener('click',()=>{const visible=password.type==='text';password.type=visible?'password':'text';document.getElementById('ccReveal').textContent=visible?'Show':'Hide';document.getElementById('ccReveal').setAttribute('aria-label',visible?'Show password':'Hide password')});
-  document.getElementById('ccLogout').addEventListener('click',clearSession);document.addEventListener('visibilitychange',()=>{if(document.hidden)return;try{const s=JSON.parse(sessionStorage.getItem(KEY)||'null');if(!s||Date.now()-s.at>=ttl)clearSession()}catch(_){clearSession()}});
-  })();
-  </script>
-  <script>
-  (() => {
-    const button = document.getElementById('ccRunChecks');
-    const results = document.getElementById('ccHealthResults');
-    const summary = document.getElementById('ccHealthSummary');
-    if (!button || !results || !summary) return;
-    const checks = [
-      {label:'Website homepage', url:'./', kind:'page'},
-      {label:'Contact page', url:'./contact.html', kind:'page'},
-      {label:'CMS content data', url:'./data.json', kind:'json'},
-      {label:'Free tools page', url:'./tools/index.html', kind:'page'},
-      {label:'Content Manager route', url:'./admin/', kind:'page'}
-    ];
-    function paint(item, state, detail, elapsed) {
-      const dot = item.querySelector('.cc-health-dot');
-      dot.className = 'cc-health-dot ' + state;
-      item.querySelector('small').textContent = detail;
-      item.querySelector('b').textContent = elapsed == null ? '—' : elapsed + ' ms';
-    }
-    async function runChecks() {
-      button.disabled = true;
-      button.textContent = 'Checking…';
-      summary.textContent = 'Checking routes now. This does not test sign-in, form submission or CMS publishing.';
-      const items = Array.from(results.querySelectorAll('.cc-health-item'));
-      items.forEach((item, i) => paint(item, 'checking', 'Checking…', null));
-      let passed = 0;
-      const outcomes = await Promise.all(checks.map(async (check, i) => {
-        const item = items[i];
-        const started = performance.now();
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 9000);
-        try {
-          const response = await fetch(check.url, {method:'GET', cache:'no-store', signal:controller.signal, headers:{'Accept':check.kind === 'json' ? 'application/json' : 'text/html'}});
-          if (!response.ok) throw new Error('HTTP ' + response.status);
-          if (check.kind === 'json') {
-            const data = await response.json();
-            if (!data || typeof data !== 'object') throw new Error('Unexpected data format');
-          } else {
-            await response.body?.cancel();
-          }
-          const elapsed = Math.round(performance.now() - started);
-          paint(item, 'good', check.kind === 'json' ? 'Responding · JSON valid' : 'Route responding', elapsed);
-          return true;
-        } catch (err) {
-          const elapsed = Math.round(performance.now() - started);
-          const detail = err.name === 'AbortError' ? 'Timed out' : (err.message === 'Failed to fetch' ? 'Network / route error' : err.message);
-          paint(item, 'bad', detail, elapsed);
-          return false;
-        } finally { clearTimeout(timer); }
-      }));
-      passed = outcomes.filter(Boolean).length;
-      summary.textContent = passed === checks.length
-        ? 'All ' + passed + ' checks passed. Routes respond; interactive features still need separate testing.'
-        : passed + ' of ' + checks.length + ' checks passed. Open a failed route directly to investigate; caching or hosting rules can affect results.';
-      button.disabled = false;
-      button.textContent = 'Run checks ↻';
-    }
-    button.addEventListener('click', runChecks);
-    runChecks();
-  })();
-  </script>
+<div class="app">
+<aside class="sidebar">
+<a class="brand" href="./"><img src="https://i.ibb.co/q3tBYPWT/IMG-20261127-WA2531.jpg" alt="AEmet logo"><span><strong>AEmet Systems</strong><small>Business Command Centre</small></span></a>
+<div class="nav-label">Workspace</div>
+<nav class="nav" aria-label="Command Centre navigation">
+<button class="active" data-page="overview"><span class="ico">⌂</span>Overview</button>
+<button data-page="cms"><span class="ico">✎</span>Website CMS</button>
+<button data-page="health"><span class="ico">◉</span>Site Health</button>
+<button data-page="growth"><span class="ico">↗</span>Growth Tools</button>
+</nav>
+<div class="side-bottom"><b>AEmet Systems</b><br>Technology that moves ideas and businesses forward.<br><br>Website content is managed through GitHub-backed Decap CMS.</div>
+</aside>
+<main class="main">
+<header class="topbar"><div class="crumb">AEmet Systems <span style="color:#4b6681">/</span> <b id="crumbCurrent" style="color:#d8e8f7">Overview</b></div><div class="top-actions"><a class="pill" href="./" target="_blank" rel="noopener">↗ Live website</a><a class="pill primary" href="./admin/" target="_blank" rel="noopener">Open CMS ↗</a></div></header>
+<section class="page active" id="page-overview">
+<div class="hero"><div class="eyebrow">Owner workspace</div><h1>One place to manage<br>your digital presence.</h1><p>Keep AEmet’s website content current, maintain service information, publish updates and check that key parts of the website are responding. Your content editor is built into this workspace through Decap CMS.</p><div class="hero-actions"><button class="btn blue" data-go="cms">Manage website content →</button><a class="btn" href="./" target="_blank" rel="noopener">View live website ↗</a></div></div>
+<div class="stats"><div class="stat"><span>Published services</span><strong id="serviceCount">—</strong><small>Read from the live website catalogue</small></div><div class="stat"><span>CMS collections</span><strong>9+</strong><small>Configured content areas</small></div><div class="stat"><span>Publishing branch</span><strong>main</strong><small>Changes commit to GitHub</small></div></div>
+<div class="section-head"><div><h2>Manage your website</h2><p>Quick access to the areas you update most often.</p></div></div>
+<div class="grid">
+<article class="card"><div class="card-icon">⚙️</div><h3>Site settings</h3><p>Update contact details, logo, social links, business information and announcement bar.</p><a href="./admin/#/collections/site_settings" target="_blank" rel="noopener">Edit site settings →</a></article>
+<article class="card"><div class="card-icon">🛠️</div><h3>Services & pricing</h3><p>Maintain the services, descriptions, displayed prices, features and service-page content.</p><a href="./admin/#/collections/services" target="_blank" rel="noopener">Manage services →</a></article>
+<article class="card"><div class="card-icon">📝</div><h3>Blog & updates</h3><p>Publish helpful articles, company announcements and updates for customers and search engines.</p><a href="./admin/#/collections/blog" target="_blank" rel="noopener">Manage blog →</a></article>
+<article class="card"><div class="card-icon">📂</div><h3>Portfolio & case studies</h3><p>Showcase real projects, outcomes, screenshots and examples of AEmet’s work.</p><a href="./admin/#/collections/portfolio" target="_blank" rel="noopener">Manage portfolio →</a></article>
+<article class="card"><div class="card-icon">🏠</div><h3>Homepage content</h3><p>Update hero messages, section headings, calls to action and homepage copy.</p><a href="./admin/#/collections/homepage_content" target="_blank" rel="noopener">Edit homepage →</a></article>
+<article class="card"><div class="card-icon">👥</div><h3>Team, FAQs & testimonials</h3><p>Keep trust-building information accurate and relevant to prospective clients.</p><a href="./admin/" target="_blank" rel="noopener">Open content manager →</a></article>
+</div>
+<div class="panel"><h3>How publishing works</h3><p>Choose a content area, edit the entry in Decap CMS, then save or publish. Decap commits the change to the <b style="color:#dceeff">main</b> branch of the AEmet website repository. Cloudflare Pages then builds and deploys the updated site. The live site may take a short time to reflect a new deployment.</p></div>
+</section>
+<section class="page" id="page-cms">
+<div class="hero"><div class="eyebrow">Website content management</div><h1>Decap CMS</h1><p>Manage the content that appears on aemetsys.pages.dev without editing HTML manually. Open the full editor to create, update, preview and publish content. GitHub authorization is required before changes can be saved.</p><div class="hero-actions"><a class="btn blue" href="./admin/" target="_blank" rel="noopener">Launch Decap CMS ↗</a><a class="btn" href="./admin/#/collections/services" target="_blank" rel="noopener">Go to services →</a></div></div>
+<div class="section-head"><div><h2>Content areas</h2><p>These links open the relevant collection in the CMS editor.</p></div></div>
+<div class="cms-grid">
+<div class="cms-item"><strong>⚙️ Site settings & contact</strong><span>Business name, contact details, logo, social links and site description.</span><a href="./admin/#/collections/site_settings" target="_blank" rel="noopener">Open settings →</a></div>
+<div class="cms-item"><strong>📣 Announcement bar</strong><span>Control the message and call-to-action shown across the website.</span><a href="./admin/#/collections/site_settings/entries/announcement" target="_blank" rel="noopener">Edit announcement →</a></div>
+<div class="cms-item"><strong>🛠️ Services & service pages</strong><span>Service titles, published status, prices, features, images and delivery information.</span><a href="./admin/#/collections/services" target="_blank" rel="noopener">Open services →</a></div>
+<div class="cms-item"><strong>🏠 Homepage content</strong><span>Hero heading, rotating messages, section headings and calls to action.</span><a href="./admin/#/collections/homepage_content" target="_blank" rel="noopener">Open homepage →</a></div>
+<div class="cms-item"><strong>📂 Portfolio & case studies</strong><span>Project descriptions, images, categories and case-study details.</span><a href="./admin/#/collections/portfolio" target="_blank" rel="noopener">Open portfolio →</a></div>
+<div class="cms-item"><strong>📝 Blog posts</strong><span>Create articles, add featured images, set categories and publish updates.</span><a href="./admin/#/collections/blog" target="_blank" rel="noopener">Open blog →</a></div>
+<div class="cms-item"><strong>❓ FAQs & testimonials</strong><span>Maintain customer questions, answers and social proof.</span><a href="./admin/" target="_blank" rel="noopener">Open CMS collections →</a></div>
+<div class="cms-item"><strong>👤 Team & stats</strong><span>Update team profiles and the numbers displayed on the website.</span><a href="./admin/" target="_blank" rel="noopener">Open CMS collections →</a></div>
+</div>
+<div class="panel"><h3>Important: content access and security</h3><p>The Command Centre is a management interface, not a secure login system. The actual permission to change website content is enforced by GitHub/Decap authentication. Do not store passwords, private client information or financial records in this static dashboard. We can add those operational modules after a protected server-side database and authentication are configured.</p></div>
+</section>
+<section class="page" id="page-health">
+<div class="hero"><div class="eyebrow">Website diagnostics</div><h1>Check your site pulse.</h1><p>Run browser-based checks on the homepage, content data, CMS route and key pages. These checks confirm that routes respond; they do not verify that every feature or integration is working.</p><div class="hero-actions"><button class="btn blue" id="runChecks">Run site checks ↻</button><a class="btn" href="https://dash.cloudflare.com/" target="_blank" rel="noopener">Cloudflare dashboard ↗</a></div></div>
+<div class="health-list" id="healthResults"><div class="health-row"><i class="dot"></i><span>Homepage<small>Waiting for check</small></span></div><div class="health-row"><i class="dot"></i><span>Contact page<small>Waiting for check</small></span></div><div class="health-row"><i class="dot"></i><span>Website data<small>Waiting for check</small></span></div><div class="health-row"><i class="dot"></i><span>CMS editor<small>Waiting for check</small></span></div><div class="health-row"><i class="dot"></i><span>Free tools<small>Waiting for check</small></span></div></div>
+<p class="muted-note" id="healthSummary">Checks only run when you select “Run site checks”.</p>
+</section>
+<section class="page" id="page-growth">
+<div class="hero"><div class="eyebrow">Growth & measurement</div><h1>Measure what brings clients.</h1><p>Use these connected platform dashboards to understand traffic, search visibility and website behaviour. Each platform may require its own account sign-in and setup.</p></div>
+<div class="section-head"><div><h2>Growth tools</h2><p>External services open in a new tab.</p></div></div>
+<div class="grid">
+<article class="card"><div class="card-icon">📊</div><h3>Google Analytics</h3><p>Review website users, traffic sources, engagement and conversions.</p><a href="https://analytics.google.com/" target="_blank" rel="noopener">Open Analytics ↗</a></article>
+<article class="card"><div class="card-icon">🔎</div><h3>Search Console</h3><p>Monitor indexing, search queries, page performance and sitemap status.</p><a href="https://search.google.com/search-console/" target="_blank" rel="noopener">Open Search Console ↗</a></article>
+<article class="card"><div class="card-icon">📣</div><h3>Meta Business Suite</h3><p>Manage Facebook and Instagram presence, messages and publishing.</p><a href="https://business.facebook.com/" target="_blank" rel="noopener">Open Meta Business ↗</a></article>
+<article class="card"><div class="card-icon">🎵</div><h3>TikTok Business</h3><p>Manage business content and advertising tools for TikTok.</p><a href="https://business.tiktok.com/" target="_blank" rel="noopener">Open TikTok Business ↗</a></article>
+<article class="card"><div class="card-icon">💻</div><h3>GitHub repository</h3><p>Review website source code, content commits and publishing history.</p><a href="https://github.com/BLESSTech-X/.com" target="_blank" rel="noopener">Open repository ↗</a></article>
+<article class="card"><div class="card-icon">☁️</div><h3>Cloudflare Pages</h3><p>Review deployments, build logs, domain settings and hosting configuration.</p><a href="https://dash.cloudflare.com/" target="_blank" rel="noopener">Open Cloudflare ↗</a></article>
+</div>
+</section>
+<footer class="footer"><span>© AEmet Systems · Command Centre</span><span>Built for practical business operations</span></footer>
+</main>
+</div>
+<script>
+(()=>{
+const nav=[...document.querySelectorAll('[data-page]')],pages=[...document.querySelectorAll('.page')],crumb=document.getElementById('crumbCurrent');
+function showPage(name){nav.forEach(b=>b.classList.toggle('active',b.dataset.page===name));pages.forEach(p=>p.classList.toggle('active',p.id==='page-'+name));crumb.textContent=({overview:'Overview',cms:'Website CMS',health:'Site Health',growth:'Growth Tools'})[name]||'Overview';window.scrollTo({top:0,behavior:'smooth'});}
+nav.forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.go)));
+fetch('./data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()}).then(d=>{const count=(d.services||[]).filter(s=>s.published!==false).length;document.getElementById('serviceCount').textContent=count}).catch(()=>{document.getElementById('serviceCount').textContent='—'});
+const btn=document.getElementById('runChecks'),out=document.getElementById('healthResults'),summary=document.getElementById('healthSummary');
+const checks=[['Homepage','./'],['Contact page','./contact.html'],['Website data','./data.json','json'],['CMS editor','./admin/'],['Free tools','./tools/index.html']];
+function row(label,state,detail){return '<div class="health-row"><i class="dot '+state+'"></i><span>'+label+'<small>'+detail+'</small></span></div>'}
+btn.addEventListener('click',async()=>{btn.disabled=true;btn.textContent='Checking…';summary.textContent='Testing routes from your browser…';let passed=0;const states=await Promise.all(checks.map(async c=>{const start=performance.now();try{const r=await fetch(c[1],{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);if(c[2]==='json'){const j=await r.json();if(!j||typeof j!=='object')throw Error('Invalid JSON')}else await r.body?.cancel();passed++;return [c[0],'good','Responding · '+Math.round(performance.now()-start)+' ms']}catch(e){return [c[0],'bad',e.message||'Could not reach route']}}));out.innerHTML=states.map(s=>row(...s)).join('');summary.textContent=passed+' of '+checks.length+' checks passed. A responding route does not guarantee that sign-in, forms or publishing are working.';btn.disabled=false;btn.textContent='Run site checks ↻'});
+})();
+</script>
 </body>
 </html>
