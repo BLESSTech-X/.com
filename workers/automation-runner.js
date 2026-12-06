@@ -23,6 +23,18 @@ async function runAutomations(env){
     }
   }
 
+  const posts=await env.DB.prepare("SELECT id,title,status,data_json FROM records WHERE collection='social_posts' AND status='scheduled'").all();
+  for(const post of posts.results||[]){
+    let data={};try{data=JSON.parse(post.data_json)}catch{}
+    if(!data.scheduled_at||data.scheduled_at>today) continue;
+    data.status="ready_to_publish";
+    await env.DB.prepare("UPDATE records SET status='ready_to_publish',data_json=?,updated_at=? WHERE id=?").bind(JSON.stringify(data),isoNow(),post.id).run();
+    const taskId=makeId("publish_"+post.id+"_"+today);
+    const task={title:"Publish "+(data.channel||"social")+" post: "+(data.title||post.title),related_to:post.id,due_date:today,priority:"normal",status:"todo",notes:"Scheduled post ready for manual publishing. Caption: "+(data.caption||"")+" · Asset: "+(data.media_url||"none")+" · Link: "+(data.link||"none")};
+    await env.DB.prepare("INSERT OR IGNORE INTO records(id,collection,title,status,data_json,created_at,updated_at) VALUES(?,'tasks',?,'todo',?,?,?)").bind(taskId,task.title,JSON.stringify(task),isoNow(),isoNow()).run();
+    await log(env.DB,"social_post.ready_to_publish","social_posts",post.id,(post.title||"Social post")+" is ready for manual publishing");
+  }
+
   const leads=await env.DB.prepare("SELECT id,title,status,data_json FROM records WHERE collection='leads' AND status NOT IN ('won','lost')").all();
   for(const lead of leads.results||[]){
     let data={};try{data=JSON.parse(lead.data_json)}catch{}
