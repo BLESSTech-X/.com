@@ -88,7 +88,7 @@ async function searchConsoleReport(env,range){
 async function sendBrevoEmail(env,{to,subject,htmlContent,textContent}){
   if(!env.EMAIL_API_KEY||!env.EMAIL_FROM_ADDRESS) throw new Error("Brevo email credentials or sender address are not configured");
   const recipients=(Array.isArray(to)?to:[to]).map(x=>String(x||"").trim()).filter(Boolean);
-  if(!recipients.length||recipients.length>5||recipients.some(x=>!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(x))) throw new Error("Provide between one and five valid recipient email addresses");
+  if(!recipients.length||recipients.length>5||recipients.some(x=>!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x))) throw new Error("Provide between one and five valid recipient email addresses");
   const response=await fetch("https://api.brevo.com/v3/smtp/email",{method:"POST",headers:{"api-key":env.EMAIL_API_KEY,"content-type":"application/json","accept":"application/json"},body:JSON.stringify({sender:{name:env.EMAIL_FROM_NAME||"AEmet Systems",email:env.EMAIL_FROM_ADDRESS},to:recipients.map(email=>({email})),subject:String(subject||"AEmet Systems notification").slice(0,180),htmlContent:String(htmlContent||"").slice(0,30000),textContent:String(textContent||"").slice(0,10000)})});
   const data=await response.json().catch(()=>({}));
   if(!response.ok) throw new Error(data.message||"Email provider rejected the message");
