@@ -1,6 +1,6 @@
 import { signSession,verifySession,verifyPassword,json,cookie,clearCookie,id,audit } from "../_lib/security.js";
 
-const COLLECTIONS=new Set(["leads","clients","projects","documents","tasks","campaigns","expenses","income","automations","notes","activities"]);
+const COLLECTIONS=new Set(["leads","clients","projects","documents","tasks","campaigns","expenses","income","automations","social_posts","notes","activities"]);
 const now=()=>new Date().toISOString();
 const safeText=(v,max=500)=>String(v??"").trim().slice(0,max);
 const parse=(v,fallback={})=>{try{return JSON.parse(v)}catch{return fallback}};
