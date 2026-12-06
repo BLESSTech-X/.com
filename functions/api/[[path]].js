@@ -95,25 +95,25 @@ async function sendBrevoEmail(env,{to,subject,htmlContent,textContent}){
   return data;
 }
 function parseBlogMarkdown(raw,path,sha){
-  const match=raw.match(/^---\\r?\\n([\\s\\S]*?)\\r?\\n---\\r?\\n([\\s\\S]*)$/);
+  const match=raw.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n([\s\S]*)$/);
   const front=match?match[1]:"",body=match?match[2]:raw,meta={};
-  const lines=front.split(/\\r?\\n/);
+  const lines=front.split(/\r?\n/);
   for(let i=0;i<lines.length;i++){
-    const line=lines[i],m=line.match(/^([a-zA-Z_]+):\\s*(.*)$/);if(!m)continue;
+    const line=lines[i],m=line.match(/^([a-zA-Z_]+):\s*(.*)$/);if(!m)continue;
     const key=m[1],value=m[2].trim();
     if(key==="excerpt"&&(value===">-"||value===">"||value==="|")){
-      const parts=[];while(i+1<lines.length&&/^\\s+/.test(lines[i+1]))parts.push(lines[++i].trim());meta[key]=parts.join(" ");continue;
+      const parts=[];while(i+1<lines.length&&/^\s+/.test(lines[i+1]))parts.push(lines[++i].trim());meta[key]=parts.join(" ");continue;
     }
     if(value==="true"||value==="false")meta[key]=value==="true";
     else if(value.startsWith('"')){try{meta[key]=JSON.parse(value)}catch{meta[key]=value.replace(/^"|"$/g,"")}}
     else if(value.startsWith("'"))meta[key]=value.replace(/^'|'$/g,"");
     else meta[key]=value;
   }
-  return {path,sha,title:meta.title||path.split("/").pop().replace(/\\.md$/,""),date:meta.date||"",image:meta.image||"",excerpt:meta.excerpt||"",category:meta.category||"Business Tips",author:meta.author||"AEmet Systems",published:meta.published!==false,body};
+  return {path,sha,title:meta.title||path.split("/").pop().replace(/\.md$/,""),date:meta.date||"",image:meta.image||"",excerpt:meta.excerpt||"",category:meta.category||"Business Tips",author:meta.author||"AEmet Systems",published:meta.published!==false,body};
 }
 function blogMarkdown(data){
   const q=v=>JSON.stringify(String(v??""));
-  return "---\\ntitle: "+q(data.title)+"\\ndate: "+q(data.date||new Date().toISOString())+"\\nimage: "+q(data.image||"")+"\\nexcerpt: "+q(data.excerpt||"")+"\\ncategory: "+q(data.category||"Business Tips")+"\\nauthor: "+q(data.author||"Barack Blessings")+"\\npublished: "+(data.published===false?"false":"true")+"\\n---\\n"+String(data.body||"").trim()+"\\n";
+  return "---\ntitle: "+q(data.title)+"\ndate: "+q(data.date||new Date().toISOString())+"\nimage: "+q(data.image||"")+"\nexcerpt: "+q(data.excerpt||"")+"\ncategory: "+q(data.category||"Business Tips")+"\nauthor: "+q(data.author||"Barack Blessings")+"\npublished: "+(data.published===false?"false":"true")+"\n---\n"+String(data.body||"").trim()+"\n";
 }
 function decodeBase64(s){const bin=atob(s.replace(/\n/g,""));const bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));return new TextDecoder().decode(bytes)}
 function encodeBase64(s){const bytes=new TextEncoder().encode(s);let bin="";for(let i=0;i<bytes.length;i+=0x8000)bin+=String.fromCharCode(...bytes.subarray(i,i+0x8000));return btoa(bin)}
