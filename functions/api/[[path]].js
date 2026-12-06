@@ -268,6 +268,14 @@ async function api(context){
     const obj=await env.MEDIA.get(row.object_key); if(!obj) return json({error:"Media object missing."},404);
     return new Response(obj.body,{headers:{"content-type":row.content_type,"cache-control":"private, max-age=300","content-length":String(row.size_bytes),"x-content-type-options":"nosniff"}});
   }
+  if(parts[0]==="media"&&parts.length===2&&method==="DELETE"){
+    const row=await env.DB.prepare("SELECT * FROM media_assets WHERE id=?").bind(parts[1]).first();
+    if(!row) return json({error:"Media asset not found."},404);
+    if(env.MEDIA) await env.MEDIA.delete(row.object_key);
+    await env.DB.prepare("DELETE FROM media_assets WHERE id=?").bind(parts[1]).run();
+    await audit(env.DB,session.email,"media.delete","media",parts[1],row.filename);
+    return json({ok:true});
+  }
   if(parts[0]==="records"&&(parts.length===2||parts.length===3)){
     const collection=parts[1];
     if(!COLLECTIONS.has(collection)) return json({error:"Unknown collection."},404);
