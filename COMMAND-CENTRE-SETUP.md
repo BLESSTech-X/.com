@@ -31,12 +31,13 @@ node scripts/generate-admin-hash.mjs
 
 The script hides password input. Use a password of at least 14 characters.
 
-Add these as Cloudflare Pages production secrets/variables (and preview secrets only if preview environments are intentionally used):
+The owner login email is configured in the server code as `singbless89@gmail.com`. It is not a secret, so it does not need to be entered in the Cloudflare dashboard.
+
+Add only these two values as Cloudflare Pages production secrets (and preview secrets only if preview environments are intentionally used):
 - `AUTH_SECRET`: a random secret of at least 32 bytes (generate with `openssl rand -hex 32`)
-- `ADMIN_EMAIL`: the owner login email
 - `ADMIN_PASSWORD_HASH`: the output of the local hash script
 
-Never add the plain password or `AUTH_SECRET` to GitHub. Login is unavailable until the D1 binding and all three auth values are configured.
+Never add the plain password or `AUTH_SECRET` to GitHub. Login is unavailable until the D1 binding and both auth secrets are configured.
 
 ## 3. GitHub App for native CMS publishing
 
