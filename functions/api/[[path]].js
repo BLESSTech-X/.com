@@ -27,6 +27,64 @@ async function githubRequest(env,path,options={}){
   if(!r.ok) throw new Error(data.message||"GitHub request failed ("+r.status+")");
   return data;
 }
+function base64url(value){
+  const bytes=typeof value==="string"?new TextEncoder().encode(value):new Uint8Array(value);
+  let binary="";for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));
+  return btoa(binary).replace(/=/g,"").replace(/\\+/g,"-").replace(/\\//g,"_");
+}
+async function googleAccessToken(env,scope){
+  if(!env.GOOGLE_SERVICE_ACCOUNT_JSON) throw new Error("Google service account credentials are not configured");
+  const account=JSON.parse(env.GOOGLE_SERVICE_ACCOUNT_JSON);
+  if(!account.client_email||!account.private_key) throw new Error("Google service account JSON is missing client_email or private_key");
+  const pem=account.private_key.replace(/\\n/g,"\n").replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----|\\s/g,"");
+  const der=Uint8Array.from(atob(pem),x=>x.charCodeAt(0));
+  const key=await crypto.subtle.importKey("pkcs8",der,{name:"RSASSA-PKCS1-v1_5",hash:"SHA-256"},false,["sign"]);
+  const issued=Math.floor(Date.now()/1000);
+  const head=base64url(JSON.stringify({alg:"RS256",typ:"JWT"}));
+  const body=base64url(JSON.stringify({iss:account.client_email,scope,aud:"https://oauth2.googleapis.com/token",iat:issued,exp:issued+3600}));
+  const unsigned=head+"."+body;
+  const signature=await crypto.subtle.sign("RSASSA-PKCS1-v1_5",key,new TextEncoder().encode(unsigned));
+  const assertion=unsigned+"."+base64url(signature);
+  const response=await fetch("https://oauth2.googleapis.com/token",{method:"POST",headers:{"content-type":"application/x-www-form-urlencoded"},body:new URLSearchParams({grant_type:"urn:ietf:params:oauth:grant-type:jwt-bearer",assertion})});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok) throw new Error(data.error_description||data.error||"Google OAuth token request failed");
+  return data.access_token;
+}
+function isoDate(daysAgo){
+  const d=new Date();d.setUTCDate(d.getUTCDate()-daysAgo);return d.toISOString().slice(0,10);
+}
+async function googleAnalyticsReport(env,range){
+  const property=String(env.GA4_PROPERTY_ID||"").replace(/^properties\\//,"");
+  const start=range==="all"?"2000-01-01":range==="7d"?"7daysAgo":range==="90d"?"90daysAgo":range==="365d"?"365daysAgo":"30daysAgo";
+  const end="yesterday";
+  const token=await googleAccessToken(env,"https://www.googleapis.com/auth/analytics.readonly");
+  const call=async(dimensions,metrics,limit=10)=>{
+    const response=await fetch("https://analyticsdata.googleapis.com/v1beta/properties/"+encodeURIComponent(property)+":runReport",{method:"POST",headers:{authorization:"Bearer "+token,"content-type":"application/json"},body:JSON.stringify({dateRanges:[{startDate:start,endDate:end}],dimensions:dimensions.map(name=>({name})),metrics:metrics.map(name=>({name})),limit,keepEmptyRows:false})});
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok) throw new Error(data.error?.message||"Google Analytics report failed");
+    return data;
+  };
+  const [overview,channels,pages]=await Promise.all([
+    call([],["activeUsers","sessions","screenPageViews","eventCount"],1),
+    call(["sessionDefaultChannelGroup"],["sessions","activeUsers"],8),
+    call(["pagePath"],["screenPageViews","activeUsers"],10)
+  ]);
+  const values=overview.rows?.[0]?.metricValues||[];
+  const metrics={users:Number(values[0]?.value||0),sessions:Number(values[1]?.value||0),pageViews:Number(values[2]?.value||0),events:Number(values[3]?.value||0)};
+  return {metrics,channels:(channels.rows||[]).map(r=>({name:r.dimensionValues?.[0]?.value||"Other",sessions:Number(r.metricValues?.[0]?.value||0),users:Number(r.metricValues?.[1]?.value||0)})),pages:(pages.rows||[]).map(r=>({path:r.dimensionValues?.[0]?.value||"/",views:Number(r.metricValues?.[0]?.value||0),users:Number(r.metricValues?.[1]?.value||0)}))};
+}
+async function searchConsoleReport(env,range){
+  if(!env.GSC_SITE_URL) throw new Error("Search Console site URL is not configured");
+  const token=await googleAccessToken(env,"https://www.googleapis.com/auth/webmasters.readonly");
+  const start=range==="7d"?isoDate(7):range==="90d"?isoDate(90):range==="365d"||range==="all"?isoDate(480):isoDate(30);
+  const end=isoDate(3);
+  const site=encodeURIComponent(env.GSC_SITE_URL);
+  const response=await fetch("https://searchconsole.googleapis.com/webmasters/v3/sites/"+site+"/searchAnalytics/query",{method:"POST",headers:{authorization:"Bearer "+token,"content-type":"application/json"},body:JSON.stringify({startDate:start,endDate:end,dimensions:["query"],rowLimit:10})});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok) throw new Error(data.error?.message||"Search Console report failed");
+  const totals=(data.rows||[]).reduce((a,r)=>({clicks:a.clicks+(r.clicks||0),impressions:a.impressions+(r.impressions||0)}),{clicks:0,impressions:0});
+  return {totals,queries:(data.rows||[]).map(r=>({query:r.keys?.[0]||"",clicks:r.clicks||0,impressions:r.impressions||0,ctr:r.ctr||0,position:r.position||0}))};
+}
 function decodeBase64(s){const bin=atob(s.replace(/\n/g,""));const bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));return new TextDecoder().decode(bytes)}
 function encodeBase64(s){const bytes=new TextEncoder().encode(s);let bin="";for(let i=0;i<bytes.length;i+=0x8000)bin+=String.fromCharCode(...bytes.subarray(i,i+0x8000));return btoa(bin)}
 async function contentRead(env){
@@ -90,7 +148,14 @@ async function api(context){
     {id:"meta",name:"Meta platforms",configured:!!env.META_ACCESS_TOKEN,purpose:"Social publishing and reporting"},
     {id:"tiktok",name:"TikTok",configured:!!env.TIKTOK_ACCESS_TOKEN,purpose:"Social publishing and reporting"}
   ]});
-  if(route==="analytics"&&method==="GET") return json({connected:!!(env.GA4_PROPERTY_ID&&env.GOOGLE_SERVICE_ACCOUNT_JSON),searchConnected:!!(env.GSC_SITE_URL&&env.GOOGLE_SERVICE_ACCOUNT_JSON),message:"Analytics adapters are ready for credentials. No sample figures are shown as live data.",metrics:null});
+  if(route==="analytics"&&method==="GET"){
+    const range=["7d","30d","90d","365d","all"].includes(url.searchParams.get("range"))?url.searchParams.get("range"):"30d";
+    const result={range,connected:false,searchConnected:false,analytics:null,search:null,errors:[]};
+    if(env.GA4_PROPERTY_ID&&env.GOOGLE_SERVICE_ACCOUNT_JSON){try{result.analytics=await googleAnalyticsReport(env,range);result.connected=true}catch(e){result.errors.push("GA4: "+e.message)}}
+    if(env.GSC_SITE_URL&&env.GOOGLE_SERVICE_ACCOUNT_JSON){try{result.search=await searchConsoleReport(env,range);result.searchConnected=true}catch(e){result.errors.push("Search Console: "+e.message)}}
+    result.message=result.connected||result.searchConnected?"Live provider data retrieved.":"Analytics adapters are ready for credentials. No sample figures are shown as live data.";
+    return json(result);
+  }
   if(route==="audit"&&method==="GET"){
     const rows=await env.DB.prepare("SELECT * FROM audit_logs ORDER BY created_at DESC LIMIT 100").all();return json({items:rows.results||[]});
   }
