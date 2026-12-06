@@ -30,13 +30,13 @@ async function githubRequest(env,path,options={}){
 function base64url(value){
   const bytes=typeof value==="string"?new TextEncoder().encode(value):new Uint8Array(value);
   let binary="";for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));
-  return btoa(binary).replace(/=/g,"").replace(/\\+/g,"-").replace(/\\//g,"_");
+  return btoa(binary).replace(/=/g,"").replaceAll("+","-").replaceAll("/","_");
 }
 async function googleAccessToken(env,scope){
   if(!env.GOOGLE_SERVICE_ACCOUNT_JSON) throw new Error("Google service account credentials are not configured");
   const account=JSON.parse(env.GOOGLE_SERVICE_ACCOUNT_JSON);
   if(!account.client_email||!account.private_key) throw new Error("Google service account JSON is missing client_email or private_key");
-  const pem=account.private_key.replace(/\\n/g,"\n").replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----|\\s/g,"");
+  const pem=account.private_key.replaceAll("-----BEGIN PRIVATE KEY-----","").replaceAll("-----END PRIVATE KEY-----","").replaceAll("\n","").replaceAll("\r","").replaceAll(" ","");
   const der=Uint8Array.from(atob(pem),x=>x.charCodeAt(0));
   const key=await crypto.subtle.importKey("pkcs8",der,{name:"RSASSA-PKCS1-v1_5",hash:"SHA-256"},false,["sign"]);
   const issued=Math.floor(Date.now()/1000);
@@ -54,7 +54,7 @@ function isoDate(daysAgo){
   const d=new Date();d.setUTCDate(d.getUTCDate()-daysAgo);return d.toISOString().slice(0,10);
 }
 async function googleAnalyticsReport(env,range){
-  const property=String(env.GA4_PROPERTY_ID||"").replace(/^properties\\//,"");
+  const property=String(env.GA4_PROPERTY_ID||"").replace("properties/","");
   const start=range==="all"?"2000-01-01":range==="7d"?"7daysAgo":range==="90d"?"90daysAgo":range==="365d"?"365daysAgo":"30daysAgo";
   const end="yesterday";
   const token=await googleAccessToken(env,"https://www.googleapis.com/auth/analytics.readonly");
