@@ -1,0 +1,26 @@
+name: Command Centre checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        run: |
+          node --check command-center-app.js
+          node --check functions/_middleware.js
+          node --check functions/_lib/security.js
+          node --check 'functions/api/[[path]].js'
+          node --check 'functions/media/[[path]].js'
+          node --check scripts/generate-admin-hash.mjs
+      - name: Validate website data JSON
+        run: node -e "JSON.parse(require('fs').readFileSync('data.json','utf8')); console.log('data.json is valid')"
