@@ -93,3 +93,15 @@ These values must be added as Cloudflare secrets/variables. The current analytic
 - Public site content remains in the existing `data.json` structure.
 - Legacy Decap CMS routes now point to the native Command Centre.
 - Cloudflare Pages must complete a deployment after each commit. A GitHub commit is not proof that the live deployment has completed.
+
+## 7. Scheduled automation worker
+
+The hourly campaign and lead follow-up runner is in `workers/automation-runner.js`.
+
+After the D1 database exists and the Pages schema is applied, deploy the worker:
+
+```bash
+npx wrangler deploy --config wrangler.automation.toml
+```
+
+In the deployed Worker settings, attach the same D1 database using binding name `DB`. The cron trigger runs once per hour in the Worker; business date calculations use the Africa/Lusaka timezone. It automatically activates scheduled campaigns on their start date, completes campaigns after their end date, and creates dated follow-up tasks for leads whose follow-up date is due. The worker can be manually triggered only when `AUTOMATION_RUN_SECRET` is set.
