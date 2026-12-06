@@ -1,0 +1,10 @@
+name = "aemet-command-centre-automations"
+main = "workers/automation-runner.js"
+compatibility_date = "2026-12-01"
+
+[triggers]
+crons = ["0 * * * *"]
+
+# Attach the existing aemet-command-centre D1 database as binding DB
+# in the Worker settings. Add AUTOMATION_RUN_SECRET as a secret if
+# you want to trigger a manual run through the authenticated Worker endpoint.
