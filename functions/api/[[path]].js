@@ -101,7 +101,7 @@ async function api(context){
     const form=await request.formData(), file=form.get("file");
     if(!file||typeof file.arrayBuffer!=="function") return json({error:"Choose a file to upload."},400);
     if(file.size>10*1024*1024) return json({error:"Maximum upload size is 10 MB."},413);
-    if(!/^image\/(jpeg|png|webp|gif|svg\+xml)$/.test(file.type)) return json({error:"Only JPG, PNG, WebP, GIF and SVG images are supported."},415);
+    if(!/^image\/(jpeg|png|webp|gif)$/.test(file.type)) return json({error:"Only JPG, PNG, WebP and GIF images are supported."},415);
     const assetId=id("med"), ext=(file.name.split(".").pop()||"img").toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,8), key="uploads/"+assetId+"."+ext;
     await env.MEDIA.put(key,file.stream(),{httpMetadata:{contentType:file.type}});
     await env.DB.prepare("INSERT INTO media_assets(id,filename,content_type,object_key,size_bytes,created_at) VALUES(?,?,?,?,?,?)").bind(assetId,safeText(file.name,180),file.type,key,file.size,now()).run();
