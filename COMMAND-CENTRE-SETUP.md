@@ -76,7 +76,7 @@ These values must be added as Cloudflare secrets/variables. The current analytic
 - `/command-center.html` — protected Command Centre
 - `/api/health` — non-sensitive runtime configuration status
 - `/api/auth/login`, `/api/auth/logout`, `/api/auth/me`
-- `/api/content` — native CMS read/publish
+- `/api/content` — native CMS read/publish\n- `/api/blog` — Markdown article create, edit and delete
 - `/api/records/{leads|clients|projects|documents|tasks|campaigns|expenses|income|automations|notes}`
 - `/api/media` — authenticated media management
 - `/media/{id}` — public read-only raster image delivery for public website pages
