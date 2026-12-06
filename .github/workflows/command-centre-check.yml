@@ -22,5 +22,6 @@ jobs:
           node --check 'functions/api/[[path]].js'
           node --check 'functions/media/[[path]].js'
           node --check scripts/generate-admin-hash.mjs
+          node --check workers/automation-runner.js
       - name: Validate website data JSON
         run: node -e "JSON.parse(require('fs').readFileSync('data.json','utf8')); console.log('data.json is valid')"
