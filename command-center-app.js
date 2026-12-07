@@ -109,7 +109,58 @@ async function settings(){
  try{let u=await api("auth/me");$("#account").textContent=u.user.email+" · "+u.user.role}catch(e){$("#account").textContent=e.message}
  auditLoad();
 }
-async function overview(){let p=$("#page-overview");if(!p)return;let d=document.createElement("div");d.className="cc-grid";d.innerHTML='<div class="cc-box">Open leads<h2 id="ovl">—</h2></div><div class="cc-box">Active projects<h2 id="ovp">—</h2></div><div class="cc-box">Open tasks<h2 id="ovt">—</h2></div><div class="cc-box">Recorded income<h2 id="ovi">—</h2></div>';p.querySelector(".pagehead")?.after(d);try{let [l,pr,t,i]=await Promise.all(["leads","projects","tasks","income"].map(x=>api("records/"+x)));$("#ovl").textContent=l.items.filter(x=>!["won","lost"].includes(x.status)).length;$("#ovp").textContent=pr.items.filter(x=>x.status!=="completed").length;$("#ovt").textContent=t.items.filter(x=>x.status!=="done").length;$("#ovi").textContent=cash(i.items.reduce((s,x)=>s+Number(x.data.amount||0),0))}catch(e){}}
+async function overview(){
+ const page=$("#page-overview");if(!page)return;
+ const head=page.querySelector(".pagehead")?.outerHTML||'<div class="pagehead"><div><div class="eyebrow">Business operating system</div><h1>Command Centre</h1><p>Your live view of AEmet Systems operations.</p></div><span class="headmeta">AEmet Systems · Lusaka, Zambia</span></div>';
+ page.innerHTML=head+'<div class="cc-dashboard"><div class="cc-dash-top"><div><div class="cc-muted">BUSINESS OVERVIEW</div><h2>Good to see you.</h2><p class="cc-muted">Here is what is happening across your business.</p></div><div class="cc-dash-actions"><button class="cc-btn" id="dash-refresh">↻ Refresh</button><button class="cc-btn blue" id="dash-new-lead">+ New lead</button><button class="cc-btn" id="dash-new-project">+ New project</button><button class="cc-btn" id="dash-new-quote">+ Create quotation</button></div></div><div id="dash-state" class="cc-muted">Loading your business records…</div><div class="cc-dash-kpis" id="dash-kpis"></div><div class="cc-dash-finance" id="dash-finance"></div><div class="cc-dash-columns"><section class="cc-box"><div class="cc-bar"><h3>Sales pipeline</h3><button class="cc-btn" data-dash-go="leads">View leads →</button></div><div id="dash-pipeline"></div></section><section class="cc-box"><div class="cc-bar"><h3>Project delivery</h3><button class="cc-btn" data-dash-go="projects">View projects →</button></div><div id="dash-projects"></div></section></div><div class="cc-dash-columns"><section class="cc-box"><div class="cc-bar"><h3>Tasks & follow-ups</h3><button class="cc-btn" data-dash-go="tasks">View tasks →</button></div><div id="dash-tasks"></div></section><section class="cc-box"><div class="cc-bar"><h3>Recent documents</h3><button class="cc-btn" data-dash-go="documents">Open documents →</button></div><div id="dash-documents"></div></section></div><div class="cc-dash-foot"><span>Figures are calculated from records saved in the AEmet Command Centre.</span><span id="dash-updated"></span></div></div>';
+ const style=document.createElement("style");style.textContent=".cc-dashboard{margin-top:14px}.cc-dash-top{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:15px}.cc-dash-top h2{font:800 20px Manrope;color:#17283d;margin:4px 0}.cc-dash-actions{display:flex;gap:7px;flex-wrap:wrap}.cc-dash-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}.cc-kpi{background:#fff;border:1px solid #e4eaf0;border-radius:11px;padding:15px;min-width:0}.cc-kpi small{display:block;color:#75869a;font-size:10px;font-weight:700}.cc-kpi strong{display:block;color:#142941;font:800 23px Manrope;margin:7px 0 4px;overflow-wrap:anywhere}.cc-kpi span{color:#8492a2;font-size:10px}.cc-dash-finance{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:11px}.cc-fin{padding:13px 15px;border-radius:10px;background:#eef5fb;border:1px solid #e0ebf5}.cc-fin small{display:block;color:#647a90;font-size:10px}.cc-fin b{display:block;color:#173a5b;font:800 16px Manrope;margin-top:5px}.cc-dash-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-top:11px}.cc-dash-columns>.cc-box{margin-top:0;min-width:0}.cc-dash-line{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #edf1f5;font-size:11px}.cc-dash-line:last-child{border-bottom:0}.cc-dash-line b{color:#263d54}.cc-dash-line small{display:block;color:#8492a2;font-size:10px;margin-top:3px}.cc-dash-empty{padding:18px 8px;color:#8492a2;text-align:center;font-size:11px}.cc-dash-foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#8492a2;font-size:10px;margin:13px 2px}.cc-dash-tag{display:inline-block;padding:4px 7px;border-radius:20px;background:#edf3f8;color:#5c7288;font-size:9px;font-weight:800;white-space:nowrap}.cc-dash-tag.warn{background:#fff3df;color:#94631d}.cc-dash-tag.good{background:#e8f7ef;color:#19764e}@media(max-width:850px){.cc-dash-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:620px){.cc-dash-columns{grid-template-columns:1fr}.cc-dash-finance{grid-template-columns:1fr}.cc-dash-actions{width:100%}.cc-dash-actions button{flex:1}}";document.head.append(style);
+ const go=name=>document.querySelector('[data-page="'+name+'"]')?.click();
+ $("#dash-refresh").onclick=load;
+ $("#dash-new-lead").onclick=()=>{go("leads");openForm("leads")};
+ $("#dash-new-project").onclick=()=>{go("projects");openForm("projects")};
+ $("#dash-new-quote").onclick=()=>go("documents");
+ $$("[data-dash-go]").forEach(b=>b.onclick=()=>go(b.dataset.dashGo));
+ async function load(){
+  $("#dash-state").textContent="Refreshing saved business records…";
+  $("#dash-kpis").innerHTML='<div class="cc-empty">Loading dashboard…</div>';
+  try{
+   const names=["leads","projects","tasks","income","expenses","documents","clients"];
+   const values=await Promise.all(names.map(async n=>{const r=await api("records/"+n);cache[n]=r.items||[];return r.items||[]}));
+   const data=Object.fromEntries(names.map((n,i)=>[n,values[i]]));
+   const now=new Date(),monthStart=new Date(now.getFullYear(),now.getMonth(),1);
+   const amount=(rows,key="amount")=>rows.reduce((sum,x)=>sum+Number(x.data?.[key]||0),0);
+   const when=x=>{const v=x.data?.date||x.data?.created_at||x.created_at||x.updated_at;const d=v?new Date(v):null;return d&&!Number.isNaN(d.getTime())?d:null};
+   const inMonth=x=>{const d=when(x);return d&&d>=monthStart&&d<=now};
+   const activeLeads=data.leads.filter(x=>!["won","lost"].includes(x.status||x.data?.status));
+   const won=data.leads.filter(x=>(x.status||x.data?.status)==="won").length;
+   const activeProjects=data.projects.filter(x=>(x.status||x.data?.status)!=="completed");
+   const openTasks=data.tasks.filter(x=>(x.status||x.data?.status)!=="done");
+   const overdueTasks=openTasks.filter(x=>x.data?.due_date&&new Date(x.data.due_date)<new Date(now.getFullYear(),now.getMonth(),now.getDate()));
+   const monthIncome=amount(data.income.filter(inMonth));
+   const monthExpenses=amount(data.expenses.filter(inMonth));
+   const totalIncome=amount(data.income),totalExpenses=amount(data.expenses);
+   const cards=[
+    ["Open leads",activeLeads.length,data.leads.length+" total enquiries"],
+    ["Active projects",activeProjects.length,data.projects.length+" total projects"],
+    ["Open tasks",openTasks.length,overdueTasks.length+" overdue"],
+    ["Income this month",cash(monthIncome),cash(totalIncome)+" recorded all time"]
+   ];
+   $("#dash-kpis").innerHTML=cards.map(x=>'<div class="cc-kpi"><small>'+esc(x[0])+'</small><strong>'+esc(String(x[1]))+'</strong><span>'+esc(x[2])+'</span></div>').join("");
+   $("#dash-finance").innerHTML=[["Income this month",cash(monthIncome)],["Expenses this month",cash(monthExpenses)],["Net this month",cash(monthIncome-monthExpenses)]].map(x=>'<div class="cc-fin"><small>'+x[0]+'</small><b>'+x[1]+'</b></div>').join("");
+   const stages=["new","contacted","qualified","quoted","won","lost"];
+   $("#dash-pipeline").innerHTML=stages.map(s=>{const n=data.leads.filter(x=>(x.status||x.data?.status||"new")===s).length;return '<div class="cc-dash-line"><span>'+s.charAt(0).toUpperCase()+s.slice(1)+'</span><b>'+n+'</b></div>'}).join("")||'<div class="cc-dash-empty">No leads recorded yet.</div>';
+   const projectRows=[...data.projects].sort((a,b)=>(b.updated_at||"").localeCompare(a.updated_at||"")).slice(0,5);
+   $("#dash-projects").innerHTML=projectRows.length?projectRows.map(x=>'<div class="cc-dash-line"><div><b>'+esc(x.title||x.data?.title||"Untitled project")+'</b><small>'+esc(x.data?.client||"Client not assigned")+'</small></div><span class="cc-dash-tag">'+esc((x.status||x.data?.status||"planning").replaceAll("_"," "))+'</span></div>').join(""):'<div class="cc-dash-empty">No projects yet. Add your first project to track delivery.</div>';
+   const taskRows=[...openTasks].sort((a,b)=>(a.data?.due_date||"9999").localeCompare(b.data?.due_date||"9999")).slice(0,5);
+   $("#dash-tasks").innerHTML=taskRows.length?taskRows.map(x=>{const due=x.data?.due_date||"No due date";const late=x.data?.due_date&&new Date(x.data.due_date)<new Date(now.getFullYear(),now.getMonth(),now.getDate());return '<div class="cc-dash-line"><div><b>'+esc(x.title||x.data?.title||"Untitled task")+'</b><small>Due: '+esc(due)+'</small></div><span class="cc-dash-tag '+(late?"warn":"")+'">'+(late?"Overdue":esc(x.data?.priority||"Open"))+'</span></div>'}).join(""):'<div class="cc-dash-empty">No open tasks. Your task list is clear.</div>';
+   const docs=[...data.documents].sort((a,b)=>(b.created_at||"").localeCompare(a.created_at||"")).slice(0,5);
+   $("#dash-documents").innerHTML=docs.length?docs.map(x=>'<div class="cc-dash-line"><div><b>'+esc(x.data?.number||x.title||"Document")+'</b><small>'+esc(x.data?.client||"Client not specified")+' · '+esc(x.data?.type||"Document")+'</small></div><b>'+cash(x.data?.total||0)+'</b></div>').join(""):'<div class="cc-dash-empty">No documents created yet.</div>';
+   $("#dash-state").textContent="Your operational records are up to date.";
+   $("#dash-updated").textContent="Updated "+now.toLocaleString("en-ZM",{dateStyle:"medium",timeStyle:"short"});
+  }catch(e){$("#dash-state").textContent="Some dashboard data could not be loaded: "+e.message;$("#dash-kpis").innerHTML='<div class="cc-empty">Check the database connection and try refreshing.</div>'}
+ }
+ load();
+}
 async function boot(){try{let h=await api("health");if(!h.database){toast("D1 database is not configured");return}}catch(e){toast(e.message);return}
  ["leads","clients","projects","tasks","campaigns","automations"].forEach(recordPage);docs();media();analytics();integrations();marketing();websiteHealth();settings();
  mount("content",'<div id="content-area"><div class="cc-empty">Loading website editor…</div></div>');contentLoad();
