@@ -93,7 +93,6 @@ function renderActiveEditor(){
   const value=draft[key];if(value===undefined)return;
   const section=document.createElement("section");section.className="editor-section";
   const head=document.createElement("div");head.className="editor-head";const copy=document.createElement("div");const h=document.createElement("h2");h.textContent=labels[key]||pretty(key);const p=document.createElement("p");p.textContent=descriptions[key]||"";copy.append(h,p);head.append(copy);
-  if(Array.isArray(value)){const add=document.createElement("button");add.className="btn small";add.textContent="+ Add";add.onclick=()=>{draft[key].push(newArrayItem(key,draft[key]));setDirty();renderActiveEditor();};head.append(add);}
   section.append(head);
   if(Array.isArray(value)){const arr=renderArray(key,value,[key]);section.append(arr);}
   else if(value&&typeof value==="object")renderObjectFields(value,[key],section);
