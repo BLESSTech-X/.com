@@ -131,10 +131,10 @@ async function overview(){
    const amount=(rows,key="amount")=>rows.reduce((sum,x)=>sum+Number(x.data?.[key]||0),0);
    const when=x=>{const v=x.data?.date||x.data?.created_at||x.created_at||x.updated_at;const d=v?new Date(v):null;return d&&!Number.isNaN(d.getTime())?d:null};
    const inMonth=x=>{const d=when(x);return d&&d>=monthStart&&d<=now};
-   const activeLeads=data.leads.filter(x=>!["won","lost"].includes(x.status||x.data?.status));
-   const won=data.leads.filter(x=>(x.status||x.data?.status)==="won").length;
-   const activeProjects=data.projects.filter(x=>(x.status||x.data?.status)!=="completed");
-   const openTasks=data.tasks.filter(x=>(x.status||x.data?.status)!=="done");
+   const activeLeads=data.leads.filter(x=>!["won","lost"].includes(x.data?.status||x.status));
+   const won=data.leads.filter(x=>(x.data?.status||x.status)==="won").length;
+   const activeProjects=data.projects.filter(x=>(x.data?.status||x.status)!=="completed");
+   const openTasks=data.tasks.filter(x=>(x.data?.status||x.status)!=="done");
    const overdueTasks=openTasks.filter(x=>x.data?.due_date&&new Date(x.data.due_date)<new Date(now.getFullYear(),now.getMonth(),now.getDate()));
    const monthIncome=amount(data.income.filter(inMonth));
    const monthExpenses=amount(data.expenses.filter(inMonth));
@@ -148,9 +148,9 @@ async function overview(){
    $("#dash-kpis").innerHTML=cards.map(x=>'<div class="cc-kpi"><small>'+esc(x[0])+'</small><strong>'+esc(String(x[1]))+'</strong><span>'+esc(x[2])+'</span></div>').join("");
    $("#dash-finance").innerHTML=[["Income this month",cash(monthIncome)],["Expenses this month",cash(monthExpenses)],["Net this month",cash(monthIncome-monthExpenses)]].map(x=>'<div class="cc-fin"><small>'+x[0]+'</small><b>'+x[1]+'</b></div>').join("");
    const stages=["new","contacted","qualified","quoted","won","lost"];
-   $("#dash-pipeline").innerHTML=stages.map(s=>{const n=data.leads.filter(x=>(x.status||x.data?.status||"new")===s).length;return '<div class="cc-dash-line"><span>'+s.charAt(0).toUpperCase()+s.slice(1)+'</span><b>'+n+'</b></div>'}).join("")||'<div class="cc-dash-empty">No leads recorded yet.</div>';
+   $("#dash-pipeline").innerHTML=stages.map(s=>{const n=data.leads.filter(x=>(x.data?.status||x.status||"new")===s).length;return '<div class="cc-dash-line"><span>'+s.charAt(0).toUpperCase()+s.slice(1)+'</span><b>'+n+'</b></div>'}).join("")||'<div class="cc-dash-empty">No leads recorded yet.</div>';
    const projectRows=[...data.projects].sort((a,b)=>(b.updated_at||"").localeCompare(a.updated_at||"")).slice(0,5);
-   $("#dash-projects").innerHTML=projectRows.length?projectRows.map(x=>'<div class="cc-dash-line"><div><b>'+esc(x.title||x.data?.title||"Untitled project")+'</b><small>'+esc(x.data?.client||"Client not assigned")+'</small></div><span class="cc-dash-tag">'+esc((x.status||x.data?.status||"planning").replaceAll("_"," "))+'</span></div>').join(""):'<div class="cc-dash-empty">No projects yet. Add your first project to track delivery.</div>';
+   $("#dash-projects").innerHTML=projectRows.length?projectRows.map(x=>'<div class="cc-dash-line"><div><b>'+esc(x.title||x.data?.title||"Untitled project")+'</b><small>'+esc(x.data?.client||"Client not assigned")+'</small></div><span class="cc-dash-tag">'+esc((x.data?.status||x.status||"planning").replaceAll("_"," "))+'</span></div>').join(""):'<div class="cc-dash-empty">No projects yet. Add your first project to track delivery.</div>';
    const taskRows=[...openTasks].sort((a,b)=>(a.data?.due_date||"9999").localeCompare(b.data?.due_date||"9999")).slice(0,5);
    $("#dash-tasks").innerHTML=taskRows.length?taskRows.map(x=>{const due=x.data?.due_date||"No due date";const late=x.data?.due_date&&new Date(x.data.due_date)<new Date(now.getFullYear(),now.getMonth(),now.getDate());return '<div class="cc-dash-line"><div><b>'+esc(x.title||x.data?.title||"Untitled task")+'</b><small>Due: '+esc(due)+'</small></div><span class="cc-dash-tag '+(late?"warn":"")+'">'+(late?"Overdue":esc(x.data?.priority||"Open"))+'</span></div>'}).join(""):'<div class="cc-dash-empty">No open tasks. Your task list is clear.</div>';
    const docs=[...data.documents].sort((a,b)=>(b.created_at||"").localeCompare(a.created_at||"")).slice(0,5);
