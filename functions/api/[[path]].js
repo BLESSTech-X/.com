@@ -1,4 +1,4 @@
-import { signSession,verifySession,verifyPassword,json,cookie,clearCookie,id,audit } from "../_lib/security.js";
+import { signSession,verifySession,json,cookie,clearCookie,id,audit } from "../_lib/security.js";
 
 const ADMIN_EMAIL="singbless89@gmail.com";
 const COLLECTIONS=new Set(["leads","clients","projects","documents","tasks","campaigns","expenses","income","automations","social_posts","notes","activities"]);
@@ -129,10 +129,10 @@ async function contentWrite(env,data,sha,message){
 async function api(context){
   const {request,env}=context, url=new URL(request.url), rawPath=context.params.path, parts=(Array.isArray(rawPath)?rawPath:(typeof rawPath==="string"?rawPath.split("/"):[])).filter(Boolean);
   const route=parts.join("/"), method=request.method;
-  if(route==="health"&&method==="GET") return json({ok:true,service:"AEmet Command Centre API",time:now(),database:!!env.DB,media:!!env.MEDIA,authConfigured:!!(env.AUTH_SECRET&&env.ADMIN_PASSWORD_HASH),githubConfigured:!!(env.GITHUB_APP_ID&&env.GITHUB_INSTALLATION_ID&&env.GITHUB_APP_PRIVATE_KEY)});
+  if(route==="health"&&method==="GET") return json({ok:true,service:"AEmet Command Centre API",time:now(),database:!!env.DB,media:!!env.MEDIA,authConfigured:!!(env.AUTH_SECRET&&env.ADMIN_PASSWORD),githubConfigured:!!(env.GITHUB_APP_ID&&env.GITHUB_INSTALLATION_ID&&env.GITHUB_APP_PRIVATE_KEY)});
   if(route==="auth/login"&&method==="POST"){
     if(!originOK(request)) return json({error:"Invalid request origin"},403);
-    if(!env.AUTH_SECRET||!env.ADMIN_PASSWORD_HASH) return json({error:"Authentication is not configured yet. Add AUTH_SECRET and ADMIN_PASSWORD_HASH as Cloudflare secrets."},503);
+    if(!env.AUTH_SECRET||!env.ADMIN_PASSWORD) return json({error:"Login is not configured yet. Add AUTH_SECRET and ADMIN_PASSWORD as Cloudflare secrets."},503);
     if(!env.DB) return json({error:"Database binding DB is missing. Apply the database migration and add the binding."},503);
     const ip=request.headers.get("CF-Connecting-IP")||"unknown", key="login:"+ip, time=Math.floor(Date.now()/60000);
     const rate=await env.DB.prepare("SELECT attempts,window_started_at FROM rate_limits WHERE key=?").bind(key).first();
@@ -140,7 +140,7 @@ async function api(context){
     await env.DB.prepare("INSERT INTO rate_limits(key,attempts,window_started_at) VALUES(?,1,?) ON CONFLICT(key) DO UPDATE SET attempts=CASE WHEN window_started_at=excluded.window_started_at THEN attempts+1 ELSE 1 END,window_started_at=excluded.window_started_at").bind(key,time).run();
     const input=await request.json().catch(()=>({}));
     const email=safeText(input.email,254).toLowerCase(), password=String(input.password||"");
-    const valid=email===ADMIN_EMAIL.toLowerCase()&&await verifyPassword(password,env.ADMIN_PASSWORD_HASH);
+    const valid=email===ADMIN_EMAIL.toLowerCase()&&password===env.ADMIN_PASSWORD;
     if(!valid) return json({error:"Email or password is incorrect."},401);
     await env.DB.prepare("DELETE FROM rate_limits WHERE key=?").bind(key).run();
     const token=await signSession({email,role:"owner",exp:Date.now()+12*60*60*1000},env.AUTH_SECRET);
