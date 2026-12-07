@@ -50,6 +50,7 @@ function fieldControl(key,value,path,full=false){
  return wrap;
 }
 function newValue(key){return clone(templates[key]||{});}
+function newArrayItem(key,arr){if(templates[key])return clone(templates[key]);if(arr.length&&arr[0]&&typeof arr[0]==="object")return {};return "";}
 function renderObjectFields(obj,path,container){
  const grid=document.createElement("div");grid.className="field-grid";
  Object.entries(obj||{}).forEach(([key,value])=>{
@@ -63,7 +64,7 @@ function renderObjectFields(obj,path,container){
 function renderArray(key,items,path){
  const box=document.createElement("div");box.className="field full";
  const head=document.createElement("div");head.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px";
- const label=document.createElement("label");label.textContent=pretty(key)+" · "+items.length;const add=document.createElement("button");add.className="btn small";add.textContent="+ Add item";add.type="button";add.onclick=()=>{const arr=getAt(path);arr.push(arr.length?clone(arr[0]&&typeof arr[0]==="object"?arr[0]:""):newValue(key));setDirty();renderActiveEditor();};head.append(label,add);box.append(head);
+ const label=document.createElement("label");label.textContent=pretty(key)+" · "+items.length;const add=document.createElement("button");add.className="btn small";add.textContent="+ Add item";add.type="button";add.onclick=()=>{const arr=getAt(path);arr.push(newArrayItem(key,arr));setDirty();renderActiveEditor();};head.append(label,add);box.append(head);
  const list=document.createElement("div");list.className="array-list";
  items.forEach((item,index)=>{
   const card=document.createElement("div");card.className="array-item";
@@ -92,7 +93,7 @@ function renderActiveEditor(){
   const value=draft[key];if(value===undefined)return;
   const section=document.createElement("section");section.className="editor-section";
   const head=document.createElement("div");head.className="editor-head";const copy=document.createElement("div");const h=document.createElement("h2");h.textContent=labels[key]||pretty(key);const p=document.createElement("p");p.textContent=descriptions[key]||"";copy.append(h,p);head.append(copy);
-  if(Array.isArray(value)){const add=document.createElement("button");add.className="btn small";add.textContent="+ Add";add.onclick=()=>{draft[key].push(draft[key].length?clone(draft[key][0]&&typeof draft[key][0]==="object"?draft[key][0]:""):newValue(key));setDirty();renderActiveEditor();};head.append(add);}
+  if(Array.isArray(value)){const add=document.createElement("button");add.className="btn small";add.textContent="+ Add";add.onclick=()=>{draft[key].push(newArrayItem(key,draft[key]));setDirty();renderActiveEditor();};head.append(add);}
   section.append(head);
   if(Array.isArray(value)){const arr=renderArray(key,value,[key]);section.append(arr);}
   else if(value&&typeof value==="object")renderObjectFields(value,[key],section);
