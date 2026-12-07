@@ -21,23 +21,18 @@ npx wrangler d1 execute aemet-command-centre --remote --file=migrations/0001_com
 
 The project is configured for static output from the repository root and Pages Functions under `functions/`. No build command is required for the existing HTML website.
 
-## 2. Secure administrator login
+## 2. Simple owner login
 
-Generate the password hash locally from the repository root:
+The Command Centre has one administrator account. The email is fixed in the server code as `singbless89@gmail.com`; there is no public registration or additional user account setup.
 
-```bash
-node scripts/generate-admin-hash.mjs
-```
+Add these two values as Cloudflare Pages production secrets (and preview secrets only if preview environments are intentionally used):
 
-The script hides password input. Use a password of at least 7 characters. A 7-character password is weaker; use a unique combination of letters, numbers and symbols, and never reuse it elsewhere.
+- `ADMIN_PASSWORD`: the administrator password you choose. Store it as a Cloudflare secret, not in GitHub or browser code.
+- `AUTH_SECRET`: a random signing secret of at least 32 bytes (generate with `openssl rand -hex 32`). This protects the login session cookie.
 
-The owner login email is configured in the server code as `singbless89@gmail.com`. It is not a secret, so it does not need to be entered in the Cloudflare dashboard.
+The password is checked directly on the server; no local hash-generation script or `ADMIN_PASSWORD_HASH` is required. The D1 binding `DB` must also be configured for rate limiting and audit logging. Login is unavailable until the database binding and both secrets are configured.
 
-Add only these two values as Cloudflare Pages production secrets (and preview secrets only if preview environments are intentionally used):
-- `AUTH_SECRET`: a random secret of at least 32 bytes (generate with `openssl rand -hex 32`)
-- `ADMIN_PASSWORD_HASH`: the output of the local hash script
-
-Never add the plain password or `AUTH_SECRET` to GitHub. Login is unavailable until the D1 binding and both auth secrets are configured.
+Never commit the plain password or `AUTH_SECRET` to GitHub. The repository is public, so credentials must not be hard-coded into repository files.
 
 ## 3. GitHub App for native CMS publishing
 
