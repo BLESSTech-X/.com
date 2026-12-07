@@ -152,6 +152,15 @@ async function api(context){
     const s=await getSession(request,env); if(s&&env.DB) await audit(env.DB,s.email,"auth.logout");
     return json({ok:true},200,{"set-cookie":clearCookie("aemet_session")});
   }
+  // Public delivery for website media assets. Only uploaded image objects are exposed.
+  if(parts[0]==="media"&&parts.length===2&&method==="GET"){
+    if(!env.DB||!env.MEDIA) return json({error:"Media storage is unavailable."},503);
+    const row=await env.DB.prepare("SELECT content_type,object_key,size_bytes FROM media_assets WHERE id=?").bind(parts[1]).first();
+    if(!row) return json({error:"Media asset not found."},404);
+    const obj=await env.MEDIA.get(row.object_key);
+    if(!obj) return json({error:"Media object missing."},404);
+    return new Response(obj.body,{headers:{"content-type":row.content_type,"cache-control":"public, max-age=86400","content-length":String(row.size_bytes),"x-content-type-options":"nosniff"}});
+  }
   const session=await getSession(request,env);
   if(!session) return json({error:"Authentication required",code:"AUTH_REQUIRED"},401);
   if(["POST","PUT","PATCH","DELETE"].includes(method)&&!originOK(request)) return json({error:"Invalid request origin"},403);
@@ -262,12 +271,6 @@ async function api(context){
     await env.DB.prepare("INSERT INTO media_assets(id,filename,content_type,object_key,size_bytes,created_at) VALUES(?,?,?,?,?,?)").bind(assetId,safeText(file.name,180),file.type,key,file.size,now()).run();
     await audit(env.DB,session.email,"media.upload","media",assetId,file.name);
     return json({ok:true,item:{id:assetId,filename:file.name,key,size:file.size,url:"/media/"+assetId}});
-  }
-  if(parts[0]==="media"&&parts.length===2&&method==="GET"){
-    const row=await env.DB.prepare("SELECT * FROM media_assets WHERE id=?").bind(parts[1]).first();
-    if(!row||!env.MEDIA) return json({error:"Media asset not found."},404);
-    const obj=await env.MEDIA.get(row.object_key); if(!obj) return json({error:"Media object missing."},404);
-    return new Response(obj.body,{headers:{"content-type":row.content_type,"cache-control":"private, max-age=300","content-length":String(row.size_bytes),"x-content-type-options":"nosniff"}});
   }
   if(parts[0]==="media"&&parts.length===2&&method==="DELETE"){
     const row=await env.DB.prepare("SELECT * FROM media_assets WHERE id=?").bind(parts[1]).first();
