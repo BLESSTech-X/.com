@@ -29,7 +29,7 @@ Generate the password hash locally from the repository root:
 node scripts/generate-admin-hash.mjs
 ```
 
-The script hides password input. Use a password of at least 14 characters.
+The script hides password input. Use a password of at least 7 characters. A 7-character password is weaker; use a unique combination of letters, numbers and symbols, and never reuse it elsewhere.
 
 The owner login email is configured in the server code as `singbless89@gmail.com`. It is not a secret, so it does not need to be entered in the Cloudflare dashboard.
 
