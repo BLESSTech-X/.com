@@ -4,7 +4,7 @@ if (!process.stdin.isTTY) {
   console.error("Run this script in an interactive terminal.");
   process.exit(1);
 }
-process.stdout.write("Enter a new admin password (minimum 14 characters): ");
+process.stdout.write("Enter a new admin password (minimum 7 characters): ");
 process.stdin.setRawMode(true);
 process.stdin.resume();
 let password = "";
@@ -15,8 +15,8 @@ process.stdin.on("data", chunk => {
       process.stdin.setRawMode(false);
       process.stdin.pause();
       process.stdout.write("\n");
-      if (password.length < 14) {
-        console.error("Use at least 14 characters. No hash was generated.");
+      if (password.length < 7) {
+        console.error("Use at least 7 characters. No hash was generated.");
         process.exit(1);
       }
       const salt = randomBytes(16);
