@@ -26,7 +26,8 @@ process_steps:{number:"",title:"",desc:""},
 faqs:{q:"",a:""},
 tools:{id:"",title:"",desc:"",icon:"",category:"write",url:""},
 tools_categories:{id:"",icon:"",title:"",description:"",color:"",tools:[]},
-stats:{value:"",label:""}
+stats:{value:"",label:""},
+sections:{heading:"",body:""}
 };
 let base=null,draft=null,sha=null,dirty=false,blogItems=[],activeBlog=null,mediaItems=[];
 function setDirty(){dirty=true;$("#saveState").innerHTML="<i style='background:#d69b42'></i>Unsaved changes";$("#pendingCount").textContent="Changes waiting to publish";$("#publishTop").textContent="Publish changes"; }
@@ -50,7 +51,7 @@ function fieldControl(key,value,path,full=false){
  return wrap;
 }
 function newValue(key){return clone(templates[key]||{});}
-function newArrayItem(key,arr){if(templates[key])return clone(templates[key]);if(arr.length&&arr[0]&&typeof arr[0]==="object")return {};return "";}
+function newArrayItem(key,arr,path){if(path.length===1&&templates[key])return clone(templates[key]);if(templates[key]&&key==="sections")return clone(templates.sections);if(arr.length&&typeof arr[0]==="string")return "";if(arr.length&&arr[0]&&typeof arr[0]==="object")return {};return "";}
 function renderObjectFields(obj,path,container){
  const grid=document.createElement("div");grid.className="field-grid";
  Object.entries(obj||{}).forEach(([key,value])=>{
@@ -64,7 +65,7 @@ function renderObjectFields(obj,path,container){
 function renderArray(key,items,path){
  const box=document.createElement("div");box.className="field full";
  const head=document.createElement("div");head.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px";
- const label=document.createElement("label");label.textContent=pretty(key)+" · "+items.length;const add=document.createElement("button");add.className="btn small";add.textContent="+ Add item";add.type="button";add.onclick=()=>{const arr=getAt(path);arr.push(newArrayItem(key,arr));setDirty();renderActiveEditor();};head.append(label,add);box.append(head);
+ const label=document.createElement("label");label.textContent=pretty(key)+" · "+items.length;const add=document.createElement("button");add.className="btn small";add.textContent="+ Add item";add.type="button";add.onclick=()=>{const arr=getAt(path);arr.push(newArrayItem(key,arr,path));setDirty();renderActiveEditor();};head.append(label,add);box.append(head);
  const list=document.createElement("div");list.className="array-list";
  items.forEach((item,index)=>{
   const card=document.createElement("div");card.className="array-item";
