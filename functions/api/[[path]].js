@@ -270,7 +270,7 @@ async function api(context){
     await env.MEDIA.put(key,file.stream(),{httpMetadata:{contentType:file.type}});
     await env.DB.prepare("INSERT INTO media_assets(id,filename,content_type,object_key,size_bytes,created_at) VALUES(?,?,?,?,?,?)").bind(assetId,safeText(file.name,180),file.type,key,file.size,now()).run();
     await audit(env.DB,session.email,"media.upload","media",assetId,file.name);
-    return json({ok:true,item:{id:assetId,filename:file.name,key,size:file.size,url:"/media/"+assetId}});
+    return json({ok:true,item:{id:assetId,filename:file.name,key,size:file.size,url:"/api/media/"+assetId}});
   }
   if(parts[0]==="media"&&parts.length===2&&method==="DELETE"){
     const row=await env.DB.prepare("SELECT * FROM media_assets WHERE id=?").bind(parts[1]).first();
