@@ -39,7 +39,7 @@ function changeForSelection(){
  const change={};if(!selected)return change;
  if(!selected.matches("img")&&(selected.childElementCount===0||selected.matches("a,button")))change.text=$("#siteEditText").value;
  if(selected.matches("img,source,video"))change.src=$("#siteEditSrc").value.trim();if(selected.matches("img"))change.alt=$("#siteEditAlt").value.trim();
- change.background=$("#siteEditBackground").value.trim();
+ const background=$("#siteEditBackground").value.trim();if(background)change.background=background;
  if(selected.matches("a"))change.href=$("#siteEditHref").value.trim();
  const styles={};const color=$("#siteEditColor").value.trim();const bgColor=$("#siteEditBgColor").value.trim();const fontSize=$("#siteEditFontSize").value.trim();const align=$("#siteEditAlign").value;const radius=$("#siteEditRadius").value.trim();const padding=$("#siteEditPadding").value.trim();if(color)styles.color=color;if(bgColor)styles.backgroundColor=bgColor;if(fontSize)styles.fontSize=fontSize;if(align)styles.textAlign=align;if(radius)styles.borderRadius=radius;if(padding)styles.padding=padding;if(Object.keys(styles).length)change.styles=styles;
  const hidden=$("#siteEditHidden").value;if(hidden!=="")change.hidden=hidden==="true";
