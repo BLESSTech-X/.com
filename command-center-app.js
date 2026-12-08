@@ -123,7 +123,7 @@ function renderActiveEditor(){
  group.keys.forEach(key=>{const value=draft[key];if(value===undefined)return;const section=document.createElement("section");section.className="editor-section workspace-section";if(Array.isArray(value))section.append(renderArray(key,value,[key]));else if(value&&typeof value==="object"){const head=document.createElement("div");head.className="library-head object-head";const h=document.createElement("h2");h.textContent=labels[key]||pretty(key);head.append(h);section.append(head);const fields=document.createElement("div");fields.className="object-fields";renderObjectFields(value,[key],fields);section.append(fields);}root.append(section);});
  const actions=document.createElement("div");actions.className="workspace-savebar";const note=document.createElement("span");note.textContent=dirty?"🟠 Unsaved changes":"✓ All changes saved";const publish=document.createElement("button");publish.className="btn primary";publish.type="button";publish.textContent="Publish changes ↑";publish.onclick=publishContent;actions.append(note,publish);root.append(actions);
 }
-async function loadContent(){const r=await api("content");base=clone(r.data);draft=clone(r.data);sha=r.sha;clearDirty();updateDashboard();}
+async function loadContent(){const r=await api("content");base=clone(r.data);draft=clone(r.data);sha=r.sha;clearDirty();updateDashboard();if(groups[currentView])renderActiveEditor();}
 async function publishContent(){
  if(!draft||!sha){toast("Website content has not loaded yet.");return;}
  if(!dirty){toast("There are no unpublished content changes.");return;}
