@@ -25,8 +25,12 @@ function apply(edits){
   });
  });
 }
+let savedEdits={};
+function run(){const page=location.pathname.replace(/\\\\/g,"/");apply(savedEdits[page]||savedEdits[page.replace(/index\\\\.html$/,"/")]||{});}
 fetch("/data.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(data=>{
- if(!data)return;const page=location.pathname.replace(/\\/g,"/");const edits=data.site_edits||{};apply(edits[page]||edits[page.replace(/index\\.html$/,"/")]||{});
+ if(!data)return;savedEdits=data.site_edits||{};run();
+ const observer=new MutationObserver(()=>{if(!run.pending){run.pending=true;setTimeout(()=>{run.pending=false;run()},80)}});
+ observer.observe(document.documentElement,{childList:true,subtree:true});
 }).catch(()=>{});
 window.AEmetApplySiteEdits=apply;
 })();
