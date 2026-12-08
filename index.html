@@ -1718,5 +1718,42 @@
 
   <!-- Intrusive PhoneYa2 popup removed: keep PhoneYa2 represented once in the portfolio. -->
 
+
+<script>
+/* AEmet visual settings: background images are controlled from Command Centre. */
+(function(){
+  var targets={
+    hero_background:".hero",
+    announcement_background:".announcement-bar, #announcementBar, .top-announcement",
+    services_background:"#services",
+    portfolio_background:"#portfolio",
+    tools_background:"#tools-teaser",
+    process_background:"#process",
+    testimonials_background:"#testimonials",
+    faq_background:"#faq",
+    about_background:"#about",
+    contact_background:"#contact",
+    footer_background:"footer, .site-footer",
+    ecommerce_promo_background:".service-ad-banner.sab-ecom",
+    branding_promo_background:".service-ad-banner.sab-brand",
+    tools_promo_background:".service-ad-banner.sab-tools"
+  };
+  function valid(url){return typeof url==="string"&&/^https?:\/\//i.test(url.trim())?url.trim():"";}
+  function apply(){
+    fetch("/data.json",{cache:"no-store"}).then(function(r){if(!r.ok)throw Error("content unavailable");return r.json();}).then(function(data){
+      var visuals=data.visuals||{};
+      Object.keys(targets).forEach(function(key){
+        var url=valid(visuals[key]);if(!url)return;
+        document.querySelectorAll(targets[key]).forEach(function(el){
+          el.style.backgroundImage="linear-gradient(rgba(5,16,30,.58),rgba(5,16,30,.58)),url("+JSON.stringify(url)+")";
+          el.style.backgroundSize="cover";el.style.backgroundPosition="center";el.style.backgroundRepeat="no-repeat";
+        });
+      });
+    }).catch(function(){});
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",apply);else apply();
+})();
+</script>
+
 </body>
 </html>
