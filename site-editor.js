@@ -11,13 +11,13 @@ function apply(edits){
   if(!change||typeof change!=="object")return;
   let nodes=[];try{nodes=[...document.querySelectorAll(selector)]}catch{return}
   nodes.forEach(el=>{
-   if(typeof change.text==="string"){
+   if(typeof change.text==="string"&&((el.textContent||"")!==change.text)){
     const icon=el.querySelector(":scope > i, :scope > svg");
     if(icon){[...el.childNodes].filter(n=>n.nodeType===3).forEach(n=>n.remove());el.append(document.createTextNode(" "+change.text))}
     else el.textContent=change.text;
    }
-   if(typeof change.href==="string"&&el.matches("a,area")){const u=safeUrl(change.href);if(u)el.href=u;else if(change.href.startsWith("#"))el.setAttribute("href",change.href)}
-   if(typeof change.src==="string"&&el.matches("img,source")){const u=safeUrl(change.src);if(u)el.src=u}
+   if(typeof change.href==="string"&&el.matches("a,area")){const u=safeUrl(change.href);if(u)el.href=u;else if(change.href.startsWith("#"))el.setAttribute("href",change.href);else if(change.href==="")el.removeAttribute("href")}
+   if(typeof change.src==="string"&&el.matches("img,source")){const u=safeUrl(change.src);if(u&&el.src!==u)el.src=u}
    if(typeof change.alt==="string"&&el.matches("img"))el.alt=change.alt;
    if(typeof change.background==="string"){const u=safeUrl(change.background);if(u){el.style.backgroundImage='linear-gradient(rgba(3,12,25,.42),rgba(3,12,25,.42)),url("'+u.replace(/"/g,"%22")+'")';el.style.backgroundSize="cover";el.style.backgroundPosition="center"}}
    if(typeof change.hidden==="boolean")el.hidden=change.hidden;
