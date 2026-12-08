@@ -18,7 +18,7 @@ team:{title:"Team",keys:["team"]},
 process:{title:"How we work",keys:["process_steps"]},
 faq:{title:"FAQs",keys:["faqs"]},
 tools:{title:"Free tools",keys:["tools"]},
-tool-categories:{title:"Tool categories",keys:["tools_categories"]},
+"tool-categories":{title:"Tool categories",keys:["tools_categories"]},
 settings:{title:"Brand settings",keys:["site"]}
 };
 const labels={homepage:"Homepage sections",announcement:"Announcement bar",stats:"Website statistics",about_page:"About page",contact_page:"Contact page",services:"Services catalogue",portfolio:"Portfolio projects",testimonials:"Client testimonials",team:"Team profiles",process_steps:"How we work",faqs:"Frequently asked questions",tools:"Published tools",tools_categories:"Tool categories",site:"Global site information"};
