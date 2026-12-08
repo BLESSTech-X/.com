@@ -155,12 +155,12 @@ async function loadCmsSettings(){
  }catch(e){box.innerHTML='<div class="cms-error">⚠️ Could not load CMS settings. '+esc(e.message)+'</div><button class="btn" id="retryCmsSettings">↻ Retry</button>';$("#retryCmsSettings").onclick=loadCmsSettings;}
 }
 async function start(){
- try{await api("auth/me");$("#connectionState").textContent="Secure session active";$("#connectionState").className="pill good";}
+ try{await api("auth/me");$("#connectionStateText").textContent="Secure session active";}
  catch(e){location.href="/command-centre-login.html";return;}
  $("#logout").onclick=async()=>{try{await api("auth/logout",{method:"POST"});}finally{location.href="/command-centre-login.html";}};
- try{await loadContent();}catch(e){$("#connectionState").textContent="Content connection needs setup";$("#connectionState").className="pill warn";$("#view-dashboard").insertAdjacentHTML("beforeend",'<div class="notice">Could not load website content: '+esc(e.message)+'. Check the GitHub App credentials and D1 connection.</div>');}
+ try{await loadContent();}catch(e){$("#connectionStateText").textContent="Content connection needs setup";$("#view-dashboard").insertAdjacentHTML("beforeend",'<div class="notice">Could not load website content: '+esc(e.message)+'. Check the GitHub App credentials and D1 connection.</div>');}
  try{await loadBlog();}catch(e){}
- const health=await api("health").catch(()=>null);if(health){const connected=health.githubConfigured&&health.database;$("#connectionState").textContent=connected?"All core connections ready":"Some connections need setup";$("#connectionState").className="pill "+(connected?"good":"warn");}
+ const health=await api("health").catch(()=>null);if(health){const connected=health.githubConfigured&&health.database;$("#connectionStateText").textContent=connected?"All core connections ready":"Some connections need setup";$("#connectionState").classList.toggle("needs-attention",!connected);}
  $$("[data-view]").forEach(b=>b.onclick=()=>showView(b.dataset.view));$$("[data-jump]").forEach(b=>b.onclick=()=>showView(b.dataset.jump));
  $("#publishTop").onclick=publishContent;$("#publishMain").onclick=publishContent;$("#discardChanges").onclick=()=>{if(!dirty||confirm("Discard all unpublished changes?")){draft=clone(base);clearDirty();renderActiveEditor();toast("Unpublished changes discarded.");}};
  $("#newArticle").onclick=()=>editBlog(null);$("#refreshBlog").onclick=loadBlog;$("#mediaUpload").onchange=e=>{uploadMedia(e.target.files?.[0]);e.target.value="";};
