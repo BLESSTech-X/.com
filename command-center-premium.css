@@ -122,7 +122,7 @@ body.command-open{overflow:hidden}
  .side-label{display:block}
  .side-bottom{display:block;margin-top:auto}
  .nav{display:grid;grid-template-columns:1fr;overflow:visible}
- .nav button{flex-direction:row;justify-content:flex-start;min-width:0;min-height:43px;padding:10px 12px;font-size:11px;text-align:left}
+ .nav button{flex:initial;width:100%;flex-direction:row;justify-content:flex-start;min-width:0;min-height:43px;padding:10px 12px;font-size:11px;text-align:left}
  .nav .ico{font-size:15px}
  .topbar{height:60px;padding:0 12px;gap:8px}
  .top-actions{gap:5px}
