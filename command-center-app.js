@@ -201,7 +201,7 @@ async function start(){
   contentLoadError=e;
   $("#connectionStateText").textContent="Website content failed to load";
   const message=esc(e.message||"Unknown error");
-  $(".view [id^='editor-']").forEach(root=>{
+  $$(".view [id^='editor-']").forEach(root=>{
    root.innerHTML='<div class="notice" style="border-color:#f0c7c7;background:#fff7f7;color:#8a3434"><b>Could not load this section.</b><br><span data-error-detail>'+message+'</span><br><button type="button" class="btn" data-retry-content style="margin-top:10px">↻ Retry loading content</button></div>';
   });
   $("#view-dashboard").insertAdjacentHTML("beforeend",'<div class="notice" id="contentLoadError" style="border-color:#f0c7c7;background:#fff7f7;color:#8a3434"><b>Website content could not be loaded.</b><br><span data-error-detail>'+message+'</span><br><button type="button" class="btn" data-retry-content style="margin-top:10px">↻ Retry loading content</button></div>');
