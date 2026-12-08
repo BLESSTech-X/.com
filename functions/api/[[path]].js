@@ -251,36 +251,36 @@ async function api(context){
       const raw=decodeBase64(file.content);
       const read=(pattern,fallback="")=>raw.match(pattern)?.[1]?.trim()||fallback;
       return json({settings:{
-        repo:read(/^  repo:\\s*(.+)$/m,"BLESSTech-X/.com"),
-        branch:read(/^  branch:\\s*(.+)$/m,"main"),
-        base_url:read(/^  base_url:\\s*(.+)$/m,"https://aemetsys.pages.dev"),
-        auth_endpoint:read(/^  auth_endpoint:\\s*(.+)$/m,"api/decap/auth"),
-        site_url:read(/^site_url:\\s*(.+)$/m,"https://aemetsys.pages.dev"),
-        media_folder:read(/^media_folder:\\s*(.+)$/m,"uploads"),
-        public_folder:read(/^public_folder:\\s*(.+)$/m,"/uploads"),
-        publish_mode:read(/^publish_mode:\\s*(.+)$/m,"simple")
+        repo:read(/^  repo:\s*(.+)$/m,"BLESSTech-X/.com"),
+        branch:read(/^  branch:\s*(.+)$/m,"main"),
+        base_url:read(/^  base_url:\s*(.+)$/m,"https://aemetsys.pages.dev"),
+        auth_endpoint:read(/^  auth_endpoint:\s*(.+)$/m,"api/decap/auth"),
+        site_url:read(/^site_url:\s*(.+)$/m,"https://aemetsys.pages.dev"),
+        media_folder:read(/^media_folder:\s*(.+)$/m,"uploads"),
+        public_folder:read(/^public_folder:\s*(.+)$/m,"/uploads"),
+        publish_mode:read(/^publish_mode:\s*(.+)$/m,"simple")
       },sha:file.sha,source:"admin/config.yml on main"});
     }catch(e){return json({error:e.message,code:"CMS_CONFIG_READ_FAILED"},503);}
   }
   if(route==="cms-config"&&method==="PUT"){
     const input=await request.json().catch(()=>({})),v=input.settings||{};
-    const clean=(x,max=180)=>safeText(x,max).replace(/[\\r\\n]/g,"");
+    const clean=(x,max=180)=>safeText(x,max).replace(/[\r\n]/g,"");
     const repoName=clean(v.repo,120),branch=clean(v.branch,40),baseUrl=clean(v.base_url,300),siteUrl=clean(v.site_url,300);
     const mediaFolder=clean(v.media_folder,120),publicFolder=clean(v.public_folder,120),publishMode=clean(v.publish_mode,40);
     if(repoName!=="BLESSTech-X/.com"||branch!=="main") return json({error:"This workspace is locked to BLESSTech-X/.com on main."},400);
     for(const value of [baseUrl,siteUrl]){try{const u=new URL(value);if(u.protocol!=="https:")throw new Error();}catch{return json({error:"Enter valid HTTPS website URLs."},400);}}
-    if(!/^[a-zA-Z0-9_./-]+$/.test(mediaFolder)||!/^\\/[a-zA-Z0-9_./-]*$/.test(publicFolder)||!["simple","editorial_workflow"].includes(publishMode)) return json({error:"Check the media folder, public folder and publishing mode."},400);
+    if(!/^[a-zA-Z0-9_./-]+$/.test(mediaFolder)||!/^\/[a-zA-Z0-9_./-]*$/.test(publicFolder)||!["simple","editorial_workflow"].includes(publishMode)) return json({error:"Check the media folder, public folder and publishing mode."},400);
     try{
       const file=await githubRequest(env,"/contents/admin/config.yml?ref=main");
       let raw=decodeBase64(file.content);
       const replace=(pattern,value)=>{if(!pattern.test(raw))throw new Error("CMS configuration is missing a required setting.");raw=raw.replace(pattern,(_,prefix)=>prefix+value);};
-      replace(/^(  repo:\\s*).+$/m,repoName);
-      replace(/^(  branch:\\s*).+$/m,branch);
-      replace(/^(  base_url:\\s*).+$/m,baseUrl);
-      replace(/^(site_url:\\s*).+$/m,siteUrl);
-      replace(/^(media_folder:\\s*).+$/m,mediaFolder);
-      replace(/^(public_folder:\\s*).+$/m,publicFolder);
-      replace(/^(publish_mode:\\s*).+$/m,publishMode);
+      replace(/^(  repo:\s*).+$/m,repoName);
+      replace(/^(  branch:\s*).+$/m,branch);
+      replace(/^(  base_url:\s*).+$/m,baseUrl);
+      replace(/^(site_url:\s*).+$/m,siteUrl);
+      replace(/^(media_folder:\s*).+$/m,mediaFolder);
+      replace(/^(public_folder:\s*).+$/m,publicFolder);
+      replace(/^(publish_mode:\s*).+$/m,publishMode);
       const result=await githubRequest(env,"/contents/admin/config.yml",{method:"PUT",body:JSON.stringify({message:"Update CMS settings from AEmet Command Centre",content:encodeBase64(raw),sha:file.sha,branch:"main"})});
       await audit(env.DB,session.email,"cms.config.update","cms","admin/config.yml","Updated CMS settings");
       return json({ok:true,commit:result.commit?.sha||null});
