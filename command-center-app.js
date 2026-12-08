@@ -1,6 +1,6 @@
 (()=>{
 "use strict";
-const $=s=>document.querySelector(s), $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const $=(s,r=document)=>r.querySelector(s), $=(s,r=document)=>Array.from(r.querySelectorAll(s));
 const clone=v=>JSON.parse(JSON.stringify(v));
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const api=async(path,options={})=>{const headers=options.body instanceof FormData?{}:{"content-type":"application/json"};const r=await fetch("/api/"+path,{cache:"no-store",...options,headers:{...headers,...options.headers}});const d=await r.json().catch(()=>({}));if(!r.ok){if(r.status===401){location.href="/command-centre-login.html";}throw Error(d.error||"Request failed ("+r.status+")");}return d;};
