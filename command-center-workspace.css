@@ -162,3 +162,6 @@ body.item-modal-open{overflow:hidden}
  .item-modal-content .field-grid,.cms-fields{grid-template-columns:1fr}
  .cms-settings-actions{align-items:flex-start;flex-direction:column}
 }
+
+.dashboard-status.needs-attention .status-dot{background:#d69b42;box-shadow:0 0 0 4px #d69b4220}
+.dashboard-status.needs-attention{border-color:#f0dfc3;background:#fffaf2;color:#94651f}
