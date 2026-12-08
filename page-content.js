@@ -19,6 +19,9 @@
   const about = data.about_page || {};
   const contact = data.contact_page || {};
   if (location.pathname.endsWith('about.html')) {
+    if (typeof about.founder_image === 'string' && about.founder_image.trim()) {
+      document.querySelectorAll('.founder-profile-photo img, .team-founder-card img').forEach(img => { img.src = about.founder_image; });
+    }
     text('aboutPageTitle', about.title);
     text('aboutPageTagline', about.tagline);
     const container = document.getElementById('aboutSections');
