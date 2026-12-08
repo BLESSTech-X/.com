@@ -202,9 +202,9 @@ async function start(){
   $("#connectionStateText").textContent="Website content failed to load";
   const message=esc(e.message||"Unknown error");
   $(".view [id^='editor-']").forEach(root=>{
-   root.innerHTML='<div class="notice" style="border-color:#f0c7c7;background:#fff7f7;color:#8a3434"><b>Could not load this section.</b><br>'+message+'<br><button type="button" class="btn" data-retry-content style="margin-top:10px">↻ Retry loading content</button></div>';
+   root.innerHTML='<div class="notice" style="border-color:#f0c7c7;background:#fff7f7;color:#8a3434"><b>Could not load this section.</b><br><span data-error-detail>'+message+'</span><br><button type="button" class="btn" data-retry-content style="margin-top:10px">↻ Retry loading content</button></div>';
   });
-  $("#view-dashboard").insertAdjacentHTML("beforeend",'<div class="notice" id="contentLoadError" style="border-color:#f0c7c7;background:#fff7f7;color:#8a3434"><b>Website content could not be loaded.</b><br>'+message+'<br><button type="button" class="btn" data-retry-content style="margin-top:10px">↻ Retry loading content</button></div>');
+  $("#view-dashboard").insertAdjacentHTML("beforeend",'<div class="notice" id="contentLoadError" style="border-color:#f0c7c7;background:#fff7f7;color:#8a3434"><b>Website content could not be loaded.</b><br><span data-error-detail>'+message+'</span><br><button type="button" class="btn" data-retry-content style="margin-top:10px">↻ Retry loading content</button></div>');
  }
  document.addEventListener("click",async event=>{
   const button=event.target instanceof Element?event.target.closest("[data-retry-content]"):null;
@@ -228,7 +228,7 @@ async function start(){
  const health=await api("health").catch(()=>null);if(health){const connected=health.githubConfigured&&health.database;if(!contentLoadError)$("#connectionStateText").textContent=connected?"All core connections ready":"Some connections need setup";$("#connectionState").classList.toggle("needs-attention",!connected||!!contentLoadError);}
  $("#publishTop").onclick=publishContent;$("#publishMain").onclick=publishContent;$("#discardChanges").onclick=()=>{if(!dirty||confirm("Discard all unpublished changes?")){draft=clone(base);clearDirty();renderActiveEditor();toast("Unpublished changes discarded.");}};
  $("#newArticle").onclick=()=>editBlog(null);$("#refreshBlog").onclick=loadBlog;$("#mediaUpload").onchange=e=>{uploadMedia(e.target.files?.[0]);e.target.value="";};
- if(groups[location.hash.slice(1)])showView(location.hash.slice(1));else showView("dashboard");
+ const requestedView=location.hash.slice(1);if(requestedView&&$("#view-"+requestedView))showView(requestedView);else showView("dashboard");
 }
 start();
 })();
