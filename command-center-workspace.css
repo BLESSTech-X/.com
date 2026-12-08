@@ -165,3 +165,14 @@ body.item-modal-open{overflow:hidden}
 
 .dashboard-status.needs-attention .status-dot{background:#d69b42;box-shadow:0 0 0 4px #d69b4220}
 .dashboard-status.needs-attention{border-color:#f0dfc3;background:#fffaf2;color:#94651f}
+
+/* Image selection controls */
+.image-field-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
+.image-picker-panel{margin-top:9px;padding:10px;border:1px solid #dce6ef;border-radius:10px;background:#f8fbfd;max-height:270px;overflow:auto}
+.image-picker-panel[hidden]{display:none}
+.image-picker-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:8px}
+.image-picker-option{min-width:0;border:1px solid #e0e8ef;border-radius:8px;background:#fff;padding:5px;text-align:left;overflow:hidden}
+.image-picker-option:hover{border-color:#1685d0}
+.image-picker-option img{width:100%;height:76px;object-fit:cover;border-radius:5px;display:block}
+.image-picker-option small{display:block;font-size:9px;color:#61758a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:5px}
+.field-image-preview img{max-width:100%;max-height:180px;object-fit:contain;border-radius:8px}
