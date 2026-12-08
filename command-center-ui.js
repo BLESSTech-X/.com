@@ -39,8 +39,8 @@
   if($("#commandPalette"))return;
   const root=document.createElement("div");root.id="commandPalette";root.hidden=true;root.innerHTML='<section class="command-palette-card" role="dialog" aria-modal="true" aria-labelledby="commandPaletteTitle"><div class="command-palette-head"><div class="command-palette-kicker">AEMET SYSTEMS · COMMAND CENTRE</div><h2 id="commandPaletteTitle">Where would you like to go?</h2><input id="commandSearch" type="search" placeholder="Search pages, content and tools…" autocomplete="off"></div><div class="command-results" id="commandResults" role="listbox"></div><div class="command-palette-foot"><span>↑ ↓ move · Enter open · Esc close</span><span>CTRL / ⌘ + K</span></div></section>';
   root.addEventListener("click",e=>{if(e.target===root)closePalette();});
-  $("#commandSearch",root).addEventListener("input",renderResults);
-  $("#commandSearch",root).addEventListener("keydown",e=>{if(e.key==="ArrowDown"){e.preventDefault();selected=Math.min(selected+1,filtered.length-1);renderResults();}else if(e.key==="ArrowUp"){e.preventDefault();selected=Math.max(0,selected-1);renderResults();}else if(e.key==="Enter"&&filtered[selected]){navigate(filtered[selected][0]);}else if(e.key==="Escape")closePalette();});
+  root.querySelector("#commandSearch").addEventListener("input",renderResults);
+  root.querySelector("#commandSearch").addEventListener("keydown",e=>{if(e.key==="ArrowDown"){e.preventDefault();selected=Math.min(selected+1,filtered.length-1);renderResults();}else if(e.key==="ArrowUp"){e.preventDefault();selected=Math.max(0,selected-1);renderResults();}else if(e.key==="Enter"&&filtered[selected]){navigate(filtered[selected][0]);}else if(e.key==="Escape")closePalette();});
   document.body.append(root);renderResults();
  }
  function renderResults(){
