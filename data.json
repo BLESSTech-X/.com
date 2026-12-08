@@ -782,5 +782,21 @@
       "value": "After launch",
       "label": "Practical guidance"
     }
-  ]
+  ],
+  "visuals": {
+    "hero_background": "",
+    "announcement_background": "",
+    "services_background": "",
+    "portfolio_background": "",
+    "tools_background": "",
+    "process_background": "",
+    "testimonials_background": "",
+    "faq_background": "",
+    "about_background": "",
+    "contact_background": "",
+    "footer_background": "",
+    "ecommerce_promo_background": "",
+    "branding_promo_background": "",
+    "tools_promo_background": ""
+  }
 }
