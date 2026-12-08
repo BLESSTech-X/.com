@@ -55,7 +55,19 @@ Add these as Cloudflare secrets:
 
 The native Content Studio reads and publishes `data.json` to `main`. It uses GitHub's current file SHA to prevent overwriting a newer edit.
 
-## 4. Optional integrations — add later
+## 4. Decap CMS GitHub OAuth
+
+Decap CMS uses the GitHub backend directly against `BLESSTech-X/.com` on `main`. The public OAuth Client ID is configured in the Pages Function. Add the matching GitHub OAuth App Client Secret as a Cloudflare Pages production secret named `GITHUB_OAUTH_CLIENT_SECRET`.
+
+The GitHub OAuth App Authorization callback URL must be exactly:
+
+`https://aemetsys.pages.dev/api/decap/callback`
+
+The OAuth handler requests the `public_repo` scope and checks that the signed-in GitHub account has push permission to this repository before returning an access token to the Decap popup. Never add the Client Secret or an access token to GitHub files or website JavaScript.
+
+After adding the secret, redeploy the Pages project and open `/command-center.html#decap` (or `/admin/`) to sign in with GitHub. Decap writes website content and blog articles directly to the repository; each publish creates a commit on `main`.
+
+## 5. Optional integrations — add later
 
 - `GA4_PROPERTY_ID`
 - `GSC_SITE_URL`
@@ -66,10 +78,11 @@ The native Content Studio reads and publishes `data.json` to `main`. It uses Git
 
 These values must be added as Cloudflare secrets/variables. The current analytics screens deliberately show no invented metrics while the provider adapters are unconfigured.
 
-## 5. Application routes
+## 6. Application routes
 
 - `/command-centre-login.html` — owner sign-in
 - `/command-center.html` — protected Command Centre
+- `/admin/` — Decap CMS GitHub editor
 - `/api/health` — non-sensitive runtime configuration status
 - `/api/auth/login`, `/api/auth/logout`, `/api/auth/me`
 - `/api/content` — native CMS read/publish\n- `/api/blog` — Markdown article create, edit and delete
@@ -78,7 +91,7 @@ These values must be added as Cloudflare secrets/variables. The current analytic
 - `/media/{id}` — public read-only raster image delivery for public website pages
 - `/api/analytics`, `/api/integrations`, `/api/audit`
 
-## 6. Security and deployment notes
+## 7. Security and deployment notes
 
 - The dashboard is protected by a signed, expiring, HttpOnly, Secure, SameSite cookie.
 - Password verification uses PBKDF2-SHA256 with 310,000 iterations and constant-time comparison.
@@ -87,10 +100,10 @@ These values must be added as Cloudflare secrets/variables. The current analytic
 - Uploaded media is restricted to raster image formats and stored in R2.
 - GitHub credentials stay on the server; the browser never receives an installation token.
 - Public site content remains in the existing `data.json` structure.
-- Legacy Decap CMS routes now point to the native Command Centre.
+- Decap CMS is available at `/admin/` and embedded in the Command Centre under **GitHub CMS · Decap**.
 - Cloudflare Pages must complete a deployment after each commit. A GitHub commit is not proof that the live deployment has completed.
 
-## 7. Scheduled automation worker
+## 8. Scheduled automation worker
 
 The hourly campaign and lead follow-up runner is in `workers/automation-runner.js`.
 
@@ -102,7 +115,7 @@ npx wrangler deploy --config wrangler.automation.toml
 
 In the deployed Worker settings, attach the same D1 database using binding name `DB`. The cron trigger runs once per hour in the Worker; business date calculations use the Africa/Lusaka timezone. It automatically activates scheduled campaigns on their start date, completes campaigns after their end date, creates dated follow-up tasks for leads whose follow-up date is due, and moves scheduled social posts to ready-to-publish while creating a publishing task. Social platform posting itself remains manual until the respective platform APIs and permissions are configured. The worker can be manually triggered only when `AUTOMATION_RUN_SECRET` is set.
 
-## 8. Google Analytics and Search Console access
+## 9. Google Analytics and Search Console access
 
 1. In Google Cloud Console, enable the Google Analytics Data API and Google Search Console API for the project that owns the service account.
 2. Create a service account and download its JSON key. Store the complete JSON privately as the Cloudflare secret `GOOGLE_SERVICE_ACCOUNT_JSON`.
@@ -111,6 +124,6 @@ In the deployed Worker settings, attach the same D1 database using binding name 
 5. Set `GA4_PROPERTY_ID` to the numeric GA4 property ID and `GSC_SITE_URL` to the exact Search Console property identifier (for example, a URL-prefix property or `sc-domain:example.com`).
 6. Use the Analytics screen's date filter to retrieve actual reports. Search Console retains a shorter reporting window than GA4, so its all-time view is limited to the available Search Console history.
 
-## 9. Brevo email notifications
+## 10. Brevo email notifications
 
 Set `EMAIL_API_KEY`, `EMAIL_FROM_NAME`, `EMAIL_FROM_ADDRESS` and optionally `LEAD_NOTIFY_EMAIL` as Cloudflare variables/secrets. The sender must be verified in Brevo. When configured, new CRM leads trigger a notification to `LEAD_NOTIFY_EMAIL`; email sending is also available through the authenticated notification API. No email is sent while these settings are absent.
