@@ -1,7 +1,7 @@
 (()=>{"use strict";
 const $=s=>document.querySelector(s);
 const pages=[
-["/","Homepage"],["/about.html","About"],["/contact.html","Contact"],["/faq.html","FAQs"],["/portfolio.html","Portfolio"],["/process.html","Process"],["/blog.html","Blog"],["/calculator.html","Business calculator"],["/tools/index.html","Free Tools"],
+["/","Homepage"],["/about.html","About"],["/contact.html","Contact"],["/faq.html","FAQs"],["/portfolio.html","Portfolio"],["/process.html","Process"],["/blog.html","Blog"],["/calculator.html","Business calculator"],["/privacy.html","Privacy policy"],["/terms.html","Terms"],["/splash.html","Splash page"],["/tools/index.html","Free Tools"],
 ["/services/website-creation/index.html","Website Creation"],["/services/ecommerce-store/index.html","E-commerce Store"],["/services/ecommerce-add/index.html","E-commerce Add-ons"],["/services/graphic-design/index.html","Graphic Design"],["/services/logo-branding/index.html","Logo & Branding"],["/services/seo/index.html","SEO"],["/services/social-media/index.html","Social Media"],["/services/business-setup/index.html","Business Setup"],
 ...["agenda-builder","budget-planner","contract-generator","countdown","currency-converter","cv-builder","decision-maker","email-writer","holidays","html-encoder","invoice","json-formatter","letter-generator","meeting-minutes","photo-editor","playlist-mood","pomodoro","qr-generator","receipt-generator","study-timetable","text-summarizer","tip-splitter","unit-converter","word-counter"].map(x=>["/tools/"+x+"/index.html",x.replace(/-/g," ").replace(/\\b\\w/g,c=>c.toUpperCase())])
 ];
