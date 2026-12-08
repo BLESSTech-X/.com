@@ -139,6 +139,20 @@ async function loadMedia(){
 }
 async function uploadMedia(file){if(!file)return;const status=$("#mediaStatus");status.textContent="Uploading "+file.name+"…";const fd=new FormData();fd.append("file",file);try{await api("media",{method:"POST",body:fd});status.textContent="Upload complete. The asset is now in your library.";await loadMedia();toast("Image uploaded.");}catch(e){status.textContent="Upload failed: "+e.message;toast(e.message);}}
 async function updatePublishView(){if(!draft)return;$("#pendingCount").textContent=dirty?"Changes waiting to publish":"No pending changes";$("#publishMain").disabled=!dirty;}
+async function loadCmsSettings(){
+ const box=$("#cmsSettingsPanel");if(!box)return;box.innerHTML='<div class="loading">Loading CMS settings…</div>';
+ try{
+  const r=await api("cms-config"),v=r.settings||{};
+  box.innerHTML='<form id="cmsSettingsForm" class="cms-settings-form"><div class="cms-connection-card"><span class="cms-connection-icon">🔗</span><div><b>GitHub repository connected</b><small>BLESSTech-X/.com · main branch</small></div><span class="content-status live">Ready</span></div><div class="cms-fields"><div class="field"><label>Repository</label><input value="BLESSTech-X/.com" readonly></div><div class="field"><label>Branch</label><input value="main" readonly></div><div class="field"><label>Website URL</label><input name="site_url" type="url" required></div><div class="field"><label>OAuth base URL</label><input name="base_url" type="url" required></div><div class="field"><label>Media folder</label><input name="media_folder" required></div><div class="field"><label>Public media path</label><input name="public_folder" required></div><div class="field"><label>Publishing mode</label><select name="publish_mode"><option value="simple">Simple publishing</option><option value="editorial_workflow">Editorial workflow</option></select></div><div class="field"><label>GitHub sign-in endpoint</label><input value="api/decap/auth" readonly></div></div><div class="cms-settings-actions"><span id="cmsSettingsStatus">Settings loaded from admin/config.yml</span><button class="btn primary" type="submit">Save CMS settings ↑</button></div></form><div class="cms-token-note"><b>🔐 GitHub access</b><p>For direct dashboard publishing, add your fine-grained token as the Cloudflare secret <code>GITHUB_FINE_GRAINED_TOKEN</code>. Give it repository access to this repo and Contents: Read and write, plus Metadata: Read-only. Never paste the token into this page.</p></div>';
+  const form=$("#cmsSettingsForm");Object.entries(v).forEach(([k,val])=>{if(form.elements[k])form.elements[k].value=val;});
+  form.onsubmit=async e=>{e.preventDefault();const button=form.querySelector('[type="submit"]'),status=$("#cmsSettingsStatus");button.disabled=true;status.textContent="Saving to GitHub…";
+   const settings={repo:"BLESSTech-X/.com",branch:"main",base_url:form.elements.base_url.value,site_url:form.elements.site_url.value,media_folder:form.elements.media_folder.value,public_folder:form.elements.public_folder.value,publish_mode:form.elements.publish_mode.value};
+   try{const result=await api("cms-config",{method:"PUT",body:JSON.stringify({settings})});status.textContent="✓ Saved · "+String(result.commit||"").slice(0,8);toast("CMS settings saved to GitHub.");}
+   catch(err){status.textContent="Could not save: "+err.message;toast("CMS settings were not saved.");}
+   finally{button.disabled=false;}
+  };
+ }catch(e){box.innerHTML='<div class="cms-error">⚠️ Could not load CMS settings. '+esc(e.message)+'</div><button class="btn" id="retryCmsSettings">↻ Retry</button>';$("#retryCmsSettings").onclick=loadCmsSettings;}
+}
 async function start(){
  try{await api("auth/me");$("#connectionState").textContent="Secure session active";$("#connectionState").className="pill good";}
  catch(e){location.href="/command-centre-login.html";return;}
