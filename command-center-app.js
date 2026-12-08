@@ -138,7 +138,7 @@ function showView(view){if(!$("#view-"+view))return;currentView=view;ensureSecti
 function updateDashboard(){
  if(!draft)return;const services=(draft.services||[]).filter(x=>x.published!==false).length,projects=(draft.portfolio||[]).length;$("#statServices").textContent=services;$("#statPortfolio").textContent=projects;$("#statSections").textContent=Object.keys(draft).length;
  const tiles=[["home","🏠","Homepage","Hero & sections",""],["announcement","📣","Announcement","Promo banner",draft.announcement?.active?"On":"Off"],["stats","📊","Statistics","Website numbers",(draft.stats||[]).length],["about","📄","About page","Company story",""],["contact","☎️","Contact page","Enquiries & details",""],["services","🧩","Services","Service catalogue",services],["portfolio","🖼️","Portfolio","Projects & showcases",projects],["testimonials","⭐","Testimonials","Client feedback",(draft.testimonials||[]).length],["team","👥","Team","People & profiles",(draft.team||[]).length],["process","🪜","How we work","Project steps",(draft.process_steps||[]).length],["faq","💬","FAQs","Customer questions",(draft.faqs||[]).length],["tools","🧰","Free tools","Published tools",(draft.tools||[]).length],["tool-categories","🗂️","Tool categories","Directory groups",(draft.tools_categories||[]).length],["settings","⚙️","Brand settings","Logo & contact",""],["blog","✍️","Blog studio","Articles & stories",blogItems.length],["media","🖼️","Media library","Images & assets",mediaItems.length],["cms-settings","🔌","CMS settings","GitHub & publishing setup",""],["publishing","🚀","Publishing","Review & publish",dirty?"●":"✓"]];
- const root=$("#dashboardWorkspace");if(root)root.innerHTML=tiles.map(t=>'<button class="workspace-tile" data-jump="'+t[0]+'"><span class="workspace-tile-icon">'+t[1]+'</span><span class="workspace-tile-copy"><b>'+esc(t[2])+'</b><small>'+esc(t[3])+'</small></span><span class="workspace-tile-count">'+(t[4]||"›")+'</span></button>').join("");if(root)$("[data-jump]",root).forEach(b=>b.onclick=()=>showView(b.dataset.jump));if($("#recentBlog"))renderRecentBlog();
+ const root=$("#dashboardWorkspace");if(root)root.innerHTML=tiles.map(t=>'<button class="workspace-tile" data-jump="'+t[0]+'"><span class="workspace-tile-icon">'+t[1]+'</span><span class="workspace-tile-copy"><b>'+esc(t[2])+'</b><small>'+esc(t[3])+'</small></span><span class="workspace-tile-count">'+(t[4]||"›")+'</span></button>').join("");if($("#recentBlog"))renderRecentBlog();
 }
 async function loadBlog(){
  const box=$("#blogList");box.innerHTML='<div class="loading">Loading articles…</div>';
@@ -182,9 +182,15 @@ async function loadCmsSettings(){
  }catch(e){box.innerHTML='<div class="cms-error">⚠️ Could not load CMS settings. '+esc(e.message)+'</div><button class="btn" id="retryCmsSettings">↻ Retry</button>';$("#retryCmsSettings").onclick=loadCmsSettings;}
 }
 async function start(){
- // Bind navigation immediately so the workspace remains interactive even while APIs load.
- $$("[data-view]").forEach(b=>b.onclick=()=>showView(b.dataset.view));
- $$("[data-jump]").forEach(b=>b.onclick=()=>showView(b.dataset.jump));
+ // Use delegated navigation so sidebar, dashboard tiles and dynamically created links always work.
+ document.addEventListener("click",event=>{
+  const trigger=event.target instanceof Element?event.target.closest("[data-view],[data-jump]"):null;
+  if(!trigger)return;
+  const destination=trigger.dataset.view||trigger.dataset.jump;
+  if(!destination)return;
+  event.preventDefault();
+  showView(destination);
+ });
  try{await api("auth/me");$("#connectionStateText").textContent="Secure session active";}
  catch(e){location.href="/command-centre-login.html";return;}
  $("#logout").onclick=async()=>{try{await api("auth/logout",{method:"POST"});}finally{location.href="/command-centre-login.html";}};
