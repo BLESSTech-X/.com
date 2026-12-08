@@ -1,10 +1,53 @@
-control.addEventListener("input",()=>{let v=control.value;if(typeof value==="number")v=v===""?0:Number(v);setAt(path,v);});
+(()=>{
+"use strict";
+const $=s=>document.querySelector(s), $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const clone=v=>JSON.parse(JSON.stringify(v));
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const api=async(path,options={})=>{const headers=options.body instanceof FormData?{}:{"content-type":"application/json"};const r=await fetch("/api/"+path,{cache:"no-store",...options,headers:{...headers,...options.headers}});const d=await r.json().catch(()=>({}));if(!r.ok){if(r.status===401){location.href="/command-centre-login.html";}throw Error(d.error||"Request failed ("+r.status+")");}return d;};
+const toast=message=>{const el=$("#toast");el.textContent=message;el.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("show"),3200);};
+const groups={
+home:{title:"Homepage",keys:["homepage","announcement","stats"],desc:"Your homepage headline, hero messaging, promotional strip and key statistics."},
+pages:{title:"Website pages",keys:["about_page","contact_page"],desc:"The main information on your About and Contact pages."},
+services:{title:"Services & pricing",keys:["services"],desc:"Your public service catalogue, descriptions, pricing and visibility."},
+portfolio:{title:"Portfolio",keys:["portfolio"],desc:"The work and demonstrations visitors see on your portfolio."},
+proof:{title:"Testimonials & team",keys:["testimonials","team","process_steps"],desc:"Social proof, people behind AEmet and your delivery process."},
+faq:{title:"FAQs",keys:["faqs"],desc:"Questions and answers displayed on the website."},
+tools:{title:"Tools directory",keys:["tools","tools_categories"],desc:"Free tools, categories and links."},
+settings:{title:"Site settings",keys:["site"],desc:"Global brand details, contact information, logo and social profiles."}
+};
+const labels={homepage:"Homepage sections",announcement:"Announcement bar",stats:"Website statistics",about_page:"About page",contact_page:"Contact page",services:"Services catalogue",portfolio:"Portfolio projects",testimonials:"Client testimonials",team:"Team profiles",process_steps:"How we work",faqs:"Frequently asked questions",tools:"Published tools",tools_categories:"Tool categories",site:"Global site information"};
+const descriptions={homepage:"Main hero copy, buttons, section headings and supporting text.",announcement:"A short optional banner shown across the website.",stats:"Only publish accurate figures that you can support.",about_page:"Your company story and about-page sections.",contact_page:"Contact-page introduction and form wording.",services:"Each service can be published or hidden. Update prices and descriptions here.",portfolio:"Add project visuals, descriptions and working links.",testimonials:"Use genuine customer feedback and approved names/photos.",team:"Team member names, roles, photos, skills and biographies.",process_steps:"Explain the steps customers can expect when working with AEmet.",faqs:"Clear answers to questions customers commonly ask.",tools:"Each tool needs a unique ID and a valid website path.",tools_categories:"Categories organise the tools directory.",site:"These details are reused in the website header, footer, contact areas and metadata."};
+const templates={
+services:{badge:"",price:"",sort_order:0,featured:false,published:true,best_for:"",gallery:[],delivery_time:"",title:"New service",long_description:"",id:"new-service",image:"",description:"",features:[],demo_links:[],category:"web"},
+portfolio:{detail:"",title:"New project",tags:[],id:"new-project",image:"",after:null,live_url:"",description:"",category:"website",verified_results:false,before:null},
+testimonials:{name:"",role:"",avatar:"",rating:5,text:""},
+team:{name:"",role:"",avatar:"",skills:[],bio:"",quote:""},
+process_steps:{number:"",title:"",desc:""},
+faqs:{q:"",a:""},
+tools:{id:"",title:"",desc:"",icon:"",category:"write",url:""},
+tools_categories:{id:"",icon:"",title:"",description:"",color:"",tools:[]},
+stats:{value:"",label:""},
+sections:{heading:"",body:""}
+};
+let base=null,draft=null,sha=null,dirty=false,blogItems=[],activeBlog=null,mediaItems=[];
+function setDirty(){dirty=true;$("#saveState").innerHTML="<i style='background:#d69b42'></i>Unsaved changes";$("#pendingCount").textContent="Changes waiting to publish";$("#publishTop").textContent="Publish changes"; }
+function clearDirty(){dirty=false;$("#saveState").innerHTML="<i></i>All changes saved";$("#pendingCount").textContent="No pending changes";$("#publishTop").textContent="Publish changes";}
+function setAt(path,value){let ref=draft;for(let i=0;i<path.length-1;i++)ref=ref[path[i]];ref[path[path.length-1]]=value;setDirty();}
+function getAt(path){let ref=draft;for(const k of path)ref=ref[k];return ref;}
+function pretty(key){return String(key).replace(/_/g," ").replace(/\b\w/g,c=>c.toUpperCase());}
+function inputType(key,value){if(typeof value==="number")return "number";if(/date/.test(key))return "date";return "text";}
+function fieldControl(key,value,path,full=false){
+ const wrap=document.createElement("div");wrap.className="field"+(full?" full":"");
+ const label=document.createElement("label");label.textContent=pretty(key);wrap.append(label);
+ if(typeof value==="boolean"){
+  const row=document.createElement("div");row.className="checkfield";const input=document.createElement("input");input.type="checkbox";input.checked=value;input.addEventListener("change",()=>setAt(path,input.checked));const text=document.createElement("label");text.textContent=value?"Enabled":"Disabled";input.addEventListener("change",()=>text.textContent=input.checked?"Enabled":"Disabled");row.append(input,text);wrap.append(row);return wrap;
+ }
+ let control;
+ const multiline=typeof value==="string"&&(value.length>105||/description|body|intro|summary|excerpt|quote|bio|detail|message|text|success|office_hours|tagline|subtitle|heading|address|features/.test(key));
+ if(multiline){control=document.createElement("textarea");control.value=value??"";control.rows=Math.max(3,Math.min(7,Math.ceil(String(value).length/85)));}else{control=document.createElement("input");control.type=inputType(key,value);control.value=value??"";}
+ control.addEventListener("input",()=>{let v=control.value;if(typeof value==="number")v=v===""?0:Number(v);setAt(path,v);});
  wrap.append(control);
  if(/image|avatar|logo|og_image/.test(key)&&typeof value==="string"&&value){const hint=document.createElement("div");hint.className="hint";hint.textContent="Image URL · paste a public image address";wrap.append(hint);}
- let imagePreview=null;
- control.addEventListener("input",()=>{let v=control.value;if(typeof value==="number")v=v===""?0:Number(v);setAt(path,v);if(imagePreview){const src=safeImage(control.value);imagePreview.src=src;imagePreview.hidden=!src;}});
- wrap.append(control);
- if(/image|avatar|logo|og_image|gallery/.test(key)){const src=safeImage(value);const preview=document.createElement("div");preview.className="field-image-preview";imagePreview=document.createElement("img");imagePreview.alt="Image preview";imagePreview.src=src;imagePreview.hidden=!src;imagePreview.onerror=()=>{imagePreview.hidden=true;};preview.append(imagePreview);const hint=document.createElement("small");hint.textContent=src?"Image preview":"Paste an image URL to preview";preview.append(hint);wrap.append(preview);}
  return wrap;
 }
 function newValue(key){return clone(templates[key]||{});}
@@ -19,56 +62,44 @@ function renderObjectFields(obj,path,container){
  });
  container.append(grid);
 }
-function safeImage(value){const v=String(value||"").trim();return /^https?:\/\/[^"'<> ]+$/i.test(v)?v:"";}
-function imageFor(item){if(!item||typeof item!=="object")return "";const candidates=[item.image,item.avatar,item.logo,item.after,item.og_image,Array.isArray(item.gallery)?item.gallery[0]:""];return candidates.map(safeImage).find(Boolean)||"";}
-function itemTitle(item,index){if(item&&typeof item==="object")return String(item.title||item.name||item.q||item.heading||item.label||item.id||("Item "+(index+1)));return String(item||("Item "+(index+1)));}
-function itemSummary(item){if(!item||typeof item!=="object")return "";return String(item.description||item.desc||item.excerpt||item.role||item.price||item.text||item.detail||"").slice(0,112);}
-function refreshDirtyState(){if(JSON.stringify(draft)===JSON.stringify(base))clearDirty();else setDirty();}
-function ensureItemModal(){
- let modal=$("#itemEditorModal");if(modal)return modal;
- modal=document.createElement("div");modal.id="itemEditorModal";modal.className="item-modal";modal.hidden=true;
- modal.innerHTML='<div class="item-modal-backdrop"></div><section class="item-modal-card" role="dialog" aria-modal="true" aria-labelledby="itemModalTitle"><header class="item-modal-head"><div><span class="item-modal-kicker">AEMET CONTENT EDITOR</span><h2 id="itemModalTitle">Edit content</h2></div><button class="item-modal-close" type="button" aria-label="Close">×</button></header><div class="item-modal-content" id="itemModalContent"></div><footer class="item-modal-foot"><button class="btn" type="button" id="itemModalCancel">Cancel</button><button class="btn primary" type="button" id="itemModalSave">Save item</button></footer></section>';
- document.body.append(modal);return modal;
-}
-function openItemEditor(path,index,isNew){
- const modal=ensureItemModal(),arr=getAt(path),original=clone(arr[index]);$("#itemModalTitle").textContent=(isNew?"Create ":"Edit ")+itemTitle(original,index);
- const content=$("#itemModalContent");content.replaceChildren();
- if(original&&typeof original==="object"&&!Array.isArray(original))renderObjectFields(original,path.concat(index),content);
- else{const field=document.createElement("div");field.className="field";const label=document.createElement("label");label.textContent="Content";const input=document.createElement("textarea");input.rows=3;input.value=String(original??"");input.addEventListener("input",()=>setAt(path.concat(index),input.value));field.append(label,input);content.append(field);}
- const close=save=>{if(!save){if(isNew)arr.splice(index,1);else arr[index]=original;refreshDirtyState();}modal.hidden=true;document.body.classList.remove("item-modal-open");renderActiveEditor();updateDashboard();};
- $("#itemModalSave").onclick=()=>close(true);$("#itemModalCancel").onclick=()=>close(false);$(".item-modal-close",modal).onclick=()=>close(false);$(".item-modal-backdrop",modal).onclick=()=>close(false);
- modal.hidden=false;document.body.classList.add("item-modal-open");$("#itemModalSave").focus();
-}
-function renderNestedArray(key,items,path){
- const box=document.createElement("div");box.className="nested-array";const head=document.createElement("div");head.className="nested-array-head";const label=document.createElement("b");label.textContent=pretty(key)+" · "+items.length;const add=document.createElement("button");add.className="btn small";add.type="button";add.textContent="+ Add";add.onclick=()=>{const arr=getAt(path);arr.push(newArrayItem(key,arr,path));setDirty();renderActiveEditor();};head.append(label,add);box.append(head);
- items.forEach((item,index)=>{const row=document.createElement("div");row.className="nested-array-row";if(item&&typeof item==="object"&&!Array.isArray(item))renderObjectFields(item,path.concat(index),row);else{const input=document.createElement("input");input.value=String(item??"");input.setAttribute("aria-label",pretty(key)+" item");input.addEventListener("input",()=>setAt(path.concat(index),input.value));row.append(input);}const remove=document.createElement("button");remove.type="button";remove.className="nested-remove";remove.textContent="×";remove.title="Remove";remove.onclick=()=>{getAt(path).splice(index,1);setDirty();renderActiveEditor();};row.append(remove);box.append(row);});return box;
-}
 function renderArray(key,items,path){
- if(path.length>1)return renderNestedArray(key,items,path);
- const box=document.createElement("section");box.className="content-library";const head=document.createElement("div");head.className="library-head";const heading=document.createElement("div");const title=document.createElement("h2");title.textContent=labels[key]||pretty(key);const count=document.createElement("span");count.className="library-count";count.textContent=items.length;heading.append(title,count);
- const add=document.createElement("button");add.className="btn primary";add.type="button";add.textContent="+ Add new";add.onclick=()=>{const arr=getAt(path);arr.push(newArrayItem(key,arr,path));setDirty();openItemEditor(path,arr.length-1,true);};head.append(heading,add);box.append(head);
- if(items.length&&typeof items[0]!=="object"){const list=document.createElement("div");list.className="simple-list";items.forEach((item,index)=>{const row=document.createElement("div");row.className="simple-list-row";const input=document.createElement("input");input.value=String(item??"");input.addEventListener("input",()=>setAt(path.concat(index),input.value));const remove=document.createElement("button");remove.className="nested-remove";remove.type="button";remove.textContent="×";remove.onclick=()=>{getAt(path).splice(index,1);setDirty();renderActiveEditor();};row.append(input,remove);list.append(row);});box.append(list);return box;}
- const grid=document.createElement("div");grid.className="visual-content-grid";
- items.forEach((item,index)=>{const card=document.createElement("article");card.className="visual-content-card";const media=document.createElement("div");media.className="visual-card-media";const src=imageFor(item);
-  if(src){const img=document.createElement("img");img.loading="lazy";img.src=src;img.alt=itemTitle(item,index);img.onerror=()=>{media.classList.add("no-image");media.textContent="🖼️";};media.append(img);}else{media.classList.add("no-image");media.textContent=(item?.icon||item?.badge||"✦").toString().slice(0,5);}
-  const body=document.createElement("div");body.className="visual-card-body";const meta=document.createElement("div");meta.className="visual-card-meta";const number=document.createElement("span");number.textContent=String(index+1).padStart(2,"0");meta.append(number);
-  if(item&&typeof item==="object"&&item.published===false){const status=document.createElement("span");status.className="content-status draft";status.textContent="Hidden";meta.append(status);}else if(item&&typeof item==="object"&&item.published===true){const status=document.createElement("span");status.className="content-status live";status.textContent="Live";meta.append(status);}
-  const h=document.createElement("h3");h.textContent=itemTitle(item,index);const desc=document.createElement("p");desc.textContent=itemSummary(item)||"Tap to edit this content";const foot=document.createElement("div");foot.className="visual-card-foot";const edit=document.createElement("button");edit.className="btn small";edit.type="button";edit.textContent="Edit ✎";edit.onclick=()=>openItemEditor(path,index,false);
-  const actions=document.createElement("div");actions.className="visual-card-order";const up=document.createElement("button");up.type="button";up.textContent="↑";up.title="Move up";up.disabled=index===0;up.onclick=()=>moveArray(path,index,-1);const down=document.createElement("button");down.type="button";down.textContent="↓";down.title="Move down";down.disabled=index===items.length-1;down.onclick=()=>moveArray(path,index,1);const del=document.createElement("button");del.type="button";del.textContent="×";del.title="Delete";del.onclick=()=>{if(confirm("Delete this item?")){getAt(path).splice(index,1);setDirty();renderActiveEditor();updateDashboard();}};actions.append(up,down,del);foot.append(edit,actions);body.append(meta,h,desc,foot);card.append(media,body);card.addEventListener("dblclick",()=>openItemEditor(path,index,false));grid.append(card);
+ const box=document.createElement("div");box.className="field full";
+ const head=document.createElement("div");head.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px";
+ const label=document.createElement("label");label.textContent=pretty(key)+" · "+items.length;const add=document.createElement("button");add.className="btn small";add.textContent="+ Add item";add.type="button";add.onclick=()=>{const arr=getAt(path);arr.push(newArrayItem(key,arr,path));setDirty();renderActiveEditor();};head.append(label,add);box.append(head);
+ const list=document.createElement("div");list.className="array-list";
+ items.forEach((item,index)=>{
+  const card=document.createElement("div");card.className="array-item";
+  const top=document.createElement("div");top.className="array-item-head";
+  const title=document.createElement("b");title.textContent=(index+1)+". "+(item&&typeof item==="object"?(item.title||item.name||item.q||item.heading||item.label||item.id||"Content item"):String(item||"New item")).slice(0,75);
+  const actions=document.createElement("div");actions.className="array-item-actions";
+  const moveUp=document.createElement("button");moveUp.className="btn small";moveUp.type="button";moveUp.textContent="↑";moveUp.disabled=index===0;moveUp.onclick=()=>moveArray(path,index,-1);
+  const moveDown=document.createElement("button");moveDown.className="btn small";moveDown.type="button";moveDown.textContent="↓";moveDown.disabled=index===items.length-1;moveDown.onclick=()=>moveArray(path,index,1);
+  const remove=document.createElement("button");remove.className="btn small danger";remove.type="button";remove.textContent="Remove";remove.onclick=()=>{if(confirm("Remove this item from the website content?")){getAt(path).splice(index,1);setDirty();renderActiveEditor();}};
+  actions.append(moveUp,moveDown,remove);top.append(title,actions);card.append(top);
+  const body=document.createElement("div");body.className="array-item-body";
+  if(item&&typeof item==="object"&&!Array.isArray(item))renderObjectFields(item,path.concat(index),body);
+  else{const row=document.createElement("div");row.className="field";const inp=document.createElement("input");inp.type="text";inp.value=item??"";inp.addEventListener("input",()=>setAt(path.concat(index),inp.value));row.append(inp);body.append(row);}
+  card.append(body);list.append(card);
  });
- if(!items.length){const empty=document.createElement("div");empty.className="library-empty";empty.innerHTML="<span>✨</span><b>Nothing here yet</b><small>Start by adding your first item.</small>";grid.append(empty);}box.append(grid);return box;
+ if(!items.length){const empty=document.createElement("div");empty.className="empty";empty.textContent="Nothing here yet. Use Add item to create the first entry.";list.append(empty);}
+ box.append(list);return box;
 }
 function moveArray(path,index,delta){const arr=getAt(path),target=index+delta;if(target<0||target>=arr.length)return;const item=arr.splice(index,1)[0];arr.splice(target,0,item);setDirty();renderActiveEditor();}
 let currentView="dashboard";
 function renderActiveEditor(){
  const group=groups[currentView];if(!group||!draft)return;const root=$("#editor-"+currentView);root.innerHTML="";
- const toolbar=document.createElement("div");toolbar.className="workspace-toolbar";const hint=document.createElement("div");hint.className="workspace-hint";hint.innerHTML="<span>✦</span> Changes publish to GitHub";const refresh=document.createElement("button");refresh.className="btn";refresh.type="button";refresh.textContent="↻ Refresh";refresh.onclick=async()=>{if(dirty&&!confirm("Discard unpublished changes and reload?"))return;await loadContent();renderActiveEditor();};toolbar.append(hint,refresh);root.append(toolbar);
- group.keys.forEach(key=>{const value=draft[key];if(value===undefined)return;const section=document.createElement("section");section.className="editor-section workspace-section";
-  if(Array.isArray(value))section.append(renderArray(key,value,[key]));
-  else if(value&&typeof value==="object"){const head=document.createElement("div");head.className="library-head object-head";const h=document.createElement("h2");h.textContent=labels[key]||pretty(key);head.append(h);section.append(head);const fields=document.createElement("div");fields.className="object-fields";renderObjectFields(value,[key],fields);section.append(fields);}
+ const toolbar=document.createElement("div");toolbar.className="editor-toolbar";const left=document.createElement("div");left.className="left";const hint=document.createElement("span");hint.className="muted";hint.style.fontSize="10px";hint.textContent="Changes are staged locally until you publish.";left.append(hint);
+ const refresh=document.createElement("button");refresh.className="btn small";refresh.textContent="Reload from published site";refresh.onclick=async()=>{if(dirty&&!confirm("Discard your unpublished changes and reload the published content?"))return;await loadContent();renderActiveEditor();};toolbar.append(left,refresh);root.append(toolbar);
+ group.keys.forEach(key=>{
+  const value=draft[key];if(value===undefined)return;
+  const section=document.createElement("section");section.className="editor-section";
+  const head=document.createElement("div");head.className="editor-head";const copy=document.createElement("div");const h=document.createElement("h2");h.textContent=labels[key]||pretty(key);const p=document.createElement("p");p.textContent=descriptions[key]||"";copy.append(h,p);head.append(copy);
+  section.append(head);
+  if(Array.isArray(value)){const arr=renderArray(key,value,[key]);section.append(arr);}
+  else if(value&&typeof value==="object")renderObjectFields(value,[key],section);
   root.append(section);
  });
- const actions=document.createElement("div");actions.className="workspace-savebar";const note=document.createElement("span");note.textContent=dirty?"🟠 Unsaved changes":"✓ All changes saved";const publish=document.createElement("button");publish.className="btn primary";publish.type="button";publish.textContent="Publish changes ↑";publish.onclick=publishContent;actions.append(note,publish);root.append(actions);
+ const publish=document.createElement("div");publish.style.cssText="display:flex;justify-content:flex-end;margin-top:14px";publish.innerHTML='<button class="btn primary" id="publishInline">Publish website changes</button>';root.append(publish);$("#publishInline").onclick=publishContent;
 }
 async function loadContent(){const r=await api("content");base=clone(r.data);draft=clone(r.data);sha=r.sha;clearDirty();updateDashboard();}
 async function publishContent(){
@@ -80,19 +111,15 @@ async function publishContent(){
  catch(e){toast("Publish failed: "+e.message);}
  finally{$("#publishTop").disabled=false;$("#publishMain").disabled=false;}
 }
-function showView(view){if(!$("#view-"+view))return;currentView=view;$$("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===view));$$(".view").forEach(p=>p.classList.toggle("active",p.id==="view-"+view));$("#crumb").textContent=({dashboard:"Dashboard",decap:"GitHub CMS · Decap","cms-settings":"CMS settings",home:"Homepage",pages:"Website pages",services:"Services & pricing",portfolio:"Portfolio","proof":"Testimonials & team",faq:"FAQs",tools:"Tools directory",settings:"Site settings",blog:"Blog Studio",media:"Media library",publishing:"Publishing"})[view]||view;history.replaceState(null,"","#"+view);if(groups[view])renderActiveEditor();if(view==="blog")loadBlog();if(view==="media")loadMedia();if(view==="cms-settings")loadCmsSettings();if(view==="publishing")updatePublishView();window.scrollTo({top:0,behavior:"smooth"});}
+function showView(view){if(!$("#view-"+view))return;currentView=view;$$("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===view));$$(".view").forEach(p=>p.classList.toggle("active",p.id==="view-"+view));$("#crumb").textContent=({dashboard:"Dashboard",decap:"GitHub CMS · Decap",home:"Homepage",pages:"Website pages",services:"Services & pricing",portfolio:"Portfolio","proof":"Testimonials & team",faq:"FAQs",tools:"Tools directory",settings:"Site settings",blog:"Blog Studio",media:"Media library",publishing:"Publishing"})[view]||view;history.replaceState(null,"","#"+view);if(groups[view])renderActiveEditor();if(view==="blog")loadBlog();if(view==="media")loadMedia();if(view==="publishing")updatePublishView();window.scrollTo({top:0,behavior:"smooth"});}
 function updateDashboard(){
- if(!draft)return;const services=(draft.services||[]).filter(x=>x.published!==false).length,projects=(draft.portfolio||[]).length;
- $("#statServices").textContent=services;$("#statPortfolio").textContent=projects;$("#statSections").textContent=Object.keys(draft).length;
- const tiles=[["home","🏠","Homepage","Hero & sections",""],["pages","📄","Website pages","About & contact",""],["services","🧩","Services","Service catalogue",services],["portfolio","🖼️","Portfolio","Projects & showcases",projects],["proof","⭐","Trust & team","Reviews & people",(draft.team||[]).length],["faq","💬","FAQs","Customer questions",(draft.faqs||[]).length],["tools","🧰","Free tools","Tools directory",(draft.tools||[]).length],["settings","⚙️","Brand settings","Contact & identity",""],["blog","✍️","Blog studio","Articles & stories",blogItems.length],["media","🗂️","Media library","Images & assets",mediaItems.length],["cms-settings","🔌","CMS settings","GitHub & publishing setup",""],["publishing","🚀","Publishing","Review & publish",dirty?"●":"✓"]];
- const root=$("#dashboardWorkspace");if(root)root.innerHTML=tiles.map(t=>'<button class="workspace-tile" data-jump="'+t[0]+'"><span class="workspace-tile-icon">'+t[1]+'</span><span class="workspace-tile-copy"><b>'+esc(t[2])+'</b><small>'+esc(t[3])+'</small></span><span class="workspace-tile-count">'+(t[4]||"›")+'</span></button>').join("");
- if(root)$("[data-jump]",root).forEach(b=>b.onclick=()=>showView(b.dataset.jump));if($("#recentBlog"))renderRecentBlog();
+ if(!draft)return;$("#statServices").textContent=(draft.services||[]).filter(x=>x.published!==false).length;$("#statPortfolio").textContent=(draft.portfolio||[]).length;$("#statSections").textContent=Object.keys(draft).length;
 }
 async function loadBlog(){
  const box=$("#blogList");box.innerHTML='<div class="loading">Loading articles…</div>';
- try{const r=await api("blog");blogItems=r.items||[];$("#statBlog").textContent=blogItems.length;box.innerHTML=blogItems.length?blogItems.map((x,i)=>'<button type="button" class="blog-card visual-blog-card '+(activeBlog===x.path?'selected':'')+'" data-blog="'+i+'"><span class="blog-card-image">'+(safeImage(x.image)?'<img loading="lazy" src="'+esc(x.image)+'" alt="">':'✍️')+'</span><span class="blog-card-copy"><b>'+esc(x.title)+'</b><small>'+esc(x.date||"No date")+' · '+esc(x.category||"")+'</small><em class="content-status '+(x.published?"live":"draft")+'">'+(x.published?"Published":"Draft")+'</em></span><span class="blog-card-arrow">›</span></button>').join(""):'<div class="library-empty"><span>✍️</span><b>No articles yet</b><small>Create your first article.</small></div>';$$("[data-blog]",box).forEach(b=>b.onclick=()=>editBlog(blogItems[Number(b.dataset.blog)]));renderRecentBlog();}
+ try{const r=await api("blog");blogItems=r.items||[];$("#statBlog").textContent=blogItems.length;box.innerHTML=blogItems.length?blogItems.map((x,i)=>'<div class="blog-card '+(activeBlog===x.path?'selected':'')+'" data-blog="'+i+'"><b>'+esc(x.title)+'</b><small>'+esc(x.date||"No date")+' · '+(x.published?"Published":"Draft")+' · '+esc(x.category||"")+'</small></div>').join(""):'<div class="empty">No articles yet. Create your first article.</div>';$$("[data-blog]",box).forEach(b=>b.onclick=()=>editBlog(blogItems[Number(b.dataset.blog)]));renderRecentBlog();}
  catch(e){box.innerHTML='<div class="empty">Could not load articles: '+esc(e.message)+'</div>';}}
-function renderRecentBlog(){const el=$("#recentBlog");if(!el)return;el.innerHTML=blogItems.length?blogItems.slice(0,4).map(x=>'<div class="listline"><div><b>'+esc(x.title)+'</b><small>'+esc(x.date||"")+'</small></div><span class="content-status '+(x.published?"live":"draft")+'">'+(x.published?"LIVE":"DRAFT")+'</span></div>').join(""):'<div class="empty">No articles yet.</div>';}
+function renderRecentBlog(){const el=$("#recentBlog");if(!el)return;el.innerHTML=blogItems.length?blogItems.slice(0,4).map(x=>'<div class="listline"><div><b>'+esc(x.title)+'</b><small>'+esc(x.date||"")+'</small></div><span class="pill '+(x.published?"good":"warn")+'">'+(x.published?"PUBLISHED":"DRAFT")+'</span></div>').join(""):'<div class="empty">No blog articles yet.</div>';}
 function editBlog(item){
  activeBlog=item?.path||null;const box=$("#blogEditor");const d=item?clone(item):{title:"",date:new Date().toISOString().slice(0,10),image:"",excerpt:"",category:"Business Tips",author:"AEmet Systems",published:false,body:""};
  box.innerHTML='<h2>'+(item?"Edit article":"New article")+'</h2><form id="articleForm"><div class="field"><label>Article title</label><input name="title" required maxlength="180"></div><div class="field-grid"><div class="field"><label>Publish date</label><input name="date" type="date"></div><div class="field"><label>Category</label><input name="category"></div><div class="field"><label>Featured image URL</label><input name="image" type="url"></div><div class="field"><label>Author</label><input name="author"></div></div><div class="field"><label>Short excerpt</label><textarea name="excerpt" rows="3"></textarea></div><div class="field"><label>Article content · Markdown supported</label><textarea class="body" name="body" required></textarea></div><div class="field"><div class="checkfield"><input type="checkbox" name="published"><label>Publish this article on the website</label></div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" type="submit">Save article</button>'+(item?'<button class="btn danger" type="button" id="deleteArticle">Delete article</button>':"")+'</div></form>';
