@@ -183,8 +183,8 @@ async function loadCmsSettings(){
 }
 async function start(){
  // Bind navigation immediately so the workspace remains interactive even while APIs load.
- $("[data-view]").forEach(b=>b.onclick=()=>showView(b.dataset.view));
- $("[data-jump]").forEach(b=>b.onclick=()=>showView(b.dataset.jump));
+ $$("[data-view]").forEach(b=>b.onclick=()=>showView(b.dataset.view));
+ $$("[data-jump]").forEach(b=>b.onclick=()=>showView(b.dataset.jump));
  try{await api("auth/me");$("#connectionStateText").textContent="Secure session active";}
  catch(e){location.href="/command-centre-login.html";return;}
  $("#logout").onclick=async()=>{try{await api("auth/logout",{method:"POST"});}finally{location.href="/command-centre-login.html";}};
