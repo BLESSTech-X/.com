@@ -26,7 +26,7 @@ function apply(edits){
  });
 }
 let savedEdits={};
-function run(){apply(savedEdits[location.pathname]||{});}
+function run(){const key=location.pathname==="/service.html"?location.pathname+location.search:location.pathname;apply(savedEdits[key]||savedEdits[location.pathname]||{});}
 fetch("/data.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(data=>{
  if(!data)return;savedEdits=data.site_edits||{};run();
  const observer=new MutationObserver(()=>{if(!run.pending){run.pending=true;setTimeout(()=>{run.pending=false;run()},100)}});
