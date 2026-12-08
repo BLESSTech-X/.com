@@ -26,7 +26,7 @@ function apply(edits){
  });
 }
 let savedEdits={};
-function run(){const key=location.pathname==="/service.html"?location.pathname+location.search:location.pathname;const page=savedEdits[key]||savedEdits[location.pathname]||{};apply(page);const meta=page.__meta||{};if(meta.title)document.title=meta.title;if(meta.description){let node=document.querySelector('meta[name="description"]');if(node)node.content=meta.description;}if(meta.image){["meta[property="+"og:image"+"]","meta[name="+"twitter:image"+"]"].forEach(selector=>{let node=document.querySelector(selector);if(node)node.content=meta.image;});}}
+function run(){const key=location.pathname==="/service.html"?location.pathname+location.search:location.pathname;const page=savedEdits[key]||savedEdits[location.pathname]||{};apply(page);const meta=page.__meta||{};if(meta.title)document.title=meta.title;if(meta.description){let node=document.querySelector('meta[name="description"]');if(node)node.content=meta.description;}if(meta.image){const og=document.querySelector('meta[property="og:image"]');const tw=document.querySelector('meta[name="twitter:image"]');if(og)og.content=meta.image;if(tw)tw.content=meta.image;}}
 fetch("/data.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(data=>{
  if(!data)return;savedEdits=data.site_edits||{};run();
  const observer=new MutationObserver(()=>{if(!run.pending){run.pending=true;setTimeout(()=>{run.pending=false;run()},100)}});
