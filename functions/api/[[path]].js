@@ -8,6 +8,8 @@ const parse=(v,fallback={})=>{try{return JSON.parse(v)}catch{return fallback}};
 const getSession=async(req,env)=>{const t=(req.headers.get("Cookie")||"").split(";").map(x=>x.trim()).find(x=>x.startsWith("aemet_session="))?.slice(14);return verifySession(t,env.AUTH_SECRET)};
 const originOK=req=>{const origin=req.headers.get("Origin");return !origin||origin===new URL(req.url).origin};
 async function githubToken(env){
+  // Fine-grained PAT is an optional server-side credential. Never expose it to the browser.
+  if(env.GITHUB_FINE_GRAINED_TOKEN) return env.GITHUB_FINE_GRAINED_TOKEN;
   const appId=env.GITHUB_APP_ID,installation=env.GITHUB_INSTALLATION_ID,privateKey=env.GITHUB_APP_PRIVATE_KEY;
   if(!appId||!installation||!privateKey) throw new Error("GitHub App credentials are not configured");
   const b64=o=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/=/g,"").replace(/\+/g,"-").replace(/\//g,"_");
@@ -129,7 +131,7 @@ async function contentWrite(env,data,sha,message){
 async function api(context){
   const {request,env}=context, url=new URL(request.url), rawPath=context.params.path, parts=(Array.isArray(rawPath)?rawPath:(typeof rawPath==="string"?rawPath.split("/"):[])).filter(Boolean);
   const route=parts.join("/"), method=request.method;
-  if(route==="health"&&method==="GET") return json({ok:true,service:"AEmet Command Centre API",time:now(),database:!!env.DB,media:!!env.MEDIA,authConfigured:!!(env.AUTH_SECRET&&env.ADMIN_PASSWORD),githubConfigured:!!(env.GITHUB_APP_ID&&env.GITHUB_INSTALLATION_ID&&env.GITHUB_APP_PRIVATE_KEY)});
+  if(route==="health"&&method==="GET") return json({ok:true,service:"AEmet Command Centre API",time:now(),database:!!env.DB,media:!!env.MEDIA,authConfigured:!!(env.AUTH_SECRET&&env.ADMIN_PASSWORD),githubConfigured:!!(env.GITHUB_FINE_GRAINED_TOKEN||(env.GITHUB_APP_ID&&env.GITHUB_INSTALLATION_ID&&env.GITHUB_APP_PRIVATE_KEY))});
   if(route==="auth/login"&&method==="POST"){
     if(!originOK(request)) return json({error:"Invalid request origin"},403);
     if(!env.AUTH_SECRET||!env.ADMIN_PASSWORD) return json({error:"Login is not configured yet. Add AUTH_SECRET and ADMIN_PASSWORD as Cloudflare secrets."},503);
@@ -243,6 +245,47 @@ async function api(context){
       return json({ok:true,commit:result.commit?.sha||null});
     }catch(e){return json({error:e.message,code:"BLOG_DELETE_FAILED"},409);}
   }
+  if(route==="cms-config"&&method==="GET"){
+    try{
+      const file=await githubRequest(env,"/contents/admin/config.yml?ref=main");
+      const raw=decodeBase64(file.content);
+      const read=(pattern,fallback="")=>raw.match(pattern)?.[1]?.trim()||fallback;
+      return json({settings:{
+        repo:read(/^  repo:\\s*(.+)$/m,"BLESSTech-X/.com"),
+        branch:read(/^  branch:\\s*(.+)$/m,"main"),
+        base_url:read(/^  base_url:\\s*(.+)$/m,"https://aemetsys.pages.dev"),
+        auth_endpoint:read(/^  auth_endpoint:\\s*(.+)$/m,"api/decap/auth"),
+        site_url:read(/^site_url:\\s*(.+)$/m,"https://aemetsys.pages.dev"),
+        media_folder:read(/^media_folder:\\s*(.+)$/m,"uploads"),
+        public_folder:read(/^public_folder:\\s*(.+)$/m,"/uploads"),
+        publish_mode:read(/^publish_mode:\\s*(.+)$/m,"simple")
+      },sha:file.sha,source:"admin/config.yml on main"});
+    }catch(e){return json({error:e.message,code:"CMS_CONFIG_READ_FAILED"},503);}
+  }
+  if(route==="cms-config"&&method==="PUT"){
+    const input=await request.json().catch(()=>({})),v=input.settings||{};
+    const clean=(x,max=180)=>safeText(x,max).replace(/[\\r\\n]/g,"");
+    const repoName=clean(v.repo,120),branch=clean(v.branch,40),baseUrl=clean(v.base_url,300),siteUrl=clean(v.site_url,300);
+    const mediaFolder=clean(v.media_folder,120),publicFolder=clean(v.public_folder,120),publishMode=clean(v.publish_mode,40);
+    if(repoName!=="BLESSTech-X/.com"||branch!=="main") return json({error:"This workspace is locked to BLESSTech-X/.com on main."},400);
+    for(const value of [baseUrl,siteUrl]){try{const u=new URL(value);if(u.protocol!=="https:")throw new Error();}catch{return json({error:"Enter valid HTTPS website URLs."},400);}}
+    if(!/^[a-zA-Z0-9_./-]+$/.test(mediaFolder)||!/^\\/[a-zA-Z0-9_./-]*$/.test(publicFolder)||!["simple","editorial_workflow"].includes(publishMode)) return json({error:"Check the media folder, public folder and publishing mode."},400);
+    try{
+      const file=await githubRequest(env,"/contents/admin/config.yml?ref=main");
+      let raw=decodeBase64(file.content);
+      const replace=(pattern,value)=>{if(!pattern.test(raw))throw new Error("CMS configuration is missing a required setting.");raw=raw.replace(pattern,(_,prefix)=>prefix+value);};
+      replace(/^(  repo:\\s*).+$/m,repoName);
+      replace(/^(  branch:\\s*).+$/m,branch);
+      replace(/^(  base_url:\\s*).+$/m,baseUrl);
+      replace(/^(site_url:\\s*).+$/m,siteUrl);
+      replace(/^(media_folder:\\s*).+$/m,mediaFolder);
+      replace(/^(public_folder:\\s*).+$/m,publicFolder);
+      replace(/^(publish_mode:\\s*).+$/m,publishMode);
+      const result=await githubRequest(env,"/contents/admin/config.yml",{method:"PUT",body:JSON.stringify({message:"Update CMS settings from AEmet Command Centre",content:encodeBase64(raw),sha:file.sha,branch:"main"})});
+      await audit(env.DB,session.email,"cms.config.update","cms","admin/config.yml","Updated CMS settings");
+      return json({ok:true,commit:result.commit?.sha||null});
+    }catch(e){return json({error:e.message,code:"CMS_CONFIG_UPDATE_FAILED"},409);}
+  }
   if(route==="content"&&method==="GET"){
     try{const x=await contentRead(env);return json({ok:true,data:x.data,sha:x.sha,source:"GitHub main"});}
     catch(e){return json({error:e.message,code:"GITHUB_NOT_READY"},503);}
@@ -264,7 +307,7 @@ async function api(context){
     }catch(e){return json({error:e.message},503);}
   }
   if(route==="integrations"&&method==="GET") return json({items:[
-    {id:"github",name:"GitHub App",configured:!!(env.GITHUB_APP_ID&&env.GITHUB_INSTALLATION_ID&&env.GITHUB_APP_PRIVATE_KEY),purpose:"Publish approved website content to main"},
+    {id:"github",name:env.GITHUB_FINE_GRAINED_TOKEN?"GitHub Fine-grained Token":"GitHub App",configured:!!(env.GITHUB_FINE_GRAINED_TOKEN||(env.GITHUB_APP_ID&&env.GITHUB_INSTALLATION_ID&&env.GITHUB_APP_PRIVATE_KEY)),purpose:"Read and publish website content and CMS settings to main"},
     {id:"database",name:"Cloudflare D1",configured:!!env.DB,purpose:"Business records and audit history"},
     {id:"media",name:"Cloudflare R2",configured:!!env.MEDIA,purpose:"Media asset storage"},
     {id:"analytics",name:"Google Analytics 4",configured:!!(env.GA4_PROPERTY_ID&&env.GOOGLE_SERVICE_ACCOUNT_JSON),purpose:"Website traffic and conversion reporting"},
