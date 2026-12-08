@@ -48,11 +48,12 @@
   if(!filtered.length){const empty=document.createElement("div");empty.className="empty";empty.textContent="No matching destination. Try another search.";box.append(empty);return;}
   let last="";
   filtered.forEach((v,i)=>{if(v[2]!==last){const h=document.createElement("div");h.className="command-group";h.textContent=v[2];box.append(h);last=v[2];}
-   const b=document.createElement("button");b.type="button";b.className="command-result";b.setAttribute("role","option");b.setAttribute("aria-selected",String(i===selected));b.innerHTML='<span><strong></strong><small></small></span><kbd>↵</kbd>';$("strong",b).textContent=v[1];$("small",b).textContent=v[3];b.addEventListener("click",()=>navigate(v[0]));box.append(b);
+   const b=document.createElement("button");b.type="button";b.className="command-result";b.setAttribute("role","option");b.setAttribute("aria-selected",String(i===selected));b.innerHTML='<span><strong></strong><small></small></span><kbd>↵</kbd>';b.querySelector("strong").textContent=v[1];b.querySelector("small").textContent=v[3];b.addEventListener("click",()=>navigate(v[0]));box.append(b);
   });
  }
  function openPalette(){const root=$("#commandPalette");if(!root)return;root.hidden=false;paletteOpen=true;selected=0;document.body.classList.add("command-open");$("#commandSearch").value="";renderResults();setTimeout(()=>$("#commandSearch")?.focus(),20);}
  function closePalette(){const root=$("#commandPalette");if(root)root.hidden=true;paletteOpen=false;document.body.classList.remove("command-open");$("#commandOpen")?.focus({preventScroll:true});}
  document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();paletteOpen?closePalette():openPalette();}if(e.key==="Escape"){if(paletteOpen)closePalette();closeMobileNav();}});
  addShellControls();
+ const mobile=matchMedia("(max-width:720px)");const syncLayout=()=>{if(mobile.matches)document.body.classList.remove("aemet-sidebar-collapsed");};mobile.addEventListener?.("change",syncLayout);syncLayout();
 })();
