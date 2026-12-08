@@ -161,6 +161,41 @@ async function api(context){
     if(!obj) return json({error:"Media object missing."},404);
     return new Response(obj.body,{headers:{"content-type":row.content_type,"cache-control":"public, max-age=86400","content-length":String(row.size_bytes),"x-content-type-options":"nosniff"}});
   }
+  // Decap CMS GitHub OAuth popup flow. Client ID is public; the client secret stays in Cloudflare.
+  if(route==="decap/auth"&&method==="GET"){
+    const clientId="Ov23lilLW5H1WBiLIsCh";
+    if(!env.GITHUB_OAUTH_CLIENT_SECRET) return new Response("Decap OAuth is not configured. Add GITHUB_OAUTH_CLIENT_SECRET in Cloudflare Pages secrets.",{status:503,headers:{"content-type":"text/plain; charset=utf-8","cache-control":"no-store"}});
+    const state=crypto.randomUUID();
+    const redirectUri=new URL("/api/decap/callback",url.origin).toString();
+    const authorize=new URL("https://github.com/login/oauth/authorize");
+    authorize.searchParams.set("client_id",clientId);
+    authorize.searchParams.set("redirect_uri",redirectUri);
+    authorize.searchParams.set("scope","public_repo");
+    authorize.searchParams.set("state",state);
+    return new Response(null,{status:302,headers:{location:authorize.toString(),"set-cookie":"decap_oauth_state="+state+"; Path=/api/decap; HttpOnly; Secure; SameSite=Lax; Max-Age=600","cache-control":"no-store"}});
+  }
+  if(route==="decap/callback"&&method==="GET"){
+    const params=url.searchParams;
+    if(params.get("error")) return new Response("<!doctype html><title>GitHub sign-in failed</title><p>GitHub authorization was cancelled or denied. Close this window and try again.</p>",{status:400,headers:{"content-type":"text/html; charset=utf-8","cache-control":"no-store","set-cookie":"decap_oauth_state=; Path=/api/decap; HttpOnly; Secure; SameSite=Lax; Max-Age=0"}});
+    const stateCookie=(request.headers.get("Cookie")||"").split(";").map(x=>x.trim()).find(x=>x.startsWith("decap_oauth_state="))?.slice("decap_oauth_state=".length);
+    const state=params.get("state"),code=params.get("code");
+    const clearState="decap_oauth_state=; Path=/api/decap; HttpOnly; Secure; SameSite=Lax; Max-Age=0";
+    if(!state||!stateCookie||state!==stateCookie||!code) return new Response("Invalid or expired GitHub authorization state. Close this window and try again.",{status:400,headers:{"content-type":"text/plain; charset=utf-8","cache-control":"no-store","set-cookie":clearState}});
+    if(!env.GITHUB_OAUTH_CLIENT_SECRET) return new Response("Decap OAuth is not configured.",{status:503,headers:{"content-type":"text/plain; charset=utf-8","cache-control":"no-store","set-cookie":clearState}});
+    const exchange=await fetch("https://github.com/login/oauth/access_token",{method:"POST",headers:{accept:"application/json","content-type":"application/json"},body:JSON.stringify({client_id:"Ov23lilLW5H1WBiLIsCh",client_secret:env.GITHUB_OAUTH_CLIENT_SECRET,code,redirect_uri:new URL("/api/decap/callback",url.origin).toString(),state})});
+    const tokenData=await exchange.json().catch(()=>({}));
+    if(!exchange.ok||!tokenData.access_token) return new Response("GitHub token exchange failed. Check the OAuth app credentials and callback URL.",{status:502,headers:{"content-type":"text/plain; charset=utf-8","cache-control":"no-store","set-cookie":clearState}});
+    const ghHeaders={authorization:"Bearer "+tokenData.access_token,accept:"application/vnd.github+json","x-github-api-version":"2022-11-28","user-agent":"AEmet-Decap-CMS"};
+    const [userResponse,repoResponse]=await Promise.all([
+      fetch("https://api.github.com/user",{headers:ghHeaders}),
+      fetch("https://api.github.com/repos/BLESSTech-X/.com",{headers:ghHeaders})
+    ]);
+    const user=await userResponse.json().catch(()=>({})),repoInfo=await repoResponse.json().catch(()=>({}));
+    if(!userResponse.ok||!repoResponse.ok||!repoInfo.permissions?.push) return new Response("This GitHub account does not have write access to BLESSTech-X/.com.",{status:403,headers:{"content-type":"text/plain; charset=utf-8","cache-control":"no-store","set-cookie":clearState}});
+    const payload=JSON.stringify({token:tokenData.access_token,provider:"github"}).replace(/</g,"\\u003c");
+    const html="<!doctype html><html><head><meta charset=\"utf-8\"><title>GitHub connected</title></head><body><p>GitHub connected. This window will close.</p><script>if(window.opener){window.opener.postMessage('authorization:github:success:'+JSON.stringify("+payload+"),'https://aemetsys.pages.dev');window.close()}else{document.body.textContent='Authentication complete. You may close this window.'}</script></body></html>";
+    return new Response(html,{status:200,headers:{"content-type":"text/html; charset=utf-8","cache-control":"no-store","content-security-policy":"default-src 'none'; script-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'","set-cookie":clearState}});
+  }
   const session=await getSession(request,env);
   if(!session) return json({error:"Authentication required",code:"AUTH_REQUIRED"},401);
   if(["POST","PUT","PATCH","DELETE"].includes(method)&&!originOK(request)) return json({error:"Invalid request origin"},403);
