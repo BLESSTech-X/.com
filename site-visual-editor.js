@@ -19,15 +19,30 @@ function create(){
  $("#siteEditorReload").onclick=()=>loadPage(currentPath);
  $("#siteEditApply").onclick=applyToPreview;
  $("#siteEditPublish").onclick=publish;
- b.addEventListener("click",()=>show());
+ b.addEventListener("click",e=>{e.preventDefault();e.stopImmediatePropagation();show()},true);
 }
 function show(){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id==="view-site-editor"));document.querySelectorAll("[data-view]").forEach(x=>x.classList.toggle("active",x.dataset.view==="site-editor"));const crumb=$("#crumb");if(crumb)crumb.textContent="Site-wide visual editor";history.replaceState(null,"","#site-editor");if(!frame){frame=$("#siteEditorFrame");loadPage("/")}window.scrollTo({top:0,behavior:"smooth"})}
 function loadPage(path){currentPath=path;$("#siteEditorPage").value=path;$("#siteEditorSelected").textContent="Loading preview…";frame=$("#siteEditorFrame");frame.src=path+(path.includes("?")?"&":"?")+"aemet_edit_preview="+Date.now();frame.onload=()=>{doc=frame.contentDocument;selected=null;currentSelector="";clearFields();installPicker();$("#siteEditorSelected").textContent="Preview ready. Click any visible element to edit it.";};}
 function installPicker(){if(!doc)return;const style=doc.createElement("style");style.textContent="*{cursor:crosshair!important}";doc.head.append(style);doc.addEventListener("click",e=>{const el=e.target.closest("img,a,button,h1,h2,h3,h4,h5,h6,p,span,section,article,header,footer,nav,div");if(!el||el===doc.body||el===doc.documentElement)return;e.preventDefault();e.stopPropagation();if(selected)selected.style.outline=selected.dataset.aemetOldOutline||"";selected=el;selected.dataset.aemetOldOutline=selected.style.outline;selected.style.outline="3px solid #168bd2";currentSelector=cssPath(el);fillFields(el);},{capture:true});}
 function clearFields(){["siteEditText","siteEditSrc","siteEditBackground","siteEditHref","siteEditAlt"].forEach(id=>$("#"+id).value="");$("#siteEditHidden").value="";}
 function fillFields(el){$("#siteEditorSelected").textContent=el.tagName.toLowerCase()+" · "+currentSelector;$("#siteEditText").value=(el.matches("img")?"":el.innerText||el.textContent||"").trim().slice(0,2000);$("#siteEditSrc").value=el.matches("img")?el.getAttribute("src")||"":"";$("#siteEditBackground").value=(el.style.backgroundImage.match(/url\(["']?(.*?)["']?\)/)||[])[1]||"";$("#siteEditHref").value=el.matches("a")?el.getAttribute("href")||"":"";$("#siteEditAlt").value=el.matches("img")?el.alt||"":"";$("#siteEditHidden").value=el.hidden?"true":"";}
-function changeForSelection(){const change={};const t=$("#siteEditText").value;if(t.trim())change.text=t;const src=$("#siteEditSrc").value.trim();if(src)change.src=src;const bg=$("#siteEditBackground").value.trim();if(bg)change.background=bg;const href=$("#siteEditHref").value.trim();if(href)change.href=href;const alt=$("#siteEditAlt").value.trim();if(alt)change.alt=alt;const hidden=$("#siteEditHidden").value;if(hidden!=="")change.hidden=hidden==="true";return change}
-function applyChange(el,c){if(c.text!==undefined){const icon=el.querySelector(":scope > i,:scope > svg");if(icon){[...el.childNodes].filter(n=>n.nodeType===3).forEach(n=>n.remove());el.append(doc.createTextNode(" "+c.text))}else el.textContent=c.text}if(c.src&&el.matches("img"))el.src=c.src;if(c.background){el.style.backgroundImage='linear-gradient(rgba(3,12,25,.4),rgba(3,12,25,.4)),url("'+c.background+'")';el.style.backgroundSize="cover";el.style.backgroundPosition="center"}if(c.href&&el.matches("a"))el.href=c.href;if(c.alt&&el.matches("img"))el.alt=c.alt;if(c.hidden!==undefined)el.hidden=c.hidden}
+function changeForSelection(){
+ const change={};if(!selected)return change;
+ if(!selected.matches("img")&&(selected.childElementCount===0||selected.matches("a,button")))change.text=$("#siteEditText").value;
+ if(selected.matches("img")){change.src=$("#siteEditSrc").value.trim();change.alt=$("#siteEditAlt").value.trim();}
+ change.background=$("#siteEditBackground").value.trim();
+ if(selected.matches("a"))change.href=$("#siteEditHref").value.trim();
+ const hidden=$("#siteEditHidden").value;if(hidden!=="")change.hidden=hidden==="true";
+ return change;
+}
+function applyChange(el,c){
+ if(c.text!==undefined){const icon=el.querySelector(":scope > i,:scope > svg");if(icon){[...el.childNodes].filter(n=>n.nodeType===3).forEach(n=>n.remove());el.append(doc.createTextNode(" "+c.text))}else el.textContent=c.text}
+ if(c.src!==undefined&&el.matches("img")){if(c.src)el.src=c.src;else el.removeAttribute("src")}
+ if(c.background!==undefined){if(c.background){el.style.backgroundImage='linear-gradient(rgba(3,12,25,.4),rgba(3,12,25,.4)),url("'+c.background+'")';el.style.backgroundSize="cover";el.style.backgroundPosition="center"}else el.style.backgroundImage=""}
+ if(c.href!==undefined&&el.matches("a")){if(c.href)el.href=c.href;else el.removeAttribute("href")}
+ if(c.alt!==undefined&&el.matches("img"))el.alt=c.alt;
+ if(c.hidden!==undefined)el.hidden=c.hidden;
+}
 function applyToPreview(){if(!selected){$("#siteEditStatus").textContent="Select an element in the preview first.";return}const c=changeForSelection();applyChange(selected,c);$("#siteEditStatus").textContent="Preview updated. Publish to save these changes to the live website."}
 async function publish(){if(!currentSelector){$("#siteEditStatus").textContent="Select an element first.";return}const button=$("#siteEditPublish");button.disabled=true;$("#siteEditStatus").textContent="Publishing…";try{const latest=await api();const all=latest.data;all.site_edits=all.site_edits||{};all.site_edits[currentPath]=all.site_edits[currentPath]||{};const c=changeForSelection();all.site_edits[currentPath][currentSelector]=c;const result=await api("PUT",{data:all,sha:latest.sha,message:"Update site-wide visual content from Command Centre"});$("#siteEditStatus").textContent="Published successfully. Cloudflare Pages is deploying the changes. Reload the preview after deployment.";button.textContent="Published ✓";setTimeout(()=>button.textContent="Publish website edits ↑",2500);}catch(e){$("#siteEditStatus").textContent="Could not publish: "+e.message;}finally{button.disabled=false}}
 create();addStyles();document.addEventListener("click",e=>{if(e.target.closest('[data-view="site-editor"]'))show()});
