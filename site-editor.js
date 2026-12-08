@@ -1,0 +1,32 @@
+/* AEmet Site-wide Visual Overrides
+ * Applies owner-managed text, links, images, backgrounds and visibility from data.json.
+ * The Command Centre visual editor writes these overrides without editing page source.
+ */
+(()=>{"use strict";
+const safeUrl=value=>{try{const u=new URL(String(value||""),location.origin);return ["http:","https:"].includes(u.protocol)?u.href:""}catch{return ""}};
+const allowedStyles=new Set(["color","backgroundColor","fontSize","fontWeight","textAlign","borderRadius","padding","margin","maxWidth","minHeight","objectFit","opacity"]);
+function apply(edits){
+ if(!edits||typeof edits!=="object")return;
+ Object.entries(edits).forEach(([selector,change])=>{
+  if(!change||typeof change!=="object")return;
+  let nodes=[];try{nodes=[...document.querySelectorAll(selector)]}catch{return}
+  nodes.forEach(el=>{
+   if(typeof change.text==="string"){
+    const icon=el.querySelector(":scope > i, :scope > svg");
+    if(icon){[...el.childNodes].filter(n=>n.nodeType===3).forEach(n=>n.remove());el.append(document.createTextNode(" "+change.text))}
+    else el.textContent=change.text;
+   }
+   if(typeof change.href==="string"&&el.matches("a,area")){const u=safeUrl(change.href);if(u)el.href=u;else if(change.href.startsWith("#"))el.setAttribute("href",change.href)}
+   if(typeof change.src==="string"&&el.matches("img,source")){const u=safeUrl(change.src);if(u)el.src=u}
+   if(typeof change.alt==="string"&&el.matches("img"))el.alt=change.alt;
+   if(typeof change.background==="string"){const u=safeUrl(change.background);if(u){el.style.backgroundImage='linear-gradient(rgba(3,12,25,.42),rgba(3,12,25,.42)),url("'+u.replace(/"/g,"%22")+'")';el.style.backgroundSize="cover";el.style.backgroundPosition="center"}}
+   if(typeof change.hidden==="boolean")el.hidden=change.hidden;
+   if(change.styles&&typeof change.styles==="object")Object.entries(change.styles).forEach(([key,value])=>{if(allowedStyles.has(key)&&typeof value==="string")el.style[key]=value});
+  });
+ });
+}
+fetch("/data.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(data=>{
+ if(!data)return;const page=location.pathname.replace(/\\/g,"/");const edits=data.site_edits||{};apply(edits[page]||edits[page.replace(/index\\.html$/,"/")]||{});
+}).catch(()=>{});
+window.AEmetApplySiteEdits=apply;
+})();
