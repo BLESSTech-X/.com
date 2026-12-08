@@ -20,400 +20,400 @@ collections:
         format: json
         fields:
           - label: "Tools Categories"
-          name: tools_categories
-          widget: list
-          fields:
-          - label: "Id"
-          name: id
-          widget: string
-          - label: "Icon"
-          name: icon
-          widget: string
-          - label: "Title"
-          name: title
-          widget: string
-          - label: "Description"
-          name: description
-          widget: string
-          - label: "Color"
-          name: color
-          widget: string
-          - label: "Tools"
-          name: tools
-          widget: list
-          field:
-          label: Item
-          name: item
-          widget: string
+            name: tools_categories
+            widget: list
+            fields:
+              - label: "Id"
+                name: id
+                widget: string
+              - label: "Icon"
+                name: icon
+                widget: string
+              - label: "Title"
+                name: title
+                widget: string
+              - label: "Description"
+                name: description
+                widget: text
+              - label: "Color"
+                name: color
+                widget: string
+              - label: "Tools"
+                name: tools
+                widget: list
+                field:
+                  label: Item
+                  name: item
+                  widget: string
           - label: "About Page"
-          name: about_page
-          widget: object
-          fields:
-          - label: "Title"
-          name: title
-          widget: string
-          - label: "Tagline"
-          name: tagline
-          widget: string
-          - label: "Sections"
-          name: sections
-          widget: list
-          fields:
-          - label: "Heading"
-          name: heading
-          widget: string
-          - label: "Body"
-          name: body
-          widget: string
+            name: about_page
+            widget: object
+            fields:
+              - label: "Title"
+                name: title
+                widget: string
+              - label: "Tagline"
+                name: tagline
+                widget: string
+              - label: "Sections"
+                name: sections
+                widget: list
+                fields:
+                  - label: "Heading"
+                    name: heading
+                    widget: string
+                  - label: "Body"
+                    name: body
+                    widget: text
           - label: "Announcement"
-          name: announcement
-          widget: object
-          fields:
-          - label: "Active"
-          name: active
-          widget: boolean
-          - label: "Message"
-          name: message
-          widget: string
-          - label: "Cta Text"
-          name: cta_text
-          widget: string
-          - label: "Cta Link"
-          name: cta_link
-          widget: string
+            name: announcement
+            widget: object
+            fields:
+              - label: "Active"
+                name: active
+                widget: boolean
+              - label: "Message"
+                name: message
+                widget: text
+              - label: "Cta Text"
+                name: cta_text
+                widget: text
+              - label: "Cta Link"
+                name: cta_link
+                widget: string
           - label: "Site"
-          name: site
-          widget: object
-          fields:
-          - label: "Socials"
-          name: socials
-          widget: object
-          fields:
-          - label: "Facebook"
-          name: facebook
-          widget: string
-          - label: "Instagram"
-          name: instagram
-          widget: string
-          - label: "Tiktok"
-          name: tiktok
-          widget: string
-          - label: "Twitter"
-          name: twitter
-          widget: string
-          - label: "Youtube"
-          name: youtube
-          widget: string
-          - label: "Formspree Id"
-          name: formspree_id
-          widget: string
-          - label: "Logo"
-          name: logo
-          widget: string
-          - label: "Name"
-          name: name
-          widget: string
-          - label: "Phone"
-          name: phone
-          widget: string
-          - label: "Tagline"
-          name: tagline
-          widget: string
-          - label: "Whatsapp"
-          name: whatsapp
-          widget: string
-          - label: "Og Image"
-          name: og_image
-          widget: string
-          - label: "Location"
-          name: location
-          widget: string
-          - label: "Email"
-          name: email
-          widget: string
-          - label: "Description"
-          name: description
-          widget: string
+            name: site
+            widget: object
+            fields:
+              - label: "Socials"
+                name: socials
+                widget: object
+                fields:
+                  - label: "Facebook"
+                    name: facebook
+                    widget: string
+                  - label: "Instagram"
+                    name: instagram
+                    widget: string
+                  - label: "Tiktok"
+                    name: tiktok
+                    widget: string
+                  - label: "Twitter"
+                    name: twitter
+                    widget: string
+                  - label: "Youtube"
+                    name: youtube
+                    widget: string
+              - label: "Formspree Id"
+                name: formspree_id
+                widget: string
+              - label: "Logo"
+                name: logo
+                widget: image
+              - label: "Name"
+                name: name
+                widget: string
+              - label: "Phone"
+                name: phone
+                widget: string
+              - label: "Tagline"
+                name: tagline
+                widget: string
+              - label: "Whatsapp"
+                name: whatsapp
+                widget: string
+              - label: "Og Image"
+                name: og_image
+                widget: image
+              - label: "Location"
+                name: location
+                widget: string
+              - label: "Email"
+                name: email
+                widget: string
+              - label: "Description"
+                name: description
+                widget: text
           - label: "Portfolio"
-          name: portfolio
-          widget: list
-          fields:
-          - label: "Detail"
-          name: detail
-          widget: string
-          - label: "Title"
-          name: title
-          widget: string
-          - label: "Tags"
-          name: tags
-          widget: list
-          field:
-          label: Item
-          name: item
-          widget: string
-          - label: "Id"
-          name: id
-          widget: string
-          - label: "Image"
-          name: image
-          widget: string
-          - label: "After"
-          name: after
-          widget: string
-          - label: "Live Url"
-          name: live_url
-          widget: string
-          - label: "Description"
-          name: description
-          widget: string
-          - label: "Category"
-          name: category
-          widget: string
-          - label: "Verified Results"
-          name: verified_results
-          widget: boolean
-          - label: "Before"
-          name: before
-          widget: string
+            name: portfolio
+            widget: list
+            fields:
+              - label: "Detail"
+                name: detail
+                widget: string
+              - label: "Title"
+                name: title
+                widget: string
+              - label: "Tags"
+                name: tags
+                widget: list
+                field:
+                  label: Item
+                  name: item
+                  widget: string
+              - label: "Id"
+                name: id
+                widget: string
+              - label: "Image"
+                name: image
+                widget: image
+              - label: "After"
+                name: after
+                widget: string
+              - label: "Live Url"
+                name: live_url
+                widget: string
+              - label: "Description"
+                name: description
+                widget: text
+              - label: "Category"
+                name: category
+                widget: string
+              - label: "Verified Results"
+                name: verified_results
+                widget: boolean
+              - label: "Before"
+                name: before
+                widget: string
           - label: "Contact Page"
-          name: contact_page
-          widget: object
-          fields:
-          - label: "Title"
-          name: title
-          widget: string
-          - label: "Intro"
-          name: intro
-          widget: string
-          - label: "Form Heading"
-          name: form_heading
-          widget: string
-          - label: "Submit Label"
-          name: submit_label
-          widget: string
-          - label: "Success Message"
-          name: success_message
-          widget: string
-          - label: "Office Hours"
-          name: office_hours
-          widget: string
+            name: contact_page
+            widget: object
+            fields:
+              - label: "Title"
+                name: title
+                widget: string
+              - label: "Intro"
+                name: intro
+                widget: text
+              - label: "Form Heading"
+                name: form_heading
+                widget: string
+              - label: "Submit Label"
+                name: submit_label
+                widget: string
+              - label: "Success Message"
+                name: success_message
+                widget: text
+              - label: "Office Hours"
+                name: office_hours
+                widget: string
           - label: "Homepage"
-          name: homepage
-          widget: object
-          fields:
-          - label: "Hero Secondary Cta"
-          name: hero_secondary_cta
-          widget: string
-          - label: "Portfolio Title"
-          name: portfolio_title
-          widget: string
-          - label: "Hero Rotator"
-          name: hero_rotator
-          widget: list
-          field:
-          label: Item
-          name: item
-          widget: string
-          - label: "Hero Primary Cta"
-          name: hero_primary_cta
-          widget: string
-          - label: "Portfolio Subtitle"
-          name: portfolio_subtitle
-          widget: string
-          - label: "Hero Title"
-          name: hero_title
-          widget: string
-          - label: "Tools Title"
-          name: tools_title
-          widget: string
-          - label: "Contact Subtitle"
-          name: contact_subtitle
-          widget: string
-          - label: "Hero Description"
-          name: hero_description
-          widget: string
-          - label: "Services Title"
-          name: services_title
-          widget: string
-          - label: "Contact Title"
-          name: contact_title
-          widget: string
-          - label: "Services Subtitle"
-          name: services_subtitle
-          widget: string
-          - label: "Tools Subtitle"
-          name: tools_subtitle
-          widget: string
-          - label: "Hero Subtitle"
-          name: hero_subtitle
-          widget: string
-          - label: "Hero Badge"
-          name: hero_badge
-          widget: string
+            name: homepage
+            widget: object
+            fields:
+              - label: "Hero Secondary Cta"
+                name: hero_secondary_cta
+                widget: text
+              - label: "Portfolio Title"
+                name: portfolio_title
+                widget: string
+              - label: "Hero Rotator"
+                name: hero_rotator
+                widget: list
+                field:
+                  label: Item
+                  name: item
+                  widget: string
+              - label: "Hero Primary Cta"
+                name: hero_primary_cta
+                widget: text
+              - label: "Portfolio Subtitle"
+                name: portfolio_subtitle
+                widget: string
+              - label: "Hero Title"
+                name: hero_title
+                widget: string
+              - label: "Tools Title"
+                name: tools_title
+                widget: string
+              - label: "Contact Subtitle"
+                name: contact_subtitle
+                widget: string
+              - label: "Hero Description"
+                name: hero_description
+                widget: text
+              - label: "Services Title"
+                name: services_title
+                widget: string
+              - label: "Contact Title"
+                name: contact_title
+                widget: string
+              - label: "Services Subtitle"
+                name: services_subtitle
+                widget: string
+              - label: "Tools Subtitle"
+                name: tools_subtitle
+                widget: string
+              - label: "Hero Subtitle"
+                name: hero_subtitle
+                widget: string
+              - label: "Hero Badge"
+                name: hero_badge
+                widget: string
           - label: "Testimonials"
-          name: testimonials
-          widget: list
-          fields:
-          - label: "Name"
-          name: name
-          widget: string
-          - label: "Role"
-          name: role
-          widget: string
-          - label: "Avatar"
-          name: avatar
-          widget: string
-          - label: "Rating"
-          name: rating
-          widget: number
-          - label: "Text"
-          name: text
-          widget: string
+            name: testimonials
+            widget: list
+            fields:
+              - label: "Name"
+                name: name
+                widget: string
+              - label: "Role"
+                name: role
+                widget: string
+              - label: "Avatar"
+                name: avatar
+                widget: image
+              - label: "Rating"
+                name: rating
+                widget: number
+              - label: "Text"
+                name: text
+                widget: text
           - label: "Process Steps"
-          name: process_steps
-          widget: list
-          fields:
-          - label: "Number"
-          name: number
-          widget: string
-          - label: "Title"
-          name: title
-          widget: string
-          - label: "Desc"
-          name: desc
-          widget: string
+            name: process_steps
+            widget: list
+            fields:
+              - label: "Number"
+                name: number
+                widget: string
+              - label: "Title"
+                name: title
+                widget: string
+              - label: "Desc"
+                name: desc
+                widget: string
           - label: "Tools"
-          name: tools
-          widget: list
-          fields:
-          - label: "Id"
-          name: id
-          widget: string
-          - label: "Title"
-          name: title
-          widget: string
-          - label: "Desc"
-          name: desc
-          widget: string
-          - label: "Icon"
-          name: icon
-          widget: string
-          - label: "Category"
-          name: category
-          widget: string
-          - label: "Url"
-          name: url
-          widget: string
+            name: tools
+            widget: list
+            fields:
+              - label: "Id"
+                name: id
+                widget: string
+              - label: "Title"
+                name: title
+                widget: string
+              - label: "Desc"
+                name: desc
+                widget: string
+              - label: "Icon"
+                name: icon
+                widget: string
+              - label: "Category"
+                name: category
+                widget: string
+              - label: "Url"
+                name: url
+                widget: string
           - label: "Faqs"
-          name: faqs
-          widget: list
-          fields:
-          - label: "Q"
-          name: q
-          widget: string
-          - label: "A"
-          name: a
-          widget: string
+            name: faqs
+            widget: list
+            fields:
+              - label: "Q"
+                name: q
+                widget: string
+              - label: "A"
+                name: a
+                widget: text
           - label: "Team"
-          name: team
-          widget: list
-          fields:
-          - label: "Name"
-          name: name
-          widget: string
-          - label: "Role"
-          name: role
-          widget: string
-          - label: "Avatar"
-          name: avatar
-          widget: string
-          - label: "Skills"
-          name: skills
-          widget: list
-          field:
-          label: Item
-          name: item
-          widget: string
-          - label: "Bio"
-          name: bio
-          widget: string
-          - label: "Quote"
-          name: quote
-          widget: string
+            name: team
+            widget: list
+            fields:
+              - label: "Name"
+                name: name
+                widget: string
+              - label: "Role"
+                name: role
+                widget: string
+              - label: "Avatar"
+                name: avatar
+                widget: image
+              - label: "Skills"
+                name: skills
+                widget: list
+                field:
+                  label: Item
+                  name: item
+                  widget: string
+              - label: "Bio"
+                name: bio
+                widget: text
+              - label: "Quote"
+                name: quote
+                widget: text
           - label: "Services"
-          name: services
-          widget: list
-          fields:
-          - label: "Badge"
-          name: badge
-          widget: string
-          - label: "Price"
-          name: price
-          widget: string
-          - label: "Sort Order"
-          name: sort_order
-          widget: number
-          - label: "Featured"
-          name: featured
-          widget: boolean
-          - label: "Published"
-          name: published
-          widget: boolean
-          - label: "Best For"
-          name: best_for
-          widget: string
-          - label: "Gallery"
-          name: gallery
-          widget: list
-          field:
-          label: Item
-          name: item
-          widget: string
-          - label: "Delivery Time"
-          name: delivery_time
-          widget: string
-          - label: "Title"
-          name: title
-          widget: string
-          - label: "Long Description"
-          name: long_description
-          widget: string
-          - label: "Id"
-          name: id
-          widget: string
-          - label: "Image"
-          name: image
-          widget: string
-          - label: "Description"
-          name: description
-          widget: string
-          - label: "Features"
-          name: features
-          widget: list
-          field:
-          label: Item
-          name: item
-          widget: string
-          - label: "Demo Links"
-          name: demo_links
-          widget: list
-          field:
-          label: Item
-          name: item
-          widget: string
-          - label: "Category"
-          name: category
-          widget: string
+            name: services
+            widget: list
+            fields:
+              - label: "Badge"
+                name: badge
+                widget: string
+              - label: "Price"
+                name: price
+                widget: string
+              - label: "Sort Order"
+                name: sort_order
+                widget: number
+              - label: "Featured"
+                name: featured
+                widget: boolean
+              - label: "Published"
+                name: published
+                widget: boolean
+              - label: "Best For"
+                name: best_for
+                widget: string
+              - label: "Gallery"
+                name: gallery
+                widget: list
+                field:
+                  label: Item
+                  name: item
+                  widget: string
+              - label: "Delivery Time"
+                name: delivery_time
+                widget: string
+              - label: "Title"
+                name: title
+                widget: string
+              - label: "Long Description"
+                name: long_description
+                widget: text
+              - label: "Id"
+                name: id
+                widget: string
+              - label: "Image"
+                name: image
+                widget: image
+              - label: "Description"
+                name: description
+                widget: text
+              - label: "Features"
+                name: features
+                widget: list
+                field:
+                  label: Item
+                  name: item
+                  widget: string
+              - label: "Demo Links"
+                name: demo_links
+                widget: list
+                field:
+                  label: Item
+                  name: item
+                  widget: string
+              - label: "Category"
+                name: category
+                widget: string
           - label: "Stats"
-          name: stats
-          widget: list
-          fields:
-          - label: "Value"
-          name: value
-          widget: string
-          - label: "Label"
-          name: label
-          widget: string
+            name: stats
+            widget: list
+            fields:
+              - label: "Value"
+                name: value
+                widget: string
+              - label: "Label"
+                name: label
+                widget: string
   - name: blog
     label: Blog Articles
     folder: content/blog
@@ -422,11 +422,31 @@ collections:
     format: frontmatter
     slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
     fields:
-      - { label: Title, name: title, widget: string }
-      - { label: Publish Date, name: date, widget: datetime }
-      - { label: Featured Image, name: image, widget: image, required: false }
-      - { label: Excerpt, name: excerpt, widget: text }
-      - { label: Category, name: category, widget: string, default: "Business Tips" }
-      - { label: Author, name: author, widget: string, default: "AEmet Systems" }
-      - { label: Published, name: published, widget: boolean, default: true }
-      - { label: Article Body, name: body, widget: markdown }
+      - label: Title
+        name: title
+        widget: string
+      - label: Publish Date
+        name: date
+        widget: datetime
+      - label: Featured Image
+        name: image
+        widget: image
+        required: false
+      - label: Excerpt
+        name: excerpt
+        widget: text
+      - label: Category
+        name: category
+        widget: string
+        default: Business Tips
+      - label: Author
+        name: author
+        widget: string
+        default: AEmet Systems
+      - label: Published
+        name: published
+        widget: boolean
+        default: true
+      - label: Article Body
+        name: body
+        widget: markdown
