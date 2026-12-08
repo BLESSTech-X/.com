@@ -22,21 +22,27 @@
 <div class="layout">
 <aside class="side">
 <a class="brand" href="./"><img src="https://i.ibb.co/q3tBYPWT/IMG-20261127-WA2531.jpg" alt="AEmet Systems"><span><b>AEmet Systems</b><small>COMMAND CENTRE</small></span></a>
-<div class="side-label">Website management</div>
-<nav class="nav" aria-label="Content Studio navigation">
+<div class="side-label">Workspace</div>
+<nav class="nav" aria-label="Website workspace">
 <button class="active" data-view="dashboard"><span class="ico">▦</span>Dashboard</button>
-<button data-view="cms-settings"><span class="ico">⚙</span>CMS settings</button>
-<button data-view="home"><span class="ico">⌂</span>Homepage</button>
-<button data-view="pages"><span class="ico">▤</span>Website pages</button>
+<button data-view="home"><span class="ico">🏠</span>Homepage</button>
+<button data-view="announcement"><span class="ico">📣</span>Announcement</button>
+<button data-view="stats"><span class="ico">📊</span>Statistics</button>
+<button data-view="about"><span class="ico">📄</span>About page</button>
+<button data-view="contact"><span class="ico">☎</span>Contact page</button>
 <button data-view="services"><span class="ico">◇</span>Services & pricing</button>
 <button data-view="portfolio"><span class="ico">▧</span>Portfolio</button>
-<button data-view="proof"><span class="ico">☆</span>Testimonials & team</button>
+<button data-view="testimonials"><span class="ico">☆</span>Testimonials</button>
+<button data-view="team"><span class="ico">♙</span>Team</button>
+<button data-view="process"><span class="ico">↗</span>How we work</button>
 <button data-view="faq"><span class="ico">?</span>FAQs</button>
-<button data-view="tools"><span class="ico">⚒</span>Tools directory</button>
-<button data-view="settings"><span class="ico">⚙</span>Site settings</button>
+<button data-view="tools"><span class="ico">⚒</span>Free tools</button>
+<button data-view="tool-categories"><span class="ico">▤</span>Tool categories</button>
+<button data-view="settings"><span class="ico">⚙</span>Brand settings</button>
 </nav>
 <div class="side-label">Content & publishing</div>
-<nav class="nav">
+<nav class="nav" aria-label="Publishing workspace">
+<button data-view="cms-settings"><span class="ico">🔌</span>CMS settings</button>
 <button data-view="blog"><span class="ico">✎</span>Blog Studio</button>
 <button data-view="media"><span class="ico">▣</span>Media library</button>
 <button data-view="publishing"><span class="ico">⇧</span>Publishing</button>
@@ -56,12 +62,18 @@
 <div class="footer"><span>© AEmet Systems</span><span>Connected to GitHub · main</span></div>
 </section>
 <section class="view" id="view-home"><div class="pagehead"><div><div class="eyebrow">Website content</div><h1>Homepage</h1><p>🏠 Hero, buttons and homepage sections.</p></div></div><div id="editor-home" class="loading">Loading homepage content…</div></section>
-<section class="view" id="view-pages"><div class="pagehead"><div><div class="eyebrow">Website content</div><h1>Website pages</h1><p>📄 About and contact details.</p></div></div><div id="editor-pages" class="loading">Loading page content…</div></section>
+<section class="view" id="view-announcement"><div class="pagehead"><div><div class="eyebrow">📣 Homepage promotion</div><h1>Announcement bar</h1><p>Banner message and call to action.</p></div></div><div id="editor-announcement" class="loading">Loading…</div></section>
+<section class="view" id="view-stats"><div class="pagehead"><div><div class="eyebrow">📊 Proof points</div><h1>Website statistics</h1><p>Numbers displayed on your website.</p></div></div><div id="editor-stats" class="loading">Loading…</div></section>
+<section class="view" id="view-about"><div class="pagehead"><div><div class="eyebrow">📄 Company story</div><h1>About page</h1><p>Your story, purpose and approach.</p></div></div><div id="editor-about" class="loading">Loading…</div></section>
+<section class="view" id="view-contact"><div class="pagehead"><div><div class="eyebrow">☎️ Enquiries</div><h1>Contact page</h1><p>Contact details and enquiry experience.</p></div></div><div id="editor-contact" class="loading">Loading…</div></section>
 <section class="view" id="view-services"><div class="pagehead"><div><div class="eyebrow">Catalogue management</div><h1>Services & pricing</h1><p>🧩 Services, prices and visibility.</p></div></div><div id="editor-services" class="loading">Loading services…</div></section>
 <section class="view" id="view-portfolio"><div class="pagehead"><div><div class="eyebrow">Work showcase</div><h1>Portfolio</h1><p>🖼️ Projects, images and links.</p></div></div><div id="editor-portfolio" class="loading">Loading portfolio…</div></section>
-<section class="view" id="view-proof"><div class="pagehead"><div><div class="eyebrow">Trust & credibility</div><h1>Testimonials & team</h1><p>⭐ Reviews, team and process.</p></div></div><div id="editor-proof" class="loading">Loading content…</div></section>
+<section class="view" id="view-testimonials"><div class="pagehead"><div><div class="eyebrow">⭐ Customer trust</div><h1>Testimonials</h1><p>Client reviews and feedback.</p></div></div><div id="editor-testimonials" class="loading">Loading…</div></section>
+<section class="view" id="view-team"><div class="pagehead"><div><div class="eyebrow">👥 People</div><h1>Team</h1><p>Team profiles, photos and roles.</p></div></div><div id="editor-team" class="loading">Loading…</div></section>
+<section class="view" id="view-process"><div class="pagehead"><div><div class="eyebrow">🪜 Project journey</div><h1>How we work</h1><p>The steps clients follow with AEmet.</p></div></div><div id="editor-process" class="loading">Loading…</div></section>
 <section class="view" id="view-faq"><div class="pagehead"><div><div class="eyebrow">Customer information</div><h1>Frequently asked questions</h1><p>💬 Questions and answers.</p></div></div><div id="editor-faq" class="loading">Loading FAQs…</div></section>
-<section class="view" id="view-tools"><div class="pagehead"><div><div class="eyebrow">Free tools directory</div><h1>Tools directory</h1><p>🧰 Tools and categories.</p></div></div><div id="editor-tools" class="loading">Loading tools…</div></section>
+<section class="view" id="view-tools"><div class="pagehead"><div><div class="eyebrow">🧰 Digital tools</div><h1>Free tools</h1><p>Tools published on the website.</p></div></div><div id="editor-tools" class="loading">Loading…</div></section>
+<section class="view" id="view-tool-categories"><div class="pagehead"><div><div class="eyebrow">🗂️ Directory structure</div><h1>Tool categories</h1><p>Organise tools into categories.</p></div></div><div id="editor-tool-categories" class="loading">Loading…</div></section>
 <section class="view" id="view-settings"><div class="pagehead"><div><div class="eyebrow">Global website information</div><h1>Site settings</h1><p>⚙️ Logo, contact details and social links.</p></div></div><div id="editor-settings" class="loading">Loading settings…</div></section>
 <section class="view" id="view-cms-settings"><div class="pagehead"><div><div class="eyebrow">⚙️ Configuration</div><h1>CMS settings</h1><p>Manage your GitHub content connection without opening Decap.</p></div></div><div id="cmsSettingsPanel" class="cms-settings-panel"><div class="loading">Loading settings…</div></div></section>
 <section class="view" id="view-blog"><div class="pagehead"><div><div class="eyebrow">Editorial workspace</div><h1>Blog Studio</h1><p>✍️ Articles and featured images.</p><button class="btn primary" id="newArticle">＋ New article</button></div></div><div class="blog-layout"><div><div class="editor-toolbar"><b style="font:700 12px Manrope">Articles</b><button class="btn small" id="refreshBlog">Refresh</button></div><div class="blog-list" id="blogList"><div class="loading">Loading articles…</div></div></div><div class="blog-editor" id="blogEditor"><div class="empty">Choose an article to edit or create a new one.</div></div></div></section>
