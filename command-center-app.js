@@ -307,7 +307,7 @@ async function start(){
 
  const health=await api("health").catch(()=>null);if(health){const connected=health.githubConfigured&&health.database;if(!contentLoadError)$("#connectionStateText").textContent=connected?"All core connections ready":"Some connections need setup";$("#connectionState").classList.toggle("needs-attention",!connected||!!contentLoadError);}
  $("#publishTop").onclick=publishContent;$("#publishMain").onclick=publishContent;$("#discardChanges").onclick=()=>{if(!dirty||confirm("Discard all unpublished changes?")){draft=clone(base);clearDirty();renderActiveEditor();toast("Unpublished changes discarded.");}};
- $("#newArticle").onclick=()=>editBlog(null);$("#refreshBlog").onclick=loadBlog;$("#mediaUpload").onchange=e=>{uploadMedia(e.target.files?.[0]);e.target.value="";};
+ $("#mediaUpload").onchange=e=>{uploadMedia(e.target.files?.[0]);e.target.value="";};
  const uploadZone=$("#mediaUploadZone");
  if(uploadZone){
   ["dragenter","dragover"].forEach(name=>uploadZone.addEventListener(name,e=>{e.preventDefault();uploadZone.classList.add("is-dragging");}));
