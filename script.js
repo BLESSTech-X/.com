@@ -391,7 +391,7 @@ function renderTestimonials(testimonials) {
     const card=document.createElement('article');card.className='testimonial-card';
     const head=document.createElement('div');head.className='testi-header';
     const avatar=String(item.avatar||'');
-    if(/^https:\/\/[^\\s<>"']+$/i.test(avatar)||/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(avatar)){
+    if(/^https:\/\/[^\s<>"']+$/i.test(avatar)||/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(avatar)){
       const img=document.createElement('img');img.src=avatar;img.alt='Photo of '+String(item.name||'customer');img.loading='lazy';head.append(img);
     }else{const initials=document.createElement('span');initials.className='testi-avatar-fallback';initials.textContent=String(item.name||'A').trim().charAt(0).toUpperCase();head.append(initials);}
     const identity=document.createElement('div'),name=document.createElement('h4'),role=document.createElement('p');
