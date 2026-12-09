@@ -1,7 +1,7 @@
 import { signSession,verifySession,json,cookie,clearCookie,id,audit } from "../_lib/security.js";
 
 const ADMIN_EMAIL="singbless89@gmail.com";
-const COLLECTIONS=new Set(["leads","clients","projects","documents","tasks","campaigns","expenses","income","automations","social_posts","notes","activities"]);
+const COLLECTIONS=new Set(["leads","clients","projects","documents","tasks","campaigns","expenses","income","automations","social_posts","notes","activities","reviews"]);
 const now=()=>new Date().toISOString();
 const safeText=(v,max=500)=>String(v??"").trim().slice(0,max);
 const parse=(v,fallback={})=>{try{return JSON.parse(v)}catch{return fallback}};
@@ -110,6 +110,29 @@ async function contentWrite(env,data,sha,message){
 async function api(context){
   const {request,env}=context, url=new URL(request.url), rawPath=context.params.path, parts=(Array.isArray(rawPath)?rawPath:(typeof rawPath==="string"?rawPath.split("/"):[])).filter(Boolean);
   const route=parts.join("/"), method=request.method;
+  // Public customer reviews are moderated before they appear on the website.
+  if(route==="reviews"&&method==="GET"){
+    if(!env.DB)return json({error:"Reviews are temporarily unavailable."},503);
+    const rows=await env.DB.prepare("SELECT id,data_json,created_at FROM records WHERE collection=? AND status=? ORDER BY created_at DESC LIMIT 100").bind("reviews","approved").all();
+    return json({items:(rows.results||[]).map(row=>({id:row.id,...parse(row.data_json),created_at:row.created_at}))});
+  }
+  if(route==="reviews"&&method==="POST"){
+    if(!originOK(request))return json({error:"Invalid request origin."},403);
+    if(!env.DB)return json({error:"Reviews are temporarily unavailable. Please try again later."},503);
+    const input=await request.json().catch(()=>({}));
+    if(safeText(input.website,200))return json({ok:true,message:"Thank you. Your review has been received."},201);
+    const name=safeText(input.name,70),review=safeText(input.text,1200),rating=Number(input.rating);
+    const avatar=String(input.avatar||"");
+    if(name.length<2||review.length<8||!Number.isInteger(rating)||rating<1||rating>5)return json({error:"Please add your name, a review of at least 8 characters and a star rating."},400);
+    if(avatar&&(avatar.length>460000||!/^data:image\\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(avatar)))return json({error:"The profile photo is invalid or too large. Choose a smaller image."},400);
+    const ip=request.headers.get("CF-Connecting-IP")||"unknown",key="review:"+ip,window=Math.floor(Date.now()/3600000);
+    const limit=await env.DB.prepare("SELECT attempts,window_started_at FROM rate_limits WHERE key=?").bind(key).first();
+    if(limit&&limit.window_started_at===window&&limit.attempts>=4)return json({error:"You have submitted several reviews recently. Please try again later."},429);
+    await env.DB.prepare("INSERT INTO rate_limits(key,attempts,window_started_at) VALUES(?,1,?) ON CONFLICT(key) DO UPDATE SET attempts=CASE WHEN window_started_at=excluded.window_started_at THEN attempts+1 ELSE 1 END,window_started_at=excluded.window_started_at").bind(key,window).run();
+    const rid=id("rev"),stamp=now(),data={name,avatar,rating,text:review,role:"Customer"};
+    await env.DB.prepare("INSERT INTO records(id,collection,title,status,data_json,created_at,updated_at) VALUES(?,?,?,?,?,?,?)").bind(rid,"reviews",name,"pending",JSON.stringify(data),stamp,stamp).run();
+    return json({ok:true,message:"Thank you! Your review has been sent for approval."},201);
+  }
   if(route==="health"&&method==="GET") return json({ok:true,service:"AEmet Command Centre API",time:now(),database:!!env.DB,media:"github-uploads",authConfigured:!!(env.AUTH_SECRET&&env.ADMIN_PASSWORD),githubConfigured:!!(env.GITHUB_FINE_GRAINED_TOKEN||(env.GITHUB_APP_ID&&env.GITHUB_INSTALLATION_ID&&env.GITHUB_APP_PRIVATE_KEY))});
   if(route==="auth/login"&&method==="POST"){
     if(!originOK(request)) return json({error:"Invalid request origin"},403);
