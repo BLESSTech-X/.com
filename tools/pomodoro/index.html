@@ -84,7 +84,7 @@
     .toast{position:fixed;top:90px;left:50%;transform:translateX(-50%);padding:12px 24px;border-radius:50px;font-size:.88rem;font-weight:700;z-index:9999;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
     .toast.show{opacity:1}
   </style>
-</head>
+<link rel="stylesheet" href="/site-navigation.css"></head>
 <body>
 
 <header class="tools-header">
@@ -544,5 +544,5 @@ document.getElementById('thToggle').addEventListener('click', function(){
 switchMode('work', document.querySelector('[data-mode="work"]'));
 updateStats();
 </script>
-</body>
+<script src="/site-navigation.js" defer></script></body>
 </html>
