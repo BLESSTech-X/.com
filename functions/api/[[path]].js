@@ -154,15 +154,6 @@ async function api(context){
     const s=await getSession(request,env); if(s&&env.DB) await audit(env.DB,s.email,"auth.logout");
     return json({ok:true},200,{"set-cookie":clearCookie("aemet_session")});
   }
-  // Public delivery for website media assets. Only uploaded image objects are exposed.
-  if(parts[0]==="media"&&parts.length===2&&method==="GET"){
-    if(!env.DB||!env.MEDIA) return json({error:"Media storage is unavailable."},503);
-    const row=await env.DB.prepare("SELECT content_type,object_key,size_bytes FROM media_assets WHERE id=?").bind(parts[1]).first();
-    if(!row) return json({error:"Media asset not found."},404);
-    const obj=await env.MEDIA.get(row.object_key);
-    if(!obj) return json({error:"Media object missing."},404);
-    return new Response(obj.body,{headers:{"content-type":row.content_type,"cache-control":"public, max-age=86400","content-length":String(row.size_bytes),"x-content-type-options":"nosniff"}});
-  }
   // Decap CMS GitHub OAuth popup flow. Client ID is public; the client secret stays in Cloudflare.
   if(route==="decap/auth"&&method==="GET"){
     const clientId="Ov23lilLW5H1WBiLIsCh";
@@ -309,7 +300,7 @@ async function api(context){
   if(route==="integrations"&&method==="GET") return json({items:[
     {id:"github",name:env.GITHUB_FINE_GRAINED_TOKEN?"GitHub Fine-grained Token":"GitHub App",configured:!!(env.GITHUB_FINE_GRAINED_TOKEN||(env.GITHUB_APP_ID&&env.GITHUB_INSTALLATION_ID&&env.GITHUB_APP_PRIVATE_KEY)),purpose:"Read and publish website content and CMS settings to main"},
     {id:"database",name:"Cloudflare D1",configured:!!env.DB,purpose:"Business records and audit history"},
-    {id:"media",name:"Cloudflare R2",configured:!!env.MEDIA,purpose:"Media asset storage"},
+    {id:"media",name:"Decap CMS · GitHub uploads",configured:!!(env.GITHUB_FINE_GRAINED_TOKEN||(env.GITHUB_APP_ID&&env.GITHUB_INSTALLATION_ID&&env.GITHUB_APP_PRIVATE_KEY)),purpose:"Website image storage shared with Decap CMS"},
     {id:"analytics",name:"Google Analytics 4",configured:!!(env.GA4_PROPERTY_ID&&env.GOOGLE_SERVICE_ACCOUNT_JSON),purpose:"Website traffic and conversion reporting"},
     {id:"search",name:"Google Search Console",configured:!!(env.GSC_SITE_URL&&env.GOOGLE_SERVICE_ACCOUNT_JSON),purpose:"Search performance and indexing"},
     {id:"email",name:"Email delivery",configured:!!env.EMAIL_API_KEY,purpose:"Notifications and document delivery"},
@@ -335,28 +326,47 @@ async function api(context){
   if(route==="audit"&&method==="GET"){
     const rows=await env.DB.prepare("SELECT * FROM audit_logs ORDER BY created_at DESC LIMIT 100").all();return json({items:rows.results||[]});
   }
+  // Website images use the same GitHub uploads/ folder configured in Decap CMS.
+  // This makes Command Centre and Decap share one repository-backed media library.
   if(route==="media"&&method==="GET"){
-    const rows=await env.DB.prepare("SELECT * FROM media_assets ORDER BY created_at DESC LIMIT 200").all();return json({items:rows.results||[]});
+    try{
+      let files=[];
+      try{files=await githubRequest(env,"/contents/uploads?ref=main");}
+      catch(e){if(!/not found/i.test(e.message))throw e;}
+      const items=(Array.isArray(files)?files:[]).filter(f=>f.type==="file"&&/^uploads\//.test(f.path)&&/\.(jpe?g|png|webp|gif)$/i.test(f.name)).map(f=>({
+        id:f.name,filename:f.name,content_type:/\.png$/i.test(f.name)?"image/png":/\.webp$/i.test(f.name)?"image/webp":/\.gif$/i.test(f.name)?"image/gif":"image/jpeg",
+        size_bytes:f.size||0,path:f.path,url:"/uploads/"+encodeURIComponent(f.name),sha:f.sha
+      })).sort((a,b)=>a.filename.localeCompare(b.filename));
+      return json({items,storage:"decap-github",folder:"uploads"});
+    }catch(e){return json({error:"Could not read the Decap media folder in GitHub: "+e.message,code:"DECAP_MEDIA_READ_FAILED"},503);}
   }
   if(route==="media"&&method==="POST"){
-    if(!env.MEDIA) return json({error:"R2 bucket binding MEDIA is not configured."},503);
-    const form=await request.formData(), file=form.get("file");
-    if(!file||typeof file.arrayBuffer!=="function") return json({error:"Choose a file to upload."},400);
-    if(file.size>10*1024*1024) return json({error:"Maximum upload size is 10 MB."},413);
-    if(!/^image\/(jpeg|png|webp|gif)$/.test(file.type)) return json({error:"Only JPG, PNG, WebP and GIF images are supported."},415);
-    const assetId=id("med"), ext=(file.name.split(".").pop()||"img").toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,8), key="uploads/"+assetId+"."+ext;
-    await env.MEDIA.put(key,file.stream(),{httpMetadata:{contentType:file.type}});
-    await env.DB.prepare("INSERT INTO media_assets(id,filename,content_type,object_key,size_bytes,created_at) VALUES(?,?,?,?,?,?)").bind(assetId,safeText(file.name,180),file.type,key,file.size,now()).run();
-    await audit(env.DB,session.email,"media.upload","media",assetId,file.name);
-    return json({ok:true,item:{id:assetId,filename:file.name,key,size:file.size,url:"/api/media/"+assetId}});
+    const form=await request.formData(),file=form.get("file");
+    if(!file||typeof file.arrayBuffer!=="function")return json({error:"Choose an image to upload."},400);
+    if(file.size>10*1024*1024)return json({error:"Maximum image size is 10 MB."},413);
+    if(!/^image\/(jpeg|png|webp|gif)$/.test(file.type))return json({error:"Only JPG, PNG, WebP and GIF images are supported."},415);
+    const ext=({ "image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/gif":"gif"})[file.type];
+    const original=safeText(file.name,120).replace(/\.[^.]+$/,"").normalize("NFKD").replace(/[^a-zA-Z0-9_-]+/g,"-").replace(/^-+|-+$/g,"").toLowerCase().slice(0,55)||"image";
+    const filename=original+"-"+crypto.randomUUID().slice(0,8)+"."+ext,path="uploads/"+filename;
+    try{
+      const bytes=new Uint8Array(await file.arrayBuffer());let binary="";
+      for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));
+      const result=await githubRequest(env,"/contents/"+path.split("/").map(encodeURIComponent).join("/"),{
+        method:"PUT",body:JSON.stringify({message:"Upload website image: "+filename,content:btoa(binary),branch:"main"})
+      });
+      await audit(env.DB,session.email,"media.upload","media",filename,"Uploaded image to Decap uploads folder");
+      return json({ok:true,storage:"decap-github",item:{id:filename,filename,content_type:file.type,size_bytes:file.size,path,url:"/uploads/"+encodeURIComponent(filename),sha:result.content?.sha||null}},201);
+    }catch(e){return json({error:"Could not save image to the Decap GitHub media folder: "+e.message,code:"DECAP_MEDIA_UPLOAD_FAILED"},502);}
   }
   if(parts[0]==="media"&&parts.length===2&&method==="DELETE"){
-    const row=await env.DB.prepare("SELECT * FROM media_assets WHERE id=?").bind(parts[1]).first();
-    if(!row) return json({error:"Media asset not found."},404);
-    if(env.MEDIA) await env.MEDIA.delete(row.object_key);
-    await env.DB.prepare("DELETE FROM media_assets WHERE id=?").bind(parts[1]).run();
-    await audit(env.DB,session.email,"media.delete","media",parts[1],row.filename);
-    return json({ok:true});
+    const filename=decodeURIComponent(parts[1]);
+    if(filename!==filename.split("/").pop()||!/^[a-zA-Z0-9._-]+\.(jpe?g|png|webp|gif)$/i.test(filename))return json({error:"Invalid media filename."},400);
+    try{
+      const file=await githubRequest(env,"/contents/uploads/"+encodeURIComponent(filename)+"?ref=main");
+      const result=await githubRequest(env,"/contents/uploads/"+encodeURIComponent(filename),{method:"DELETE",body:JSON.stringify({message:"Delete website image: "+filename,sha:file.sha,branch:"main"})});
+      await audit(env.DB,session.email,"media.delete","media",filename,"Deleted image from Decap uploads folder");
+      return json({ok:true,commit:result.commit?.sha||null});
+    }catch(e){return json({error:"Could not delete image from the Decap media folder: "+e.message,code:"DECAP_MEDIA_DELETE_FAILED"},409);}
   }
   if(parts[0]==="records"&&(parts.length===2||parts.length===3)){
     const collection=parts[1];
