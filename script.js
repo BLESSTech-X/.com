@@ -392,42 +392,9 @@ function renderPortfolio(items) {
 }
 
 function openPortfolioModal(id) {
-  if (!SITE_DATA) return;
-  const item = SITE_DATA.portfolio.find(x => x.id === id);
-  if (!item) return;
-  const content = document.getElementById('portfolioModalContent');
-  const category = String(item.category || 'Digital project').replace(/[-_]/g,' ');
-  const gallery = [item.image, item.before, item.after].filter(Boolean)
-    .filter((src,index,arr)=>arr.indexOf(src)===index);
-  content.innerHTML = `
-    <div class="portfolio-detail-hero">
-      <img class="portfolio-detail-cover" src="${esc(item.image || '')}" alt="${esc(item.title)} project preview"/>
-      <div class="portfolio-detail-shade"></div>
-      <div class="portfolio-detail-heading">
-        <span class="portfolio-detail-eyebrow"><i class="fas fa-sparkles"></i> PROJECT SHOWCASE · ${esc(category)}</span>
-        <h2>${esc(item.title)}</h2>
-        <p>${esc(item.description)}</p>
-      </div>
-      <button class="portfolio-detail-close" onclick="closeModal('portfolioModal')" aria-label="Close project details"><i class="fas fa-times"></i></button>
-    </div>
-    <div class="portfolio-detail-content">
-      <div class="portfolio-detail-main">
-        <div class="portfolio-detail-section-title"><span>01</span><div><h3>Project overview</h3><p>What this project is about</p></div></div>
-        <p class="portfolio-detail-description">${esc(item.detail || item.description || 'Project details will be added soon.')}</p>
-        <div class="portfolio-detail-tags">${(item.tags || []).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>
-        ${gallery.length > 1 ? `<div class="portfolio-detail-gallery"><h3>Visual highlights</h3><div class="portfolio-detail-gallery-grid">${gallery.map((src,index)=>`<figure><img src="${esc(src)}" alt="${esc(item.title)} visual ${index+1}" loading="lazy"/><figcaption>${index===0?'Project preview':index===1?'Before':'After'}</figcaption></figure>`).join('')}</div></div>` : ''}
-      </div>
-      <aside class="portfolio-detail-aside">
-        <div class="portfolio-detail-status"><span class="status-dot"></span><div><strong>${item.verified_results === true ? 'Results verified' : 'Project demonstration'}</strong><small>${item.verified_results === true ? 'Evidence-backed outcomes' : 'Performance metrics are not published without verification'}</small></div></div>
-        ${item.verified_results === true ? `<div class="cs-stats"><div class="cs-stat"><div class="cs-val">${esc(item.stats?.growth || '—')}</div><div class="cs-lbl">Verified growth</div></div><div class="cs-stat"><div class="cs-val">${esc(item.stats?.time || '—')}</div><div class="cs-lbl">Timeframe</div></div><div class="cs-stat"><div class="cs-val">${esc(item.stats?.reach || '—')}</div><div class="cs-lbl">Market reach</div></div></div>` : `<p class="cs-results-note">We share performance figures only when supporting evidence is available.</p>`}
-        <div class="portfolio-detail-actions">
-          ${item.live_url && item.live_url !== '#' ? `<a href="${esc(item.live_url)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary"><i class="fas fa-arrow-up-right-from-square"></i> View live project</a>` : ''}
-          <button class="btn btn-primary" onclick="quoteService('Similar digital project','')"><i class="fab fa-whatsapp"></i> Discuss a similar project</button>
-          <button class="btn btn-outline" onclick="closeModal('portfolioModal')">Back to portfolio</button>
-        </div>
-      </aside>
-    </div>`;
-  openModal('portfolioModal');
+  if (!id) return;
+  // Project cards now open a shareable, full-page case study instead of a modal.
+  window.location.href = '/portfolio.html?id=' + encodeURIComponent(id);
 }
 
 /* ── TESTIMONIALS ── */
