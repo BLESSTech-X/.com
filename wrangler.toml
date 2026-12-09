@@ -9,4 +9,4 @@ database_name = "aemet-command-centre"
 database_id = "bf0c9f10-b268-45a5-8104-122953e5d368"
 migrations_dir = "migrations"
 
-# Add the MEDIA (R2) binding in Cloudflare Pages settings when the bucket is created.
+# Website images are stored in the GitHub uploads/ folder shared with Decap CMS.
