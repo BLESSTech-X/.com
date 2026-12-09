@@ -24,6 +24,8 @@ function buildSite(d) {
   renderProcess(d.process_steps);
   renderPortfolio(d.portfolio);
   renderTestimonials(d.testimonials);
+  loadApprovedReviews();
+  initReviewForm();
   renderFAQ(d.faqs);
   renderTeam(d.team);
   renderContact(d.site);
@@ -382,33 +384,43 @@ function openPortfolioModal(id) {
 
 /* ── TESTIMONIALS ── */
 function renderTestimonials(testimonials) {
-  const s = document.getElementById('testimonialSlider');
-  const d = document.getElementById('sliderDots');
-  if (!s || !d) return;
-  s.innerHTML = testimonials.map(t => `
-    <div class="testimonial-card">
-      <div class="testi-header">
-        <img src="${t.avatar}" alt="${t.name}" loading="lazy"/>
-        <div><h4>${t.name}</h4><p>${t.role}</p></div>
-      </div>
-      <div class="testi-stars">${'★'.repeat(t.rating)}${'☆'.repeat(5-t.rating)}</div>
-      <p class="testi-text">"${t.text}"</p>
-    </div>`).join('');
-  d.innerHTML = testimonials.map((_,i) => `<button class="dot${i===0?' active':''}" onclick="goSlide(${i})" aria-label="Slide ${i+1}"></button>`).join('');
+  const slider=document.getElementById('testimonialSlider');
+  if(!slider)return;
+  slider.replaceChildren();
+  (Array.isArray(testimonials)?testimonials:[]).forEach(item=>{
+    const card=document.createElement('article');card.className='testimonial-card';
+    const head=document.createElement('div');head.className='testi-header';
+    const avatar=String(item.avatar||'');
+    if(/^https:\/\/[^\\s<>"']+$/i.test(avatar)||/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(avatar)){
+      const img=document.createElement('img');img.src=avatar;img.alt='Photo of '+String(item.name||'customer');img.loading='lazy';head.append(img);
+    }else{const initials=document.createElement('span');initials.className='testi-avatar-fallback';initials.textContent=String(item.name||'A').trim().charAt(0).toUpperCase();head.append(initials);}
+    const identity=document.createElement('div'),name=document.createElement('h4'),role=document.createElement('p');
+    name.textContent=String(item.name||'Customer');role.textContent=String(item.role||'Customer');identity.append(name,role);head.append(identity);
+    const stars=document.createElement('div');stars.className='testi-stars';stars.textContent='★'.repeat(Math.max(1,Math.min(5,Number(item.rating)||5)))+'☆'.repeat(5-Math.max(1,Math.min(5,Number(item.rating)||5)));
+    const quote=document.createElement('p');quote.className='testi-text';quote.textContent='“'+String(item.text||'')+'”';
+    card.append(head,stars,quote);slider.append(card);
+  });
 }
-function initSlider() {
-  window._slide = 0;
-  setInterval(() => {
-    const s = document.getElementById('testimonialSlider'); if (!s) return;
-    window._slide = (window._slide + 1) % s.children.length;
-    goSlide(window._slide);
-  }, 5000);
+function initSlider(){
+  const slider=document.getElementById('testimonialSlider');
+  const previous=document.getElementById('testimonialPrev'),next=document.getElementById('testimonialNext');
+  if(!slider||slider.dataset.controlsBound)return;slider.dataset.controlsBound='true';
+  const move=direction=>slider.scrollBy({left:direction*Math.max(280,slider.clientWidth*.82),behavior:'smooth'});
+  previous?.addEventListener('click',()=>move(-1));next?.addEventListener('click',()=>move(1));
 }
-function goSlide(i) {
-  const s = document.getElementById('testimonialSlider'); if (!s) return;
-  s.style.transform = `translateX(-${i*100}%)`;
-  window._slide = i;
-  document.querySelectorAll('.dot').forEach((d,j) => d.classList.toggle('active', j===i));
+async function loadApprovedReviews(){
+  try{const response=await fetch('/api/reviews',{cache:'no-store'});if(!response.ok)return;const data=await response.json();if(Array.isArray(data.items)&&data.items.length){renderTestimonials([...(SITE_DATA?.testimonials||[]),...data.items]);}}
+  catch(error){console.warn('Customer reviews could not be loaded.',error);}
+}
+function compressReviewPhoto(file){
+ return new Promise((resolve,reject)=>{if(!file)return resolve('');if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>5*1024*1024)return reject(new Error('Choose a JPG, PNG or WebP image under 5 MB.'));const reader=new FileReader();reader.onerror=()=>reject(new Error('The photo could not be read.'));reader.onload=()=>{const img=new Image();img.onerror=()=>reject(new Error('The selected photo is not valid.'));img.onload=()=>{const scale=Math.min(1,480/Math.max(img.width,img.height)),canvas=document.createElement('canvas');canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);let data=canvas.toDataURL('image/jpeg',.72);if(data.length>440000)data=canvas.toDataURL('image/jpeg',.5);if(data.length>460000)return reject(new Error('Photo is too large after compression. Choose another image.'));resolve(data);};img.src=reader.result;};reader.readAsDataURL(file);});
+}
+function initReviewForm(){
+ const form=document.getElementById('customerReviewForm');if(!form||form.dataset.bound)return;form.dataset.bound='true';
+ const photo=form.querySelector('#reviewPhoto'),preview=form.querySelector('#reviewPhotoPreview'),status=form.querySelector('#reviewFormStatus');
+ photo?.addEventListener('change',()=>{const file=photo.files?.[0];if(!file){preview.hidden=true;return;}const url=URL.createObjectURL(file);preview.src=url;preview.hidden=false;});
+ form.querySelectorAll('[data-review-rating]').forEach(button=>button.addEventListener('click',()=>{form.querySelector('#reviewRating').value=button.dataset.reviewRating;form.querySelectorAll('[data-review-rating]').forEach(star=>{star.classList.toggle('selected',Number(star.dataset.reviewRating)<=Number(button.dataset.reviewRating));star.setAttribute('aria-pressed',String(Number(star.dataset.reviewRating)<=Number(button.dataset.reviewRating)));});}));
+ form.addEventListener('submit',async event=>{event.preventDefault();const submit=form.querySelector('[type=submit]');submit.disabled=true;status.textContent='Sending your review…';try{const avatar=await compressReviewPhoto(photo?.files?.[0]);const payload={name:form.querySelector('#reviewName').value.trim(),rating:Number(form.querySelector('#reviewRating').value),text:form.querySelector('#reviewText').value.trim(),avatar,website:form.querySelector('#reviewWebsite').value};const response=await fetch('/api/reviews',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload)});const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.error||'Your review could not be sent.');form.reset();preview.hidden=true;form.querySelectorAll('[data-review-rating]').forEach(star=>{star.classList.remove('selected');star.setAttribute('aria-pressed','false');});form.querySelector('#reviewRating').value='5';status.textContent=result.message||'Thank you! Your review is awaiting approval.';}catch(error){status.textContent=error.message||'Could not submit your review.';}finally{submit.disabled=false;}});
 }
 
 /* ── FAQ ── */
