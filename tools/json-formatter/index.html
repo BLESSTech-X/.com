@@ -35,7 +35,7 @@
     .copy-toast{position:fixed;bottom:32px;left:50%;transform:translateX(-50%);background:var(--slate);color:white;padding:10px 24px;border-radius:50px;font-size:.88rem;font-weight:600;z-index:9999;opacity:0;transition:opacity .3s;pointer-events:none}
     .copy-toast.show{opacity:1}
   </style>
-</head>
+<link rel="stylesheet" href="/site-navigation.css"></head>
 <body class="tool-page">
   <header class="tools-header">
     <div class="th-inner">
@@ -283,5 +283,5 @@ function clearPath(){ document.getElementById('jsonPath').value=''; document.get
 document.getElementById('jsonPath').addEventListener('keydown',e=>{ if(e.key==='Enter') explorePath(); });
 document.getElementById('thToggle').addEventListener('click',()=>{ document.getElementById('thNav').classList.toggle('th-nav-open'); document.getElementById('thToggle').classList.toggle('th-toggle-open'); });
 </script>
-</body>
+<script src="/site-navigation.js" defer></script></body>
 </html>
