@@ -108,8 +108,8 @@
     "founder_image": "https://i.ibb.co/wFsq9SdJ/file-00000000f57082088b99d95dddfd5e53-2.jpg"
   },
   "announcement": {
-    "active": true,
-    "message": "Founding Client Offer — First 3 Websites: 30% OFF + 3 Months Free Hosting",
+    "active": false,
+    "message": "Founding Client Offer — First 3 Websites: 30% OFF + 3Months Free Hosting",
     "cta_text": "Claim Now →",
     "cta_link": "#contact"
   },
