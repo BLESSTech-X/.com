@@ -37,7 +37,7 @@
     .copy-toast{position:fixed;bottom:32px;left:50%;transform:translateX(-50%);background:var(--slate);color:white;padding:10px 24px;border-radius:50px;font-size:.88rem;font-weight:600;z-index:9999;opacity:0;transition:opacity .3s;pointer-events:none}
     .copy-toast.show{opacity:1}
   </style>
-</head>
+<link rel="stylesheet" href="/site-navigation.css"></head>
 <body class="tool-page">
   <header class="tools-header">
     <div class="th-inner">
@@ -321,7 +321,7 @@ function printAgenda(){
     .ag-total-time{background:#e0f2fe;border-radius:8px;padding:10px 16px;display:flex;justify-content:space-between;margin-top:16px;font-size:.88rem;font-weight:700;color:#0284c7}
     .ag-footer{margin-top:24px;padding-top:12px;border-top:1px solid #e2e8f0;font-size:.72rem;color:#94a3b8;text-align:center}
     @media print{body{padding:24px}}
-  </style></head><body>${content}</body></html>`);
+  </style></head><body>${content}<script src="/site-navigation.js" defer></script></body></html>`);
   w.document.close(); setTimeout(()=>w.print(),400);
 }
 document.getElementById('thToggle').addEventListener('click',()=>{
