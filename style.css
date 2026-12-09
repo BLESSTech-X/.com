@@ -3770,3 +3770,63 @@ body{padding-top:var(--header-h)!important}
   #services .services-grid{grid-template-columns:minmax(0,1fr);gap:15px}
   #services .service-post-copy p{-webkit-line-clamp:unset}
 }
+
+
+/* FINAL HOMEPAGE SERVICE GRID — visibly narrower cards and wider separation */
+#services .services-grid{
+  display:grid !important;
+  grid-template-columns:repeat(4,minmax(0,1fr)) !important;
+  column-gap:24px !important;
+  row-gap:26px !important;
+  align-items:stretch !important;
+}
+#services .service-post-card{
+  width:100% !important;
+  min-width:0 !important;
+  max-width:100% !important;
+  border-radius:15px !important;
+}
+#services .service-post-head{padding:10px 11px 8px !important}
+#services .service-post-avatar{width:34px !important;height:34px !important;flex-basis:34px !important}
+#services .service-post-copy{padding:2px 11px 8px !important}
+#services .service-post-copy h3{font-size:.94rem !important;line-height:1.25 !important}
+#services .service-post-copy p{font-size:.77rem !important;line-height:1.4 !important}
+#services .service-post-image-link{aspect-ratio:16/9 !important}
+#services .service-post-offer{padding:8px 11px !important}
+#services .service-post-offer .service-price{font-size:.79rem !important}
+#services .service-post-details{font-size:.68rem !important;padding:6px 8px !important}
+#services .service-post-actions{margin-inline:9px !important}
+#services .service-post-actions button,
+#services .service-post-actions>a{font-size:.63rem !important;padding:7px 1px !important;gap:3px !important}
+#services .service-post-cta{padding:8px 9px 9px !important}
+#services .service-post-cta .btn{min-height:34px !important;font-size:.74rem !important;padding:7px 8px !important}
+@media(max-width:1100px){
+  #services .services-grid{grid-template-columns:repeat(3,minmax(0,1fr)) !important;gap:22px !important}
+}
+@media(max-width:760px){
+  #services .services-grid{grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:18px !important}
+  #services .service-post-copy h3{font-size:.9rem !important}
+  #services .service-post-copy p{font-size:.74rem !important}
+}
+@media(max-width:420px){
+  #services .services-grid{grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:14px !important}
+  #services .service-post-head{padding:9px 8px 7px !important}
+  #services .service-post-avatar{width:29px !important;height:29px !important;flex-basis:29px !important}
+  #services .service-post-author strong{font-size:.72rem !important}
+  #services .service-post-author small{font-size:.58rem !important}
+  #services .service-post-tag{font-size:.54rem !important;padding:3px 5px !important}
+  #services .service-post-copy{padding:2px 8px 7px !important}
+  #services .service-post-copy h3{font-size:.82rem !important}
+  #services .service-post-copy p{font-size:.68rem !important;line-height:1.35 !important}
+  #services .service-post-offer{padding:7px 8px !important;gap:5px !important}
+  #services .service-post-offer .service-price{font-size:.68rem !important}
+  #services .service-post-details{font-size:.6rem !important;padding:5px 6px !important}
+  #services .service-post-actions{margin-inline:6px !important}
+  #services .service-post-actions button,
+  #services .service-post-actions>a{font-size:.56rem !important}
+  #services .service-post-cta{padding:7px !important}
+  #services .service-post-cta .btn{font-size:.65rem !important;min-height:31px !important;padding:6px 4px !important}
+}
+@media(max-width:350px){
+  #services .services-grid{grid-template-columns:1fr !important;gap:16px !important}
+}
