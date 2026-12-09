@@ -219,7 +219,21 @@ async function loadMedia(){
  try{const r=await api("media");mediaItems=r.items||[];updateDashboard();grid.innerHTML=mediaItems.length?mediaItems.map(x=>'<div class="media-card"><div class="media-thumb"><img loading="lazy" src="/api/media/'+encodeURIComponent(x.id)+'" alt="'+esc(x.filename)+'"></div><div class="media-meta"><b>'+esc(x.filename)+'</b><small>'+esc(x.content_type)+' · '+(Number(x.size_bytes||0)/1024).toFixed(0)+' KB</small><div class="media-actions"><button class="btn small" data-copy="'+esc(x.id)+'">Copy URL</button><button class="btn small danger" data-remove="'+esc(x.id)+'">Delete</button></div></div></div>').join(""):'<div class="empty">Your media library is empty.</div>';$$("[data-copy]",grid).forEach(b=>b.onclick=()=>{const url=location.origin+"/api/media/"+b.dataset.copy;navigator.clipboard.writeText(url).then(()=>toast("Media URL copied."),()=>toast(url));});$$("[data-remove]",grid).forEach(b=>b.onclick=async()=>{if(!confirm("Delete this media asset? Existing pages using it may lose the image."))return;try{await api("media/"+b.dataset.remove,{method:"DELETE"});await loadMedia();toast("Media deleted.");}catch(e){toast(e.message);}});}
  catch(e){grid.innerHTML='<div class="empty">Media library unavailable: '+esc(e.message)+'</div>';$("#mediaStatus").textContent="Check the Cloudflare R2 MEDIA binding and D1 database connection.";}
 }
-async function uploadMedia(file){if(!file)return;const status=$("#mediaStatus");status.textContent="Uploading "+file.name+"…";const fd=new FormData();fd.append("file",file);try{await api("media",{method:"POST",body:fd});status.textContent="Upload complete. The asset is now in your library.";await loadMedia();toast("Image uploaded.");}catch(e){status.textContent="Upload failed: "+e.message;toast(e.message);}}
+async function uploadMedia(file){
+ if(!file)return;
+ const status=$("#mediaStatus"),zone=$("#mediaUploadZone");
+ if(!/^image\/(jpeg|png|webp|gif)$/.test(file.type)){status.textContent="Unsupported file. Choose JPG, PNG, WebP or GIF.";status.dataset.kind="error";return;}
+ if(file.size>10*1024*1024){status.textContent="This image is larger than 10 MB. Choose a smaller file.";status.dataset.kind="error";return;}
+ const input=$("#mediaUpload");if(input)input.disabled=true;if(zone)zone.classList.add("is-uploading");
+ status.textContent="Uploading "+file.name+"…";status.dataset.kind="info";
+ const fd=new FormData();fd.append("file",file);
+ try{
+  const result=await api("media",{method:"POST",body:fd});
+  if(!result.item?.id)throw Error("The server did not return the uploaded image record.");
+  mediaItems=[];await loadMedia();status.textContent="Uploaded "+(result.item.filename||file.name)+". Your image is ready to use.";status.dataset.kind="success";toast("Image uploaded to your media library.");
+ }catch(e){status.textContent="Upload failed: "+e.message;status.dataset.kind="error";toast("Image upload failed: "+e.message);}
+ finally{if(input)input.disabled=false;if(zone)zone.classList.remove("is-uploading");}
+}
 async function updatePublishView(){if(!draft)return;$("#pendingCount").textContent=dirty?"Changes waiting to publish":"No pending changes";$("#publishMain").disabled=!dirty;}
 async function loadCmsSettings(){
  const box=$("#cmsSettingsPanel");if(!box)return;box.innerHTML='<div class="loading">Loading CMS settings…</div>';
@@ -281,6 +295,12 @@ async function start(){
  const health=await api("health").catch(()=>null);if(health){const connected=health.githubConfigured&&health.database;if(!contentLoadError)$("#connectionStateText").textContent=connected?"All core connections ready":"Some connections need setup";$("#connectionState").classList.toggle("needs-attention",!connected||!!contentLoadError);}
  $("#publishTop").onclick=publishContent;$("#publishMain").onclick=publishContent;$("#discardChanges").onclick=()=>{if(!dirty||confirm("Discard all unpublished changes?")){draft=clone(base);clearDirty();renderActiveEditor();toast("Unpublished changes discarded.");}};
  $("#newArticle").onclick=()=>editBlog(null);$("#refreshBlog").onclick=loadBlog;$("#mediaUpload").onchange=e=>{uploadMedia(e.target.files?.[0]);e.target.value="";};
+ const uploadZone=$("#mediaUploadZone");
+ if(uploadZone){
+  ["dragenter","dragover"].forEach(name=>uploadZone.addEventListener(name,e=>{e.preventDefault();uploadZone.classList.add("is-dragging");}));
+  ["dragleave","drop"].forEach(name=>uploadZone.addEventListener(name,e=>{e.preventDefault();uploadZone.classList.remove("is-dragging");}));
+  uploadZone.addEventListener("drop",e=>{const file=e.dataTransfer?.files?.[0];uploadMedia(file);});
+ }
  let requestedView=location.hash.slice(1);if(!requestedView){try{requestedView=localStorage.getItem("aemet-command-centre-view")||"";}catch(e){}}if(requestedView&&$("#view-"+requestedView))showView(requestedView);else showView("dashboard");
 }
 start();
