@@ -23,7 +23,8 @@
     "/services/social-media/index.html",
     "/services/website-creation/index.html",
     "/splash.html",
-    "/terms.html"
+    "/terms.html",
+    "/share/*"
   ],
   "exclude": []
 }
