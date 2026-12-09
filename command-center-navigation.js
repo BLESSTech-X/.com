@@ -5,12 +5,12 @@
  const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
  const labels={dashboard:"Dashboard","cms-settings":"CMS settings",home:"Homepage",announcement:"Announcement bar",stats:"Website statistics",about:"About page",contact:"Contact page",services:"Services & pricing",portfolio:"Portfolio",testimonials:"Testimonials",team:"Team",process:"How we work",faq:"FAQs",tools:"Free tools","tool-categories":"Tool categories",settings:"Brand settings",visuals:"Images & backgrounds",blog:"Blog Studio",media:"Media library",publishing:"Publishing"};
  function ensureBackButtons(id){
-  const panel=$("#view-"+id),top=$(".topbar"),crumb=$("#crumb");
+  const panel=$("#view-"+id),top=$(".topbar"),crumbWrap=$(".crumb");
   if(!panel)return;
   let topBack=$("#workspaceBackButton");
-  if(top&&crumb&&!topBack){
+  if(top&&crumbWrap&&!topBack){
    topBack=document.createElement("button");topBack.id="workspaceBackButton";topBack.type="button";topBack.className="btn";topBack.textContent="← Back";
-   top.insertBefore(topBack,crumb);
+   top.insertBefore(topBack,crumbWrap);
    topBack.addEventListener("click",()=>openView("dashboard"));
   }
   if(topBack)topBack.hidden=id==="dashboard";
