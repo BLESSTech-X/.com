@@ -97,27 +97,6 @@ async function sendBrevoEmail(env,{to,subject,htmlContent,textContent}){
   if(!response.ok) throw new Error(data.message||"Email provider rejected the message");
   return data;
 }
-function parseBlogMarkdown(raw,path,sha){
-  const match=raw.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n([\s\S]*)$/);
-  const front=match?match[1]:"",body=match?match[2]:raw,meta={};
-  const lines=front.split(/\r?\n/);
-  for(let i=0;i<lines.length;i++){
-    const line=lines[i],m=line.match(/^([a-zA-Z_]+):\s*(.*)$/);if(!m)continue;
-    const key=m[1],value=m[2].trim();
-    if(key==="excerpt"&&(value===">-"||value===">"||value==="|")){
-      const parts=[];while(i+1<lines.length&&/^\s+/.test(lines[i+1]))parts.push(lines[++i].trim());meta[key]=parts.join(" ");continue;
-    }
-    if(value==="true"||value==="false")meta[key]=value==="true";
-    else if(value.startsWith('"')){try{meta[key]=JSON.parse(value)}catch{meta[key]=value.replace(/^"|"$/g,"")}}
-    else if(value.startsWith("'"))meta[key]=value.replace(/^'|'$/g,"");
-    else meta[key]=value;
-  }
-  return {path,sha,title:meta.title||path.split("/").pop().replace(/\.md$/,""),date:meta.date||"",image:meta.image||"",excerpt:meta.excerpt||"",category:meta.category||"Business Tips",author:meta.author||"AEmet Systems",published:meta.published!==false,body};
-}
-function blogMarkdown(data){
-  const q=v=>JSON.stringify(String(v??""));
-  return "---\ntitle: "+q(data.title)+"\ndate: "+q(data.date||new Date().toISOString())+"\nimage: "+q(data.image||"")+"\nexcerpt: "+q(data.excerpt||"")+"\ncategory: "+q(data.category||"Business Tips")+"\nauthor: "+q(data.author||"Barack Blessings")+"\npublished: "+(data.published===false?"false":"true")+"\n---\n"+String(data.body||"").trim()+"\n";
-}
 function decodeBase64(s){const bin=atob(s.replace(/\n/g,""));const bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));return new TextDecoder().decode(bytes)}
 function encodeBase64(s){const bytes=new TextEncoder().encode(s);let bin="";for(let i=0;i<bytes.length;i+=0x8000)bin+=String.fromCharCode(...bytes.subarray(i,i+0x8000));return btoa(bin)}
 async function contentRead(env){
@@ -194,48 +173,6 @@ async function api(context){
   if(["POST","PUT","PATCH","DELETE"].includes(method)&&!originOK(request)) return json({error:"Invalid request origin"},403);
   if(!env.DB) return json({error:"Database binding DB is not configured."},503);
   if(route==="auth/me"&&method==="GET") return json({ok:true,user:{email:session.email,role:session.role}});
-  if(route==="blog"&&method==="GET"){
-    try{
-      const directory=await githubRequest(env,"/contents/content/blog?ref=main");
-      const files=(Array.isArray(directory)?directory:[]).filter(x=>x.type==="file"&&x.name.endsWith(".md")).slice(0,100);
-      const items=await Promise.all(files.map(async file=>{
-        const detail=await githubRequest(env,"/contents/"+file.path.split("/").map(encodeURIComponent).join("/")+"?ref=main");
-        return parseBlogMarkdown(decodeBase64(detail.content),file.path,detail.sha);
-      }));
-      return json({items:items.sort((a,b)=>String(b.date).localeCompare(String(a.date)))});
-    }catch(e){return json({error:e.message,code:"BLOG_READ_FAILED"},503);}
-  }
-  if(route==="blog"&&method==="POST"){
-    const input=await request.json().catch(()=>({})),data=input.data||{};
-    if(!safeText(data.title,180)||!safeText(data.body,50000)) return json({error:"Article title and body are required."},400);
-    const date=safeText(data.date,40)||now().slice(0,10);
-    const slug=safeText(data.title,120).toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,70)||"article";
-    const path="content/blog/"+date.slice(0,10)+"-"+slug+".md";
-    try{
-      const result=await githubRequest(env,"/contents/"+path.split("/").map(encodeURIComponent).join("/"),{method:"PUT",body:JSON.stringify({message:"Publish blog article: "+safeText(data.title,100),content:encodeBase64(blogMarkdown(data)),branch:"main"})});
-      await audit(env.DB,session.email,"blog.create","blog",path,safeText(data.title,160));
-      return json({ok:true,path,commit:result.commit?.sha||null},201);
-    }catch(e){return json({error:e.message,code:"BLOG_CREATE_FAILED"},409);}
-  }
-  if(route==="blog"&&method==="PUT"){
-    const input=await request.json().catch(()=>({})),data=input.data||{},path=safeText(input.path,240);
-    if(!path.startsWith("content/blog/")||!path.endsWith(".md")||!input.sha) return json({error:"A valid blog path and current SHA are required."},400);
-    if(!safeText(data.title,180)||!safeText(data.body,50000)) return json({error:"Article title and body are required."},400);
-    try{
-      const result=await githubRequest(env,"/contents/"+path.split("/").map(encodeURIComponent).join("/"),{method:"PUT",body:JSON.stringify({message:"Update blog article: "+safeText(data.title,100),content:encodeBase64(blogMarkdown(data)),sha:input.sha,branch:"main"})});
-      await audit(env.DB,session.email,"blog.update","blog",path,safeText(data.title,160));
-      return json({ok:true,path,commit:result.commit?.sha||null});
-    }catch(e){return json({error:e.message,code:"BLOG_UPDATE_FAILED"},409);}
-  }
-  if(route==="blog"&&method==="DELETE"){
-    const input=await request.json().catch(()=>({})),path=safeText(input.path,240);
-    if(!path.startsWith("content/blog/")||!path.endsWith(".md")||!input.sha) return json({error:"A valid blog path and current SHA are required."},400);
-    try{
-      const result=await githubRequest(env,"/contents/"+path.split("/").map(encodeURIComponent).join("/"),{method:"DELETE",body:JSON.stringify({message:"Delete blog article",sha:input.sha,branch:"main"})});
-      await audit(env.DB,session.email,"blog.delete","blog",path,"Deleted blog article");
-      return json({ok:true,commit:result.commit?.sha||null});
-    }catch(e){return json({error:e.message,code:"BLOG_DELETE_FAILED"},409);}
-  }
   if(route==="cms-config"&&method==="GET"){
     try{
       const file=await githubRequest(env,"/contents/admin/config.yml?ref=main");
