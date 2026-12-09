@@ -156,7 +156,7 @@ function renderServices(services) {
     const category = safe(s.category || 'all');
     const badge = s.badge ? safe(s.badge) : 'Digital service';
     const shareUrl = new URL('/share/' + encodeURIComponent(s.id), location.origin).href;
-    const waMessage = encodeURIComponent([s.title + ' | AEmet Systems', s.description || 'Explore this AEmet Systems service.', 'Discover the service: ' + shareUrl, 'AEmet Systems — Technology that moves ideas and businesses forward.'].join('\\n\\n'));
+    const waMessage = encodeURIComponent([s.title + ' | AEmet Systems', s.description || 'Explore this AEmet Systems service.', 'Discover the service: ' + shareUrl, 'AEmet Systems — Technology that moves ideas and businesses forward.'].join('\n\n'));
     return `
     <article class="service-card service-post-card" data-category="${category}" data-search="${(String(s.title||'')+' '+String(s.description||'')).toLowerCase().replace(/&/g,'&amp;').replace(/"/g,'&quot;')}">
       <div class="service-post-head">
@@ -273,7 +273,7 @@ async async function shareService(id) {
   const s = (SITE_DATA?.services || []).find(x => x.id === id);
   if (!s) return;
   const url = serviceShareUrl(id);
-  const caption = [s.title + ' | AEmet Systems', s.description || 'Explore this AEmet Systems service.', 'Discover the service: ' + url, 'AEmet Systems — Technology that moves ideas and businesses forward.'].join('\\n\\n');
+  const caption = [s.title + ' | AEmet Systems', s.description || 'Explore this AEmet Systems service.', 'Discover the service: ' + url, 'AEmet Systems — Technology that moves ideas and businesses forward.'].join('\n\n');
   const whatsappUrl = 'https://wa.me/?text=' + encodeURIComponent(caption);
   try {
     if (navigator.share) await navigator.share({ title: s.title + ' | AEmet Systems', text: caption });
