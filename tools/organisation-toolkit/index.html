@@ -15,7 +15,7 @@ header{height:68px;border-bottom:1px solid var(--line);background:#06111fee;posi
 footer{padding:24px 0 35px;border-top:1px solid var(--line);color:#7f97ae;font-size:.78rem}
 @media(max-width:650px){.grid{grid-template-columns:1fr}.full{grid-column:auto}.results{grid-template-columns:1fr 1fr}.hero{padding-top:32px}.tabs{margin:0 -14px;padding-left:14px;padding-right:14px}}
 @media print{header,.hero,.tabs,.btnrow,footer,.muted,.no-print{display:none!important}body{background:white;color:#111}.panel{display:none!important}.panel.active{display:block!important;background:white;color:#111;border:0;padding:0}.metric,.item,.note{background:white;color:#111;border:1px solid #bbb}input,textarea,select{background:white;color:#111;border:0;padding:2px}}
-</style></head><body>
+</style><link rel="stylesheet" href="/site-navigation.css"></head><body>
 <header><div class="wrap nav"><a class="brand" href="../../index.html">AEmet <b>Organisation Toolkit</b></a><a class="back" href="../index.html">← All AEmet Tools</a></div></header>
 <main class="wrap"><section class="hero"><div class="eyebrow">Free organisation workspace · No account required</div><h1>Bring your people<br><span>and your work together.</span></h1><p>Simple administration tools for schools, churches, NGOs, clubs, associations and community groups. Keep useful records, coordinate activities and prepare reports without starting from blank pages.</p></section>
 <nav class="tabs" aria-label="Organisation tools"><button class="tab active" data-tab="members">Members</button><button class="tab" data-tab="attendance">Attendance</button><button class="tab" data-tab="events">Events</button><button class="tab" data-tab="tasks">Tasks</button><button class="tab" data-tab="records">Records</button><button class="tab" data-tab="contributions">Contributions</button><button class="tab" data-tab="reports">Reports</button></nav>
@@ -77,4 +77,4 @@ $('restoreFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{c
 $('printReport').onclick=()=>{document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id==='reports'));document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab==='reports'));window.print()};
 render();
 })();
-</script></body></html>
+</script><script src="/site-navigation.js" defer></script></body></html>
