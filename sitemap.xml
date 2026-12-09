@@ -22,4 +22,8 @@
   <url><loc>https://aemetsys.pages.dev/tools/business-toolkit/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://aemetsys.pages.dev/tools/organisation-toolkit/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://aemetsys.pages.dev/tools/personal-toolkit/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aemetsys.pages.dev/tools/creator-toolkit/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aemetsys.pages.dev/tools/everyday-utilities/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aemetsys.pages.dev/tools/games-toolkit/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aemetsys.pages.dev/tools/developer-toolkit/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
 </urlset>
