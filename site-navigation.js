@@ -46,7 +46,7 @@ if(!document.querySelector('link[data-aemet-footer-css]')){
 }
 if(!document.querySelector('script[data-aemet-footer-js]')){
  const footerScript=document.createElement('script');
- footerScript.src='/shared-footer.js?v=20261209-1';
+ footerScript.src='/shared-footer.js?v=20261209-2';
  footerScript.dataset.aemetFooterJs='1';document.body.appendChild(footerScript);
 }
 })();
