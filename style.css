@@ -408,7 +408,6 @@ input,select,textarea,button{font-family:inherit}
   .process-steps{grid-template-columns:1fr}
   .cs-stats{grid-template-columns:1fr}
   .tools-teaser-grid{grid-template-columns:1fr}
-  .portfolio-grid{grid-template-columns:1fr}
   .modal-box{border-radius:var(--radius)}
 }
 
@@ -995,10 +994,6 @@ body{color:var(--btx-ink)}
 #services .service-card-body{gap:12px}
 #services .service-badge{background:linear-gradient(100deg,#fff0ec,#fff7e7);color:#a54e3d;border-color:#f6d5ca;border-radius:100px}
 #services .service-price{background:linear-gradient(110deg,#e9f9f8,#eff0ff);border-color:#dce8f4;color:#315a9b;font-weight:800}
-#portfolio .portfolio-card{transition:transform .38s var(--btx-ease),box-shadow .38s var(--btx-ease),border-color .3s ease}
-#portfolio .portfolio-card:hover{transform:translateY(-6px) rotate(-.15deg);box-shadow:0 24px 48px rgba(15,23,42,.23)}
-#portfolio .portfolio-card img{transition:transform .65s var(--btx-ease),filter .4s ease}
-#portfolio .portfolio-card:hover img{transform:scale(1.04);filter:saturate(1.12)}
 #services .service-controls,#portfolio .filter-pills{scrollbar-width:thin;scrollbar-color:#b7c7db transparent}
 .trusted-strip,.trust-strip{background:linear-gradient(100deg,#effaf8,#f1f2ff 55%,#fff5ef);border-block:1px solid #e4eaf1}
 .feature-preview,.compact-trust-panel,.about-preview,.home-contact-cta{transition:transform .3s var(--btx-ease),box-shadow .3s ease,border-color .3s ease}
