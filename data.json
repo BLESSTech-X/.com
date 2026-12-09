@@ -613,7 +613,7 @@
   "services": [
     {
       "badge": "🛒 E-commerce",
-      "price": "From USD $18.5 | ZMW 350",
+      "price": "ZMW 650",
       "sort_order": 10,
       "featured": true,
       "published": true,
@@ -643,9 +643,9 @@
     },
     {
       "badge": null,
-      "price": "From USD $15.9 | ZMW 300",
+      "price": "ZMW 450",
       "sort_order": 20,
-      "featured": false,
+      "featured": true,
       "published": true,
       "best_for": "Businesses that want a clearer, more effective online presence.",
       "gallery": [
@@ -672,13 +672,13 @@
     },
     {
       "badge": "🛒 E-commerce",
-      "price": "From USD $8.00 | ZMW 150",
+      "price": "ZMW 400",
       "sort_order": 30,
-      "featured": false,
+      "featured": true,
       "published": true,
       "best_for": "Businesses that want a clearer, more effective online presence.",
       "gallery": [
-        "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=400&h=250&fit=crop"
+        "https://aemetsys.pages.dev/uploads/1000295742-4984e340.png"
       ],
       "delivery_time": "Confirmed after requirements are reviewed",
       "title": "Add E-commerce to Existing Site",
@@ -699,14 +699,15 @@
     },
     {
       "badge": null,
-      "price": "From USD $8.00 | ZMW 150",
+      "price": "ZMW 150",
       "sort_order": 40,
-      "featured": false,
+      "featured": true,
       "published": true,
       "best_for": "Individuals and businesses that need this service.",
       "gallery": [
         "https://i.ibb.co/ycjtDNrv/Screenshot-20260117-120824.jpg",
-        "https://i.ibb.co/8LGJJCBQ/Screenshot-20260117-120600.jpg"
+        "https://i.ibb.co/8LGJJCBQ/Screenshot-20260117-120600.jpg",
+        "https://aemetsys.pages.dev/uploads/1000333550-cd2e034a.jpg"
       ],
       "delivery_time": "Confirmed after requirements are reviewed",
       "title": "Logo & Brand Identity",
@@ -727,9 +728,9 @@
     },
     {
       "badge": null,
-      "price": "From USD $8.00 | ZMW 150",
+      "price": "ZMW K200",
       "sort_order": 50,
-      "featured": false,
+      "featured": true,
       "published": true,
       "best_for": "Individuals and businesses that need this service.",
       "gallery": [
@@ -755,9 +756,9 @@
     },
     {
       "badge": null,
-      "price": "From USD $2.67 | ZMW 50",
+      "price": "ZMW 150",
       "sort_order": 60,
-      "featured": false,
+      "featured": true,
       "published": true,
       "best_for": "Individuals and businesses that need this service.",
       "gallery": [
@@ -783,9 +784,9 @@
     },
     {
       "badge": null,
-      "price": "From USD $10.66|ZMW 200/month",
+      "price": "ZMW 350/month",
       "sort_order": 70,
-      "featured": false,
+      "featured": true,
       "published": true,
       "best_for": "Individuals and businesses that need this service.",
       "gallery": [
@@ -810,9 +811,9 @@
     },
     {
       "badge": null,
-      "price": "From USD $2.67|ZMW 50/month",
+      "price": "ZMW 250",
       "sort_order": 80,
-      "featured": false,
+      "featured": true,
       "published": true,
       "best_for": "Individuals and businesses that need this service.",
       "gallery": [
