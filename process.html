@@ -17,19 +17,19 @@
 <link rel="stylesheet" href="/site-navigation.css">
 <style>
 .process-page{--proc-ink:#eaf2ff;--proc-muted:#aabbd1;--proc-blue:#438cff;--proc-line:rgba(155,185,224,.18);background:#f4f7fc;color:#12233c}
-.process-page .process-hero{position:relative;isolation:isolate;overflow:hidden;padding:92px 0 82px;background:radial-gradient(ellipse at 82% 20%,rgba(48,117,214,.32),transparent 36%),linear-gradient(125deg,#07152b 0%,#0b2140 58%,#102d50 100%);color:var(--proc-ink)}
+
 .process-page .process-hero:after{content:"";position:absolute;z-index:-1;width:480px;height:480px;border:1px solid rgba(154,190,238,.13);border-radius:50%;right:-120px;top:-230px;box-shadow:0 0 0 45px rgba(154,190,238,.035),0 0 0 95px rgba(154,190,238,.025)}
-.process-page .process-hero-inner{max-width:900px}
-.process-page .process-kicker{display:inline-flex;align-items:center;gap:9px;color:#8ebcff;font-size:.76rem;font-weight:800;letter-spacing:.15em;text-transform:uppercase}
-.process-page .process-kicker:before{content:"";width:28px;height:2px;background:#438cff}
-.process-page .process-hero h1{max-width:820px;margin:20px 0 16px;font-size:clamp(2.6rem,6vw,5.1rem);line-height:1.02;letter-spacing:-.065em;color:#fff}
-.process-page .process-hero h1 span{color:#75adff}
-.process-page .process-hero p{max-width:660px;color:#b7c8dc;font-size:1.08rem;line-height:1.8;margin:0}
-.process-page .process-hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
-.process-page .process-hero-actions a{display:inline-flex;align-items:center;gap:9px;padding:13px 18px;border-radius:10px;font-weight:800;text-decoration:none}
+
+
+
+
+
+
+
+
 .process-page .process-primary{background:#2879e8;color:white;box-shadow:0 10px 28px #1768d044}
 .process-page .process-secondary{border:1px solid #ffffff35;color:#eaf2ff;background:#ffffff08}
-.process-page .process-overview{display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin-top:50px;border-top:1px solid var(--proc-line);padding-top:22px}
+
 .process-page .process-overview span{font-size:.74rem;color:#a9bed8;display:flex;align-items:center;gap:8px}
 .process-page .process-overview b{color:#78adfa;font-size:.78rem}
 .process-page .process-content{padding:72px 0 86px}
@@ -59,24 +59,18 @@
 .process-page .process-bottom-cta h2{font-size:clamp(1.4rem,3vw,2rem);margin:0 0 8px;letter-spacing:-.04em}
 .process-page .process-bottom-cta p{color:#b9cbe0;margin:0;line-height:1.65}
 .process-page .process-bottom-cta a{white-space:nowrap;background:#347fe4;color:white;padding:13px 18px;border-radius:10px;font-weight:800;text-decoration:none}
-@media(max-width:760px){.process-page .process-hero{padding:70px 0 55px}.process-page .process-overview{grid-template-columns:1fr 1fr;gap:13px}.process-page .process-intro{display:block}.process-page .process-intro p{margin-top:12px}.process-page .process-card,.process-page .process-card:nth-child(even){grid-template-columns:1fr;min-height:0}.process-page .process-card:nth-child(even) .process-card-media{order:0}.process-page .process-card-media,.process-page .process-card-media img{min-height:220px;height:220px}.process-page .process-card-content{padding:25px 22px 28px}.process-page .process-timeline:before{display:none}.process-page .process-bottom-cta{display:block}.process-page .process-bottom-cta a{display:inline-flex;margin-top:20px}}
+@media(max-width:760px){.process-page .process-intro{display:block}.process-page .process-intro p{margin-top:12px}.process-page .process-card,.process-page .process-card:nth-child(even){grid-template-columns:1fr;min-height:0}.process-page .process-card:nth-child(even) .process-card-media{order:0}.process-page .process-card-media,.process-page .process-card-media img{min-height:220px;height:220px}.process-page .process-card-content{padding:25px 22px 28px}.process-page .process-timeline:before{display:none}.process-page .process-bottom-cta{display:block}.process-page .process-bottom-cta a{display:inline-flex;margin-top:20px}}
 @media(prefers-reduced-motion:reduce){.process-page .process-card-media img{transition:none}}
+
+/* How We Work: clean page start and persistent shared header */
+body.process-page .site-header{position:sticky!important;top:0!important;left:auto!important;right:auto!important;width:100%;z-index:1200;}
+body.process-page main{padding-top:0!important;}
 </style>
 </head>
 <body class="inner-page process-page">
-<header class="site-header"><div class="container header-inner">
-<a href="index.html" class="logo"><img src="https://i.ibb.co/q3tBYPWT/IMG-20261127-WA2531.jpg" alt="AEmet Systems logo" width="40" height="40"><span class="logo-text">AEmet Systems</span></a>
-<nav class="nav-links inner-nav"><a href="index.html#services">Services</a><a href="portfolio.html">Portfolio</a><a href="process.html" aria-current="page">How We Work</a><a href="faq.html">FAQ</a><a href="about.html">About</a><a href="contact.html" class="nav-cta">Get a Quote</a></nav>
-<a class="btn btn-whatsapp btn-sm" href="https://wa.me/260979603741" target="_blank" rel="noopener"><i class="fab fa-whatsapp"></i> Chat</a>
-</div></header>
+
 <main id="main">
-<section class="process-hero"><div class="container process-hero-inner">
-<span class="process-kicker">A clear, collaborative workflow</span>
-<h1>From first conversation to <span>confident launch.</span></h1>
-<p>Know what happens next, what we need from you and how each decision moves your project forward. No mystery. No unnecessary surprises.</p>
-<div class="process-hero-actions"><a class="process-primary" href="contact.html">Discuss your project <i class="fas fa-arrow-right"></i></a><a class="process-secondary" href="#processSteps">Explore the steps <i class="fas fa-arrow-down"></i></a></div>
-<div class="process-overview" id="processOverview"><span><b>01</b> Discover</span><span><b>02</b> Plan</span><span><b>03</b> Design</span><span><b>04</b> Build</span><span><b>05</b> Launch</span></div>
-</div></section>
+
 <section class="process-content"><div class="container">
 <div class="process-intro"><div><span class="process-eyebrow">The project journey</span><h2>Five clear stages. One shared goal.</h2></div><p>We keep you informed at every stage, so you can make decisions with confidence and understand exactly where your project stands.</p></div>
 <div class="process-timeline" id="processSteps"><div class="process-empty">Loading our process…</div></div>
