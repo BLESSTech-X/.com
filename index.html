@@ -916,10 +916,21 @@
           <h2 class="section-title">What Our Clients Say</h2>
           <p class="section-sub">Real feedback shared by customers we've worked with.</p>
         </div>
+        <div class="testimonial-controls" aria-label="Review navigation"><button type="button" id="testimonialPrev" aria-label="Scroll reviews left">←</button><button type="button" id="testimonialNext" aria-label="Scroll reviews right">→</button></div>
         <div class="testimonial-slider-wrap" aria-label="Customer testimonials">
-          <div class="testimonial-slider" id="testimonialSlider" aria-live="polite"></div>
+          <div class="testimonial-slider" id="testimonialSlider" aria-live="polite" tabindex="0"></div>
         </div>
-        <div class="slider-dots" id="sliderDots" aria-label="Choose a testimonial"></div>
+        <form class="customer-review-form" id="customerReviewForm">
+          <h3>Share your experience</h3><p>Your feedback helps others understand what it is like to work with AEmet Systems.</p>
+          <div class="review-form-grid">
+            <div class="review-field"><label for="reviewName">Your name</label><input id="reviewName" name="name" type="text" maxlength="70" autocomplete="name" required placeholder="Enter your name"></div>
+            <div class="review-field"><label for="reviewPhoto">Your photo <span style="font-weight:400;color:#738398">(optional)</span></label><input id="reviewPhoto" name="photo" type="file" accept="image/jpeg,image/png,image/webp"><img id="reviewPhotoPreview" class="review-photo-preview" alt="Selected profile photo preview" hidden></div>
+            <div class="review-field full"><label>Rate your experience</label><div class="review-stars" role="group" aria-label="Choose a rating"><button type="button" data-review-rating="1" aria-label="1 star" aria-pressed="false">★</button><button type="button" data-review-rating="2" aria-label="2 stars" aria-pressed="false">★</button><button type="button" data-review-rating="3" aria-label="3 stars" aria-pressed="false">★</button><button type="button" data-review-rating="4" aria-label="4 stars" aria-pressed="false">★</button><button type="button" data-review-rating="5" class="selected" aria-label="5 stars" aria-pressed="true">★</button></div><input id="reviewRating" type="hidden" value="5"></div>
+            <div class="review-field full"><label for="reviewText">Your review</label><textarea id="reviewText" name="review" maxlength="1200" minlength="8" required placeholder="Tell us about your experience…"></textarea></div>
+          </div>
+          <div class="review-honeypot" aria-hidden="true"><label for="reviewWebsite">Leave this field empty</label><input id="reviewWebsite" name="website" tabindex="-1" autocomplete="off"></div>
+          <div class="review-submit-row"><button type="submit">Submit review</button><span class="review-form-status" id="reviewFormStatus" role="status" aria-live="polite">Reviews are checked before they appear publicly.</span></div>
+        </form>
       </div>
     </section>
 
@@ -1569,7 +1580,7 @@
   })();
   </script>
 
-  <script src="script.js?v=20261209-home2"></script>
+  <script src="script.js?v=20261209-reviews1"></script>
     <!-- ========== BOTTOM NAVIGATION BAR ========== -->
   <div class="mobile-tab-bar">
     <a href="index.html" class="tab-bar-item active">
