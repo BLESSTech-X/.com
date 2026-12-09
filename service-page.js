@@ -33,7 +33,7 @@
  const gallery=[...new Set([...(Array.isArray(s.gallery)?s.gallery:[]),s.image].filter(Boolean).map(safeUrl).filter(Boolean))];
  const features=(s.features||[]).map(f=>'<div class="service-feature-modern"><i class="fa-solid fa-circle-check"></i><span>'+esc(f)+'</span></div>').join('');
  const related=services.filter(x=>x.id!==s.id);
- const shareUrl=absolutePageUrl;
+ const shareUrl=location.origin+'/share/'+encodeURIComponent(s.id);
  const shareCaption=String(s.share_caption||('🚀 GRAND-SLAM BUSINESS OFFER!\\n\\nReady to '+(s.share_benefit||'take your business to the next level')+'? AEmet Systems can help with '+s.title+'.\\n\\n'+(s.description||'Practical digital solutions designed around your goals.')+'\\n\\n'+(s.price?'Starting from '+s.price+'. ':'')+'Let’s turn your idea into something powerful.\\n\\nExplore the service and get started: '+shareUrl+'\\n\\nAEmet Systems — Technology that moves ideas and businesses forward.')).trim();
  const whatsappShare='https://wa.me/?text='+encodeURIComponent(shareCaption);
  root.innerHTML='<a class="service-back" href="/service.html"><i class="fa-solid fa-arrow-left"></i> Back to all services</a><div class="service-breadcrumb"><a href="/">Home</a><span>/</span><a href="/service.html">Services</a><span>/</span><strong>'+esc(s.title)+'</strong></div>'+
