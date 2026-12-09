@@ -443,7 +443,7 @@ body::before{
 ::-webkit-scrollbar-track{background:var(--bg2)}
 ::-webkit-scrollbar-thumb{background:var(--bg3);border-radius:3px}
   </style>
-</head>
+<link rel="stylesheet" href="/site-navigation.css"></head>
 <body>
 
 <!-- HEADER -->
@@ -823,7 +823,7 @@ function printMinutes(){
     .mp-sig{display:grid;grid-template-columns:1fr 1fr;gap:60px;margin-top:40px}
     .mp-sig-box{border-top:1px solid #1a1a1a;padding-top:8px;font-size:.84rem}
     @media print{body{padding:28px}}
-  </style></head><body>${content}</body></html>`);
+  </style></head><body>${content}<script src="/site-navigation.js" defer></script></body></html>`);
   w.document.close();
   setTimeout(()=>w.print(), 400);
 }
