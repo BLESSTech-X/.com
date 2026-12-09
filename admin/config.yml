@@ -370,13 +370,14 @@ collections:
               - label: "Best For"
                 name: best_for
                 widget: string
-              - label: "Gallery"
+              - label: "Gallery Images"
                 name: gallery
                 widget: list
+                required: false
                 field:
-                  label: Item
-                  name: item
-                  widget: string
+                  label: "Gallery Image"
+                  name: image
+                  widget: image
               - label: "Delivery Time"
                 name: delivery_time
                 widget: string
