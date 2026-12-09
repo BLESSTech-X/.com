@@ -31,4 +31,16 @@ if(!bar){
 bar.querySelectorAll('.tab-bar-item').forEach(a=>a.classList.remove('active'));
 const active=path.includes('/tools/')?bar.querySelector('a[href="/tools/index.html"]'):path.endsWith('/blog.html')?bar.querySelector('a[href="/blog.html"]'):path==='/'||path.endsWith('/index.html')?bar.querySelector('a[href="/"]'):path.includes('service')?bar.querySelector('a[href="/#services"]'):null;
 if(active)active.classList.add('active');
+
+// Keep the footer identical to the homepage on every public page.
+if(!document.querySelector('link[data-aemet-footer-css]')){
+ const footerCss=document.createElement('link');
+ footerCss.rel='stylesheet';footerCss.href='/shared-footer.css?v=20261209-1';
+ footerCss.dataset.aemetFooterCss='1';document.head.appendChild(footerCss);
+}
+if(!document.querySelector('script[data-aemet-footer-js]')){
+ const footerScript=document.createElement('script');
+ footerScript.src='/shared-footer.js?v=20261209-1';
+ footerScript.dataset.aemetFooterJs='1';document.body.appendChild(footerScript);
+}
 })();
