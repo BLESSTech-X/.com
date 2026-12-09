@@ -45,16 +45,45 @@ function pretty(key){return String(key).replace(/_/g," ").replace(/\b\w/g,c=>c.t
 function inputType(key,value){if(typeof value==="number")return "number";if(/date/.test(key))return "date";return "text";}
 async function getMediaItems(force=false){if(mediaItems.length&&!force)return mediaItems;const r=await api("media");mediaItems=r.items||[];return mediaItems;}
 function attachMediaPicker(wrap,input,path,previewImage){
- const actions=document.createElement("div");actions.className="image-field-actions";
- const choose=document.createElement("button");choose.type="button";choose.className="btn small";choose.textContent="🗂️ Choose from library";
- const upload=document.createElement("button");upload.type="button";upload.className="btn small";upload.textContent="＋ Upload image";
- const clear=document.createElement("button");clear.type="button";clear.className="btn small";clear.textContent="Remove image";
+ const actions=document.createElement("div");actions.className="image-manager";
+ const upload=document.createElement("button");upload.type="button";upload.className="image-manager-upload";upload.innerHTML='<span class="image-manager-icon">↑</span><span><b>Upload an image</b><small>JPG, PNG, WebP or GIF · up to 10 MB</small></span>';
+ const choose=document.createElement("button");choose.type="button";choose.className="image-manager-library";choose.innerHTML='<span>▦</span> Browse media library';
+ const clear=document.createElement("button");clear.type="button";clear.className="image-manager-clear";clear.textContent="Remove image";
  const panel=document.createElement("div");panel.className="image-picker-panel";panel.hidden=true;
+ const status=document.createElement("div");status.className="image-manager-status";status.setAttribute("role","status");status.hidden=true;
+ const picker=document.createElement("input");picker.type="file";picker.accept="image/jpeg,image/png,image/webp,image/gif";picker.hidden=true;
  const applyImage=url=>{input.value=url||"";input.dispatchEvent(new Event("input",{bubbles:true}));if(previewImage){previewImage.src=url||"";previewImage.hidden=!url;}};
- choose.onclick=async()=>{panel.hidden=!panel.hidden;if(panel.hidden)return;panel.innerHTML='<div class="loading">Loading your media library…</div>';choose.disabled=true;try{const items=await getMediaItems(true);panel.innerHTML=items.length?'<div class="image-picker-grid">'+items.map(x=>'<button type="button" class="image-picker-option" data-media-id="'+esc(x.id)+'" title="'+esc(x.filename)+'"><img loading="lazy" src="/api/media/'+encodeURIComponent(x.id)+'" alt=""><small>'+esc(x.filename)+'</small></button>').join("")+'</div>':'<div class="empty">Your media library is empty. Upload an image to begin.</div>';$("[data-media-id]",panel).forEach(b=>b.onclick=()=>{applyImage(location.origin+"/api/media/"+encodeURIComponent(b.dataset.mediaId));panel.hidden=true;});}catch(e){panel.innerHTML='<div class="empty">Could not load media: '+esc(e.message)+'</div>';}finally{choose.disabled=false;}};
- upload.onclick=()=>{const picker=document.createElement("input");picker.type="file";picker.accept="image/jpeg,image/png,image/webp,image/gif";picker.onchange=async()=>{const file=picker.files?.[0];if(!file)return;if(file.size>10*1024*1024){toast("Choose an image smaller than 10 MB.");return;}upload.disabled=true;upload.textContent="Uploading…";try{const fd=new FormData();fd.append("file",file);const result=await api("media",{method:"POST",body:fd});const item=result.item;if(!item?.id)throw Error("Upload completed but the server did not return an image record.");mediaItems=[];const url=new URL(item.url||("/api/media/"+item.id),location.origin).href;applyImage(url);toast("Image uploaded and attached. Publish changes to put it on the website.");}catch(e){toast("Image upload failed: "+e.message);}finally{upload.disabled=false;upload.textContent="＋ Upload image";}};picker.click();};
- clear.onclick=()=>{applyImage("");panel.hidden=true;};
- actions.append(choose,upload,clear);wrap.append(actions,panel);
+ const showStatus=(message,kind="info")=>{status.textContent=message;status.dataset.kind=kind;status.hidden=false;};
+ const uploadFile=async file=>{
+  if(!file)return;
+  if(!/^image\/(jpeg|png|webp|gif)$/.test(file.type)){showStatus("That file type is not supported. Choose JPG, PNG, WebP or GIF.","error");return;}
+  if(file.size>10*1024*1024){showStatus("This image is larger than 10 MB. Choose a smaller file.","error");return;}
+  upload.disabled=true;choose.disabled=true;upload.classList.add("is-uploading");upload.querySelector("b").textContent="Uploading image…";showStatus("Uploading "+file.name+"…");
+  try{
+   const fd=new FormData();fd.append("file",file);
+   const result=await api("media",{method:"POST",body:fd});
+   const item=result.item;
+   if(!item?.id)throw Error("The server did not return the uploaded image. Please try again.");
+   const url=new URL(item.url||("/api/media/"+encodeURIComponent(item.id)),location.origin).href;
+   mediaItems=[];applyImage(url);panel.hidden=true;showStatus("Image uploaded and selected. Save the item, then publish your changes.","success");toast("Image uploaded and selected.");
+  }catch(e){showStatus("Upload failed: "+e.message,"error");toast("Image upload failed.");}
+  finally{upload.disabled=false;choose.disabled=false;upload.classList.remove("is-uploading");upload.querySelector("b").textContent="Upload an image";}
+ };
+ upload.onclick=()=>picker.click();
+ picker.onchange=()=>{const file=picker.files?.[0];uploadFile(file);picker.value="";};
+ choose.onclick=async()=>{
+  panel.hidden=!panel.hidden;if(panel.hidden)return;
+  panel.innerHTML='<div class="image-manager-loading">Loading your media library…</div>';choose.disabled=true;
+  try{
+   const items=await getMediaItems(true);
+   panel.innerHTML=items.length?'<div class="image-manager-library-head"><b>Your media</b><span>'+items.length+' images</span></div><div class="image-picker-grid">'+items.map(x=>'<button type="button" class="image-picker-option" data-media-id="'+esc(x.id)+'" title="'+esc(x.filename)+'"><img loading="lazy" src="/api/media/'+encodeURIComponent(x.id)+'" alt=""><small>'+esc(x.filename)+'</small></button>').join("")+'</div>':'<div class="image-manager-empty"><span>▧</span><b>No images yet</b><small>Upload an image to start building your library.</small></div>';
+   $("[data-media-id]",panel)?.closest(".image-picker-panel");
+   $$("[data-media-id]",panel).forEach(b=>b.onclick=()=>{applyImage(location.origin+"/api/media/"+encodeURIComponent(b.dataset.mediaId));panel.hidden=true;showStatus("Image selected. Save the item, then publish your changes.","success");});
+  }catch(e){panel.innerHTML='<div class="image-manager-error">Could not load media library: '+esc(e.message)+'</div>';}
+  finally{choose.disabled=false;}
+ };
+ clear.onclick=()=>{applyImage("");panel.hidden=true;showStatus("Image removed from this item. Save to keep the change.","info");};
+ actions.append(upload,choose,clear,picker,status,panel);wrap.append(actions);
 }
 function fieldControl(key,value,path,full=false){
  const wrap=document.createElement("div");wrap.className="field"+(full?" full":"");const label=document.createElement("label");label.textContent=pretty(key);wrap.append(label);
@@ -180,7 +209,7 @@ function editBlog(item){
  const blogUpload=document.createElement("button");blogUpload.type="button";blogUpload.className="btn small";blogUpload.textContent="＋ Upload image";
  const blogPicker=document.createElement("div");blogPicker.className="image-picker-panel";blogPicker.hidden=true;
  blogChoose.onclick=async()=>{blogPicker.hidden=!blogPicker.hidden;if(blogPicker.hidden)return;blogPicker.innerHTML='<div class="loading">Loading your images…</div>';try{const items=await getMediaItems();blogPicker.innerHTML=items.length?'<div class="image-picker-grid">'+items.map(x=>'<button type="button" class="image-picker-option" data-blog-media="'+esc(x.id)+'"><img loading="lazy" src="/api/media/'+encodeURIComponent(x.id)+'" alt=""><small>'+esc(x.filename)+'</small></button>').join("")+'</div>':'<div class="empty">No uploaded images yet.</div>';$("[data-blog-media]",blogPicker).forEach(b=>b.onclick=()=>{imageInput.value=location.origin+"/api/media/"+b.dataset.blogMedia;imageInput.dispatchEvent(new Event("input",{bubbles:true}));blogPicker.hidden=true;});}catch(e){blogPicker.innerHTML='<div class="empty">'+esc(e.message)+'</div>';}}
- blogUpload.onclick=()=>{const picker=document.createElement("input");picker.type="file";picker.accept="image/jpeg,image/png,image/webp,image/gif";picker.onchange=async()=>{const file=picker.files?.[0];if(!file)return;blogUpload.disabled=true;try{const fd=new FormData();fd.append("file",file);await api("media",{method:"POST",body:fd});mediaItems=[];const items=await getMediaItems(),found=items.find(x=>x.filename===file.name);if(found){imageInput.value=location.origin+"/api/media/"+found.id;imageInput.dispatchEvent(new Event("input",{bubbles:true}));}toast("Featured image uploaded.");}catch(e){toast("Upload failed: "+e.message);}finally{blogUpload.disabled=false;}};picker.click();};
+ blogUpload.onclick=()=>{const picker=document.createElement("input");picker.type="file";picker.accept="image/jpeg,image/png,image/webp,image/gif";picker.onchange=async()=>{const file=picker.files?.[0];if(!file)return;blogUpload.disabled=true;try{const fd=new FormData();fd.append("file",file);const result=await api("media",{method:"POST",body:fd});const uploaded=result.item;if(!uploaded?.id)throw Error("The server did not return the uploaded image.");mediaItems=[];imageInput.value=new URL(uploaded.url||("/api/media/"+encodeURIComponent(uploaded.id)),location.origin).href;imageInput.dispatchEvent(new Event("input",{bubbles:true}));toast("Featured image uploaded and selected.");}catch(e){toast("Upload failed: "+e.message);}finally{blogUpload.disabled=false;}};picker.click();};
  blogImageActions.append(blogChoose,blogUpload);imageInput.parentElement.append(blogImageActions,blogPicker);
  form.onsubmit=async e=>{e.preventDefault();const fd=new FormData(form);const payload={};["title","date","image","excerpt","category","author","body"].forEach(k=>payload[k]=fd.get(k)||"");payload.published=form.elements.published.checked;const button=form.querySelector('[type="submit"]');button.disabled=true;try{if(item)await api("blog",{method:"PUT",body:JSON.stringify({path:item.path,sha:item.sha,data:payload})});else await api("blog",{method:"POST",body:JSON.stringify({data:payload})});toast("Article saved to website repository.");activeBlog=null;await loadBlog();$("#blogEditor").innerHTML='<div class="empty">Article saved. Select it from the list to continue editing.</div>';}catch(err){toast("Could not save article: "+err.message);}finally{button.disabled=false;}};
  if(item)$("#deleteArticle").onclick=async()=>{if(!confirm("Permanently delete this article?"))return;try{await api("blog",{method:"DELETE",body:JSON.stringify({path:item.path,sha:item.sha})});toast("Article deleted.");activeBlog=null;await loadBlog();$("#blogEditor").innerHTML='<div class="empty">Article deleted.</div>';}catch(e){toast(e.message);}};
