@@ -68,7 +68,7 @@
     .copy-toast.show{opacity:1}
     @media(max-width:600px){.item-row{grid-template-columns:1fr 50px 80px 70px 36px}}
   </style>
-</head>
+<link rel="stylesheet" href="/site-navigation.css"></head>
 <body class="tool-page">
 
 <header class="tools-header">
@@ -621,7 +621,7 @@ function printReceipt() {
     + '.a4-sig-line{border-top:1px solid #94a3b8;padding-top:5px;font-size:.72rem;color:#94a3b8;width:160px;margin:0 auto;text-align:center}'
     + '.a4-qr{display:flex;flex-direction:column;align-items:center;gap:5px}'
     + '.a4-qr-label{font-size:.68rem;color:#94a3b8}'
-    + '</style></head><body>' + content + '</body></html>');
+    + '</style></head><body>' + content + '<script src="/site-navigation.js" defer></script></body></html>');
   w.document.close();
   setTimeout(function(){ w.print(); }, 500);
 }
