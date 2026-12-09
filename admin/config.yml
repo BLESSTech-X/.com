@@ -157,6 +157,14 @@ collections:
               - label: "Image"
                 name: image
                 widget: image
+              - label: "Gallery Images"
+                name: gallery
+                widget: list
+                required: false
+                field:
+                  label: "Gallery Image"
+                  name: image
+                  widget: image
               - label: "After"
                 name: after
                 widget: string
