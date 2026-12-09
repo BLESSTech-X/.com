@@ -359,27 +359,37 @@
     {
       "number": "01",
       "title": "Free Consultation",
-      "desc": "30-min call to understand your goals, products, and budget."
+      "desc": "30-min call to understand your goals, products, and budget.",
+      "image": "https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1200&q=85",
+      "outcome": "Shared understanding of the goal, audience and priorities."
     },
     {
       "number": "02",
       "title": "Proposal & Planning",
-      "desc": "You receive a clear roadmap with features, timeline, and fixed pricing.Tailored to your business needs"
+      "desc": "You receive a clear roadmap with features, timeline, and fixed pricing.Tailored to your business needs",
+      "image": "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=1200&q=85",
+      "outcome": "A clear proposal with agreed deliverables, price and timeline."
     },
     {
       "number": "03",
       "title": "Design Approval",
-      "desc": "We create mockups and get your sign-off before building begins."
+      "desc": "We create mockups and get your sign-off before building begins.",
+      "image": "https://images.unsplash.com/photo-1586717791821-3f44a563fa4c?auto=format&fit=crop&w=1200&q=85",
+      "outcome": "An approved design direction before development begins."
     },
     {
       "number": "04",
       "title": "Build & Test",
-      "desc": "Your solution is built, tested on mobile and desktop, and payments verified."
+      "desc": "Your solution is built, tested on mobile and desktop, and payments verified.",
+      "image": "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1200&q=85",
+      "outcome": "A working solution reviewed across devices and key user journeys."
     },
     {
       "number": "05",
       "title": "Launch & Train",
-      "desc": "We go live, train you on your dashboard, and provide 30 days of free support."
+      "desc": "We go live, train you on your dashboard, and provide 30 days of free support.",
+      "image": "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1200&q=85",
+      "outcome": "A live project, practical handover and agreed support."
     }
   ],
   "tools": [
