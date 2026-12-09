@@ -21,7 +21,6 @@ function buildSite(d) {
   renderAnnouncement(d.announcement);
   renderStats(d.stats);
   renderServices(d.services);
-  renderToolsTeaser(d.tools_categories, d.tools);
   renderProcess(d.process_steps);
   renderPortfolio(d.portfolio);
   renderTestimonials(d.testimonials);
@@ -128,7 +127,7 @@ function renderStats(stats) {
 function initHeroRotator(customTexts) {
   const texts = Array.isArray(customTexts) && customTexts.filter(t => typeof t === 'string' && t.trim()).length
     ? customTexts.filter(t => typeof t === 'string' && t.trim())
-    : ['Professional Websites & E-commerce for Zambia','Useful digital tools for work and business','Mobile-friendly websites for growing businesses'];
+    : ['Professional Websites & E-commerce for Zambia','Digital systems that help businesses grow','Mobile-friendly websites for growing businesses'];
   const el = document.getElementById('heroSub');
   if (!el) return;
   let i = 0;
@@ -305,23 +304,6 @@ function quoteService(name, price) {
   const phone = String(SITE_DATA?.site?.whatsapp || '260979603741').replace(/\D/g, '');
   const url = 'https://wa.me/' + phone + '?text=' + encodeURIComponent(message);
   window.open(url, '_blank', 'noopener,noreferrer');
-}
-
-/* ── TOOLS TEASER ── */
-function renderToolsTeaser(categories, tools) {
-  const g = document.getElementById('toolsTeaserGrid');
-  if (!g) return;
-  g.innerHTML = categories.map(cat => {
-    const count = cat.tools.length;
-    const example = tools.find(t => t.id === cat.tools[0]);
-    return `
-      <a href="tools/index.html#${cat.id}" class="tool-teaser-card">
-        <span class="tool-teaser-icon">${cat.icon}</span>
-        <div class="tool-teaser-title">${cat.title}</div>
-        <div class="tool-teaser-desc">${cat.description}</div>
-        <span class="tool-teaser-count">${count} tool${count>1?'s':''}</span>
-      </a>`;
-  }).join('');
 }
 
 /* ── PROCESS ── */
