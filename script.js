@@ -405,7 +405,7 @@ function initSlider(){
   const slider=document.getElementById('testimonialSlider');
   const previous=document.getElementById('testimonialPrev'),next=document.getElementById('testimonialNext');
   if(!slider||slider.dataset.controlsBound)return;slider.dataset.controlsBound='true';
-  const move=direction=>slider.scrollBy({left:direction*Math.max(280,slider.clientWidth*.82),behavior:'smooth'});
+  const move=direction=>{const card=slider.querySelector('.testimonial-card');const step=(card?.getBoundingClientRect().width||300)+18;slider.scrollBy({left:direction*step,behavior:'smooth'});};
   previous?.addEventListener('click',()=>move(-1));next?.addEventListener('click',()=>move(1));
 }
 async function loadApprovedReviews(){
