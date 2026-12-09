@@ -15,7 +15,17 @@ if(header){
  const toggle=header.querySelector('#mobileToggle'),menu=header.querySelector('#navLinks');
  if(toggle&&menu&&!toggle.dataset.aemetBound){
   toggle.dataset.aemetBound='1';
-  toggle.addEventListener('click',()=>{const open=menu.classList.toggle('open');toggle.classList.toggle('open',open);toggle.setAttribute('aria-expanded',String(open));});
+  // Capture the menu click before older page scripts can toggle it a second time.
+  document.addEventListener('click',event=>{
+   const clicked=event.target.closest('#mobileToggle');
+   if(clicked!==toggle)return;
+   event.preventDefault();
+   event.stopImmediatePropagation();
+   const open=toggle.getAttribute('aria-expanded')!=='true';
+   menu.classList.toggle('open',open);
+   toggle.classList.toggle('open',open);
+   toggle.setAttribute('aria-expanded',String(open));
+  },true);
   menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{menu.classList.remove('open');toggle.classList.remove('open');toggle.setAttribute('aria-expanded','false');}));
   document.addEventListener('click',e=>{if(!header.contains(e.target)){menu.classList.remove('open');toggle.classList.remove('open');toggle.setAttribute('aria-expanded','false');}});
  }
@@ -23,13 +33,11 @@ if(header){
 // Remove page-specific navigation experiments. The homepage bar below is the only shared version.
 document.querySelectorAll('.aemet-bottom-nav,.bottom-nav,.menu-backdrop').forEach(el=>el.remove());
 let bar=document.querySelector('.mobile-tab-bar');
-if(!bar){
- bar=document.createElement('div');bar.className='mobile-tab-bar';
- bar.innerHTML='<a href="/" class="tab-bar-item"><i class="fas fa-home"></i><span>Home</span></a><a href="/#services" class="tab-bar-item"><i class="fas fa-briefcase"></i><span>Services</span></a><a href="https://wa.me/260979603741" class="tab-bar-item tab-wa" target="_blank" rel="noopener"><i class="fab fa-whatsapp"></i><span>Chat</span></a>';
- document.body.appendChild(bar);
-}
+if(!bar){bar=document.createElement('div');bar.className='mobile-tab-bar';document.body.appendChild(bar);}
+bar.innerHTML='<a href="/" class="tab-bar-item" data-tab="home"><i class="fas fa-home" aria-hidden="true"></i><span>Home</span></a><a href="/#services" class="tab-bar-item" data-tab="services"><i class="fas fa-briefcase" aria-hidden="true"></i><span>Services</span></a><a href="/portfolio.html" class="tab-bar-item" data-tab="portfolio"><i class="fas fa-images" aria-hidden="true"></i><span>Portfolio</span></a><a href="/about.html" class="tab-bar-item" data-tab="about"><i class="fas fa-circle-info" aria-hidden="true"></i><span>About</span></a><a href="https://wa.me/260979603741" class="tab-bar-item tab-wa" target="_blank" rel="noopener" data-tab="chat"><i class="fab fa-whatsapp" aria-hidden="true"></i><span>Chat</span></a>';
 bar.querySelectorAll('.tab-bar-item').forEach(a=>a.classList.remove('active'));
-const active=path==='/'||path.endsWith('/index.html')?bar.querySelector('a[href="/"]'):path.includes('service')?bar.querySelector('a[href="/#services"]'):null;
+const activeKey=path==='/'||path.endsWith('/index.html')?'home':path.endsWith('/portfolio.html')?'portfolio':path.endsWith('/about.html')?'about':path.includes('/services/')||path.endsWith('/service.html')?'services':'';
+const active=activeKey?bar.querySelector('[data-tab="'+activeKey+'"]'):null;
 if(active)active.classList.add('active');
 
 // Ensure footer and shared navigation icons render consistently.
