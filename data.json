@@ -846,7 +846,7 @@
   ],
   "visuals": {
     "hero_background": "https://i.ibb.co/wFsq9SdJ/file-00000000f57082088b99d95dddfd5e53-2.jpg",
-    "announcement_background": "",
+    "announcement_background": "https://aemetsys.pages.dev/uploads/1000186147-56e8008c.png",
     "services_background": "",
     "portfolio_background": "",
     "tools_background": "",
@@ -856,17 +856,17 @@
     "about_background": "",
     "contact_background": "",
     "footer_background": "",
-    "ecommerce_promo_background": "",
+    "ecommerce_promo_background": "https://aemetsys.pages.dev/uploads/1000342295-cab99d1f.webp",
     "branding_promo_background": "",
     "tools_promo_background": "",
     "calculator_background": "",
     "tools_image": "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=720&q=85",
     "calculator_image": "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=720&q=85",
-    "process_image": "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=900&q=85",
-    "trust_image": "https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=720&q=85",
+    "process_image": "https://aemetsys.pages.dev/uploads/1000349339-5387d0cf.jpg",
+    "trust_image": "https://aemetsys.pages.dev/uploads/1000343231-db397bd0.jpg",
     "faq_image": "https://images.unsplash.com/photo-1553877522-43269d4ea984?auto=format&fit=crop&w=720&q=85",
     "about_image": "https://i.ibb.co/wFsq9SdJ/file-00000000f57082088b99d95dddfd5e53-2.jpg",
-    "contact_image": "https://images.unsplash.com/photo-1556761175-b413da4baf72?auto=format&fit=crop&w=720&q=85"
+    "contact_image": "https://aemetsys.pages.dev/uploads/1000349339-bfebd41a.jpg"
   },
   "site_edits": {}
 }
