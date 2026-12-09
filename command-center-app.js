@@ -29,7 +29,7 @@ services:{badge:"",price:"",sort_order:0,featured:false,published:true,best_for:
 portfolio:{detail:"",title:"New project",tags:[],id:"new-project",image:"",after:null,live_url:"",description:"",category:"website",verified_results:false,before:null},
 testimonials:{name:"",role:"",avatar:"",rating:5,text:""},
 team:{name:"",role:"",avatar:"",skills:[],bio:"",quote:""},
-process_steps:{number:"",title:"",desc:""},
+process_steps:{number:"",title:"",desc:"",outcome:"",image:""},
 faqs:{q:"",a:""},
 tools:{id:"",title:"",desc:"",icon:"",category:"write",url:""},
 tools_categories:{id:"",icon:"",title:"",description:"",color:"",tools:[]},
