@@ -1,7 +1,8 @@
 (()=>{'use strict';
 const path=location.pathname;
-const isHome=path==='/'||path.endsWith('/index.html')&&!path.includes('/services/');
+const isHome=path==='/'||path==='/index.html';
 const logo='https://i.ibb.co/q3tBYPWT/IMG-20261127-WA2531.jpg';
+if(isHome)document.body.classList.add('aemet-home-page');
 const headerHTML='<header id="siteHeader" class="site-header"><div class="container header-inner"><a href="/" class="logo" aria-label="AEmet Systems home"><img id="logoImg" src="'+logo+'" alt="AEmet Systems Logo" width="40" height="40"><span class="logo-text">AEmet Systems</span></a><nav class="nav-links" id="navLinks" aria-label="Main navigation"><a href="/#services">Services</a><a href="/tools/index.html"><i class="fas fa-tools"></i> Free Tools</a><a href="/#portfolio">Portfolio</a><a href="/process.html">How We Work</a><a href="/blog.html">Blog</a><a href="/faq.html">FAQ</a><a href="/about.html">About</a><a href="/contact.html" class="nav-cta">Get a Quote</a></nav><div class="header-actions"><a href="https://wa.me/260979603741" class="btn btn-whatsapp btn-sm" target="_blank" rel="noopener"><i class="fab fa-whatsapp"></i> Chat</a><button class="mobile-toggle" id="mobileToggle" aria-label="Toggle menu" aria-expanded="false"><span></span><span></span><span></span></button></div></div></header>';
 if(!document.getElementById('siteHeader')){
  const oldHeader=document.querySelector('body > header, body > .site-header');
