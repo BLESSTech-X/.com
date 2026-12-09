@@ -19,20 +19,90 @@
   const about = data.about_page || {};
   const contact = data.contact_page || {};
   if (location.pathname.endsWith('about.html')) {
-    if (typeof about.founder_image === 'string' && about.founder_image.trim()) {
-      document.querySelectorAll('.founder-profile-photo img, .team-founder-card img').forEach(img => { img.src = about.founder_image; });
-    }
     text('aboutPageTitle', about.title);
     text('aboutPageTagline', about.tagline);
+    const safeImage = value => {
+      try { const url = new URL(String(value || ''), location.origin); return ['https:', 'http:'].includes(url.protocol) ? url.href : ''; }
+      catch { return ''; }
+    };
+    const teamGrid = document.getElementById('teamGrid');
+    const members = Array.isArray(data.team) ? data.team : [];
+    if (teamGrid) {
+      teamGrid.replaceChildren();
+      if (!members.length) {
+        const empty = document.createElement('p');
+        empty.className = 'team-loading';
+        empty.textContent = 'Our team profiles are being updated.';
+        teamGrid.appendChild(empty);
+      }
+      members.forEach(member => {
+        const card = document.createElement('article');
+        card.className = 'team-member-card';
+        const top = document.createElement('div');
+        top.className = 'team-member-top';
+        const avatarUrl = safeImage(member.avatar);
+        if (avatarUrl) {
+          const avatar = document.createElement('img');
+          avatar.className = 'team-member-avatar';
+          avatar.src = avatarUrl;
+          avatar.alt = (member.name || 'AEmet team member') + ' — ' + (member.role || 'Team member');
+          avatar.loading = 'lazy';
+          top.appendChild(avatar);
+        }
+        const identity = document.createElement('div');
+        const name = document.createElement('h2');
+        name.textContent = member.name || 'AEmet Team Member';
+        const role = document.createElement('p');
+        role.className = 'team-member-role';
+        role.textContent = member.role || '';
+        identity.append(name, role);
+        top.appendChild(identity);
+        const body = document.createElement('div');
+        body.className = 'team-member-body';
+        const bio = document.createElement('p');
+        bio.className = 'team-member-bio';
+        bio.textContent = member.bio || '';
+        body.appendChild(bio);
+        if (Array.isArray(member.skills) && member.skills.length) {
+          const skills = document.createElement('div');
+          skills.className = 'team-member-skills';
+          member.skills.forEach(skill => {
+            const tag = document.createElement('span');
+            tag.textContent = skill;
+            skills.appendChild(tag);
+          });
+          body.appendChild(skills);
+        }
+        if (member.quote) {
+          const quote = document.createElement('blockquote');
+          quote.className = 'team-member-quote';
+          quote.textContent = '“' + member.quote + '”';
+          body.appendChild(quote);
+        }
+        card.append(top, body);
+        teamGrid.appendChild(card);
+      });
+    }
     const container = document.getElementById('aboutSections');
-    if (container && Array.isArray(about.sections)) {
+    if (container) {
       container.replaceChildren();
-      about.sections.forEach(section => {
+      (Array.isArray(about.sections) ? about.sections : []).forEach(section => {
         const heading = document.createElement('h2');
-        const paragraph = document.createElement('p');
         heading.textContent = section.heading || '';
+        const paragraph = document.createElement('p');
         paragraph.textContent = section.body || '';
-        container.append(heading, paragraph);
+        if (String(section.heading || '').toLowerCase().includes('founder') && safeImage(about.founder_image)) {
+          const story = document.createElement('div');
+          story.className = 'about-founder-story';
+          const image = document.createElement('img');
+          image.src = safeImage(about.founder_image);
+          image.alt = 'Founder of AEmet Systems';
+          image.loading = 'lazy';
+          story.append(image, paragraph);
+          container.append(heading, story);
+        } else {
+          container.append(heading, paragraph);
+        }
       });
     }
   }
