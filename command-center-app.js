@@ -179,7 +179,7 @@ function renderActiveEditor(){
   ]);}
   else if(currentView==="home"&&key==="visuals"){renderGroupedFields(value,[key],fields,[
    {title:"Section background images",hint:"Optional backgrounds applied behind the whole section.",keys:["hero_background","services_background","portfolio_background","calculator_background","process_background","testimonials_background","faq_background","about_background","contact_background","footer_background"]},
-   {title:"Images inside homepage sections",hint:"Change the photos and illustrations displayed within each section.",keys:["calculator_image","calculator_image","process_image","trust_image","faq_image","about_image","contact_image"]},
+   {title:"Images inside homepage sections",hint:"Change the photos and illustrations displayed within each section.",keys:["calculator_image","process_image","trust_image","faq_image","about_image","contact_image"]},
    {title:"Promotional banner backgrounds",keys:["ecommerce_promo_background","branding_promo_background","announcement_background"]}
   ]);}
   else renderObjectFields(value,[key],fields);
