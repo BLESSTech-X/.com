@@ -136,5 +136,5 @@ body{padding-top:70px!important}
   <script>
     const toggleBtn=document.getElementById('mobileToggle');const navLinks=document.getElementById('navLinks');if(toggleBtn&&navLinks){toggleBtn.addEventListener('click',()=>{const open=navLinks.classList.toggle('open');toggleBtn.classList.toggle('open',open);toggleBtn.setAttribute('aria-expanded',String(open));});navLinks.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{navLinks.classList.remove('open');toggleBtn.classList.remove('open');toggleBtn.setAttribute('aria-expanded','false');}));document.addEventListener('click',e=>{if(!navLinks.contains(e.target)&&!toggleBtn.contains(e.target)){navLinks.classList.remove('open');toggleBtn.classList.remove('open');toggleBtn.setAttribute('aria-expanded','false');}});}
   </script>
-<script src="/site-navigation.js" defer></script></body>
+<script src="/site-navigation.js?v=20261209-2" defer></script></body>
 </html>
