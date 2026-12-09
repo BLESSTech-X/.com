@@ -124,7 +124,7 @@ async function api(context){
     const name=safeText(input.name,70),review=safeText(input.text,1200),rating=Number(input.rating);
     const avatar=String(input.avatar||"");
     if(name.length<2||review.length<8||!Number.isInteger(rating)||rating<1||rating>5)return json({error:"Please add your name, a review of at least 8 characters and a star rating."},400);
-    if(avatar&&(avatar.length>460000||!/^data:image\\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(avatar)))return json({error:"The profile photo is invalid or too large. Choose a smaller image."},400);
+    if(avatar&&(avatar.length>460000||!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(avatar)))return json({error:"The profile photo is invalid or too large. Choose a smaller image."},400);
     const ip=request.headers.get("CF-Connecting-IP")||"unknown",key="review:"+ip,window=Math.floor(Date.now()/3600000);
     const limit=await env.DB.prepare("SELECT attempts,window_started_at FROM rate_limits WHERE key=?").bind(key).first();
     if(limit&&limit.window_started_at===window&&limit.attempts>=4)return json({error:"You have submitted several reviews recently. Please try again later."},429);
