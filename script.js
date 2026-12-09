@@ -177,7 +177,7 @@ function renderServices(services) {
       </div>
       <div class="service-post-actions" aria-label="Share this service">
         <button type="button" onclick="shareService('${id}')" aria-label="Share ${title}" title="Share service"><i class="fas fa-share-nodes" aria-hidden="true"></i><span>Share</span></button>
-        <a href="https://wa.me/260979603741?text=${waMessage}" target="_blank" rel="noopener noreferrer" aria-label="Ask about ${title} on WhatsApp"><i class="fab fa-whatsapp" aria-hidden="true"></i><span>WhatsApp</span></a>
+        <a href="https://wa.me/?text=${waMessage}" target="_blank" rel="noopener noreferrer" aria-label="Share ${title} on WhatsApp"><i class="fab fa-whatsapp" aria-hidden="true"></i><span>WhatsApp</span></a>
         <a href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}" target="_blank" rel="noopener noreferrer" aria-label="Share ${title} on Facebook"><i class="fab fa-facebook" aria-hidden="true"></i><span>Facebook</span></a>
         <button type="button" onclick="copyServiceLink('${id}')" aria-label="Copy link for ${title}" title="Copy service link"><i class="fas fa-link" aria-hidden="true"></i><span>Copy link</span></button>
       </div>
