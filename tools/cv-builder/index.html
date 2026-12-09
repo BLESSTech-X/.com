@@ -240,7 +240,7 @@ body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
 
 .cv-foot{text-align:center;padding:10px;font-size:.66rem;color:#94a3b8;border-top:1px solid #e2e8f0}
 </style>
-</head>
+<link rel="stylesheet" href="/site-navigation.css"></head>
 <body>
 
 <header class="hdr" id="hdr">
@@ -694,7 +694,7 @@ function printCV() {
     + '@media print{@page{size:A4;margin:10mm}body{max-width:none}}'
     + '</style></head><body>'
     + content
-    + '</body></html>');
+    + '<script src="/site-navigation.js" defer></script></body></html>');
   w.document.close();
   setTimeout(function() { w.print(); }, 500);
 }
