@@ -176,3 +176,42 @@ body.item-modal-open{overflow:hidden}
 .image-picker-option img{width:100%;height:76px;object-fit:cover;border-radius:5px;display:block}
 .image-picker-option small{display:block;font-size:9px;color:#61758a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:5px}
 .field-image-preview img{max-width:100%;max-height:180px;object-fit:contain;border-radius:8px}
+
+/* Modern image manager */
+.image-manager{display:grid;grid-template-columns:minmax(220px,1.2fr) minmax(160px,.8fr) auto;gap:9px;margin-top:10px;align-items:stretch}
+.image-manager-upload,.image-manager-library,.image-manager-clear{display:flex;align-items:center;justify-content:center;gap:10px;min-height:62px;padding:11px 13px;border:1px solid #dce6ef;border-radius:11px;background:#fff;color:#29445e;text-align:left;cursor:pointer;transition:border-color .18s,background .18s,transform .18s,box-shadow .18s}
+.image-manager-upload{justify-content:flex-start;background:linear-gradient(135deg,#f2f9ff,#fff);border-style:dashed;border-color:#8cbde0}
+.image-manager-upload:hover,.image-manager-library:hover{border-color:#4b9bcf;background:#f4faff;box-shadow:0 5px 16px #123b5c0d;transform:translateY(-1px)}
+.image-manager-upload:disabled,.image-manager-library:disabled{opacity:.6;cursor:wait;transform:none}
+.image-manager-icon{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:10px;background:#e2f2fd;color:#1678c8;font-size:21px;font-weight:800}
+.image-manager-upload b{display:block;font-size:11px;color:#183650}
+.image-manager-upload small{display:block;margin-top:4px;color:#8192a3;font-size:9px}
+.image-manager-library{font-size:10px;font-weight:800}
+.image-manager-library>span{font-size:17px;color:#1678c8}
+.image-manager-clear{min-height:42px;align-self:center;padding:9px 12px;color:#a34f58;font-size:10px;font-weight:750}
+.image-manager-clear:hover{border-color:#e7b8bd;background:#fff8f8}
+.image-manager-status{grid-column:1/-1;padding:9px 11px;border-radius:8px;background:#f2f6fa;color:#687d91;font-size:10px;line-height:1.5}
+.image-manager-status[hidden]{display:none}
+.image-manager-status[data-kind="success"]{background:#edf8f2;color:#19734d}
+.image-manager-status[data-kind="error"]{background:#fff1f1;color:#a33d48}
+.image-picker-panel{grid-column:1/-1;margin-top:2px;padding:13px;border:1px solid #e0e9f0;border-radius:12px;background:#f8fbfd;max-height:340px;overflow:auto}
+.image-picker-panel[hidden]{display:none}
+.image-manager-library-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:11px;color:#29445e;font-size:11px}
+.image-manager-library-head span{color:#8a9aaa;font-size:9px}
+.image-picker-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:9px}
+.image-picker-option{min-width:0;border:1px solid #e0e8ef;border-radius:9px;background:#fff;padding:6px;text-align:left;overflow:hidden;cursor:pointer}
+.image-picker-option:hover{border-color:#1685d0;box-shadow:0 3px 12px #1678c81a}
+.image-picker-option img{width:100%;height:82px;object-fit:cover;border-radius:6px;display:block;background:#edf3f7}
+.image-picker-option small{display:block;font-size:9px;color:#61758a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:6px}
+.image-manager-empty,.image-manager-error,.image-manager-loading{display:grid;justify-items:center;gap:6px;padding:25px 12px;text-align:center;color:#8494a4;font-size:10px}
+.image-manager-empty>span{font-size:24px;color:#6fa9d1}
+.image-manager-empty b{font-size:11px;color:#2b4862}
+.image-manager-error{color:#a33d48}
+.image-manager-loading{display:block}
+.image-manager-upload.is-uploading .image-manager-icon{animation:imageUploadPulse 1s ease-in-out infinite}
+@keyframes imageUploadPulse{50%{opacity:.45;transform:translateY(-2px)}}
+.field-image-preview{display:flex;align-items:center;gap:12px;margin:10px 0 2px;padding:9px;border:1px solid #e4ebf1;border-radius:10px;background:#f8fafc}
+.field-image-preview img{width:104px;height:78px;object-fit:cover;border-radius:7px;border:1px solid #e4ebf0}
+.field-image-preview img[hidden]{display:none}
+@media(max-width:720px){.image-manager{grid-template-columns:1fr 1fr}.image-manager-upload{grid-column:1/-1}.image-manager-clear{min-height:42px}.image-picker-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:721px) and (max-width:1050px){.image-manager{grid-template-columns:1fr 1fr}.image-manager-clear{grid-column:1/-1;justify-self:start}}
