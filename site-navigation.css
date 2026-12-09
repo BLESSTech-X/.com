@@ -55,3 +55,7 @@ body{padding-bottom:78px}
 .site-header .mobile-toggle.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
 @media(max-width:900px){.site-header .nav-links{display:none;position:fixed;top:var(--header-h,72px);left:0;right:0;background:#fff;flex-direction:column;align-items:stretch;padding:18px 22px;gap:4px;box-shadow:0 14px 30px #10243c18;z-index:999;border-top:1px solid #e5e7eb;max-height:calc(100vh - 72px);overflow-y:auto}.site-header .nav-links.open{display:flex}.site-header .nav-links a{padding:10px 8px;border-radius:8px}.site-header .mobile-toggle{display:flex}.site-header .header-actions>.btn-whatsapp{display:none}}
 @media(min-width:901px){body:has(.site-header) main{padding-top:72px}}
+
+/* Shared navigation layout corrections */
+.aemet-bottom-nav{display:none!important}body{padding-bottom:0!important}body:not(.aemet-home-page):has(.site-header) main{padding-top:72px}
+@media(max-width:768px){body{padding-bottom:55px!important}}
