@@ -155,8 +155,8 @@ function renderServices(services) {
     const image = safe(s.image || brandLogo);
     const category = safe(s.category || 'all');
     const badge = s.badge ? safe(s.badge) : 'Digital service';
-    const shareUrl = new URL('/service.html?id=' + encodeURIComponent(s.id), location.origin).href;
-    const waMessage = encodeURIComponent('Hello AEmet Systems! I am interested in: ' + s.title + '. Please tell me what is included and how to get started.');
+    const shareUrl = new URL('/share/' + encodeURIComponent(s.id), location.origin).href;
+    const waMessage = encodeURIComponent([s.title + ' | AEmet Systems', s.description || 'Explore this AEmet Systems service.', 'Discover the service: ' + shareUrl, 'AEmet Systems — Technology that moves ideas and businesses forward.'].join('\\n\\n'));
     return `
     <article class="service-card service-post-card" data-category="${category}" data-search="${(String(s.title||'')+' '+String(s.description||'')).toLowerCase().replace(/&/g,'&amp;').replace(/"/g,'&quot;')}">
       <div class="service-post-head">
@@ -188,7 +188,7 @@ function renderServices(services) {
   }).join('');
 }
 function serviceShareUrl(id) {
-  return new URL('/service.html?id=' + encodeURIComponent(id), location.origin).href;
+  return new URL('/share/' + encodeURIComponent(id), location.origin).href;
 }
 async function copyServiceLink(id) {
   const s = (SITE_DATA?.services || []).find(x => x.id === id);
@@ -269,16 +269,18 @@ function openServiceModal(id, fromHash = false) {
   if (!fromHash && location.hash !== '#service=' + encodeURIComponent(id)) history.replaceState(null, '', '#service=' + encodeURIComponent(id));
   openModal('serviceModal');
 }
-async function shareService(id) {
+async async function shareService(id) {
   const s = (SITE_DATA?.services || []).find(x => x.id === id);
   if (!s) return;
-  const url = location.origin + '/service.html?id=' + encodeURIComponent(id);
-  const payload = { title: s.title + ' | AEmet Systems', text: s.description || 'Explore this AEmet Systems service.', url };
+  const url = serviceShareUrl(id);
+  const caption = [s.title + ' | AEmet Systems', s.description || 'Explore this AEmet Systems service.', 'Discover the service: ' + url, 'AEmet Systems — Technology that moves ideas and businesses forward.'].join('\\n\\n');
+  const whatsappUrl = 'https://wa.me/?text=' + encodeURIComponent(caption);
   try {
-    if (navigator.share) await navigator.share(payload);
-    else if (navigator.clipboard?.writeText) { await navigator.clipboard.writeText(url); alert('Service link copied. You can now share it.'); }
-    else { window.prompt('Copy this service link:', url); }
-  } catch (e) { if (e?.name !== 'AbortError') window.prompt('Copy this service link:', url); }
+    if (navigator.share) await navigator.share({ title: s.title + ' | AEmet Systems', text: caption });
+    else window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+  } catch (e) {
+    if (e?.name !== 'AbortError') window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+  }
 }
 function handleServiceDeepLink() {
   const match = location.hash.match(/^#service=(.+)$/);
