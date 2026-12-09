@@ -17,7 +17,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 function buildSite(d) {
   applySiteInfo(d.site);
-  applyHomepageContent(d.homepage);
+  applyHomepageContent(d.homepage, d.visuals);
   renderAnnouncement(d.announcement);
   renderStats(d.stats);
   renderServices(d.services);
@@ -42,61 +42,35 @@ function buildSite(d) {
 
 /* ── SITE INFO ── */
 function applySiteInfo(site) {
+  if (!site) return;
   const l = document.getElementById('logoImg');
   const f = document.getElementById('footerLogo');
-  if (l) l.src = site.logo;
-  if (f) f.src = site.logo;
+  const name = String(site.name || 'AEmet Systems');
+  if (l) { l.src = site.logo || ''; l.alt = name + ' Logo'; }
+  if (f) { f.src = site.logo || ''; f.alt = name + ' Logo'; }
+  document.querySelectorAll('.logo-text, .btx-footer-logo span').forEach(el => { el.textContent = name; });
 }
 
 /* ── EDITABLE HOMEPAGE COPY ── */
-function applyHomepageContent(home) {
-  if (!home) return;
-  const setText = (selector, value) => {
-    const el = document.querySelector(selector);
-    if (el && typeof value === 'string' && value.trim()) el.textContent = value;
-  };
-  const setHeading = (selector, value) => {
-    const el = document.querySelector(selector);
-    if (el && typeof value === 'string' && value.trim()) {
-      el.innerHTML = value.split('\n').map(line => line.replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]))).join('<br>');
-    }
-  };
-  const setButtonLabel = (selector, value) => {
-    const el = document.querySelector(selector);
-    if (!el || typeof value !== 'string' || !value.trim()) return;
-    const icon = el.querySelector('i');
-    el.textContent = '';
-    if (icon) el.appendChild(icon);
-    el.appendChild(document.createTextNode(' ' + value));
-  };
-  const badge = document.querySelector('.hero-badge');
-  if (badge && home.hero_badge) {
-    const icon = badge.querySelector('i');
-    badge.textContent = '';
-    if (icon) badge.appendChild(icon);
-    badge.appendChild(document.createTextNode(' ' + home.hero_badge));
-  }
-  setHeading('.hero-content h1', home.hero_title);
-  setText('.hero-desc', home.hero_description);
-  setText('#heroSub', home.hero_subtitle);
-  setButtonLabel('.hero-btns .btn-primary', home.hero_primary_cta);
-  setButtonLabel('.hero-btns .btn-tools', home.hero_secondary_cta);
-  setText('#services .section-title', home.services_title);
-  setText('#services .section-sub', home.services_subtitle);
-  setText('#portfolio .section-title', home.portfolio_title);
-  setText('#portfolio .section-sub', home.portfolio_subtitle);
-  const toolsGrid = document.getElementById('toolsTeaserGrid');
-  const toolsSection = toolsGrid?.closest('section');
-  if (toolsSection) {
-    const h = toolsSection.querySelector('.section-title');
-    const p = toolsSection.querySelector('.section-sub');
-    if (h && home.tools_title) h.textContent = home.tools_title;
-    if (p && home.tools_subtitle) p.textContent = home.tools_subtitle;
-  }
-  setText('.contact-section .section-title', home.contact_title);
-  setText('.contact-section .section-sub', home.contact_subtitle);
+function applyHomepageContent(home, visuals) {
+ if(!home)return;
+ const setText=(selector,value)=>{const el=document.querySelector(selector);if(el&&typeof value==='string'&&value.trim())el.textContent=value;};
+ const setLink=(selector,value)=>{const el=document.querySelector(selector);if(!el||typeof value!=='string'||!value.trim())return;const target=value.trim();if(/^(https?:\/\/|\/|#|[a-z0-9_.-]+\.html(?:[?#].*)?$|[a-z0-9_./-]+\/?(?:[?#].*)?$)/i.test(target))el.setAttribute('href',target);};
+ const setButtonLabel=(selector,value)=>{const el=document.querySelector(selector);if(!el||typeof value!=='string'||!value.trim())return;const icon=el.querySelector('i,svg');el.textContent='';if(icon)el.appendChild(icon);el.appendChild(document.createTextNode(' '+value));};
+ const setImage=(selector,value)=>{const el=document.querySelector(selector);if(!el||!el.matches('img')||typeof value!=='string'||!value.trim())return;if(/^https?:\/\//i.test(value.trim())||value.trim().startsWith('/'))el.src=value.trim();};
+ setText('.hero-badge',home.hero_badge);setText('.hero-content h1',home.hero_title);setText('.hero-desc',home.hero_description);setText('#heroSub',home.hero_subtitle);
+ setButtonLabel('.hero-btns .btn-explore',home.hero_primary_cta);setLink('.hero-btns .btn-explore',home.hero_primary_cta_link);setButtonLabel('.hero-btns .btn-whatsapp',home.hero_secondary_cta);setLink('.hero-btns .btn-whatsapp',home.hero_secondary_cta_link);
+ setText('#services .section-title',home.services_title);setText('#services .section-sub',home.services_subtitle);setText('#portfolio .section-title',home.portfolio_title);setText('#portfolio .section-sub',home.portfolio_subtitle);setButtonLabel('.section-action-row a',home.portfolio_cta_text);setLink('.section-action-row a',home.portfolio_cta_link);
+ setText('.feature-preview-tools .feature-eyebrow',home.tools_eyebrow);setText('.feature-preview-tools .section-title',home.tools_title);setText('.feature-preview-tools .section-sub',home.tools_subtitle);setButtonLabel('.feature-preview-tools > .btn',home.tools_cta_text);setLink('.feature-preview-tools > .btn',home.tools_cta_link);
+ setText('.feature-preview-calculator .feature-eyebrow',home.calculator_eyebrow);setText('.feature-preview-calculator .section-title',home.calculator_title);setText('.feature-preview-calculator .section-sub',home.calculator_subtitle);setButtonLabel('.feature-preview-calculator > .btn',home.calculator_cta_text);setLink('.feature-preview-calculator > .btn',home.calculator_cta_link);
+ setText('.process-preview-copy .feature-eyebrow',home.process_eyebrow);setText('.process-preview-copy .section-title',home.process_title);setText('.process-preview-copy .section-sub',home.process_subtitle);setButtonLabel('.process-inline-cta',home.process_cta_text);setLink('.process-inline-cta',home.process_cta_link);
+ setText('.compact-trust-panel .feature-eyebrow',home.trust_eyebrow);setText('.compact-trust-panel h2',home.trust_title);setText('.compact-trust-panel p',home.trust_subtitle);setButtonLabel('.compact-trust-panel > a',home.trust_cta_text);setLink('.compact-trust-panel > a',home.trust_cta_link);
+ setText('.customer-feedback-heading .feature-eyebrow',home.testimonials_eyebrow);setText('.customer-feedback-heading .section-title',home.testimonials_title);setText('.customer-feedback-heading .section-sub',home.testimonials_subtitle);
+ setText('.mini-page-link .feature-eyebrow',home.faq_eyebrow);setText('.mini-page-link .section-title',home.faq_title);setText('.mini-page-link .section-sub',home.faq_subtitle);setButtonLabel('.mini-page-link > a',home.faq_cta_text);setLink('.mini-page-link > a',home.faq_cta_link);
+ setText('.btx-founder-copy .feature-eyebrow',home.about_eyebrow);setText('.btx-founder-copy h2',home.about_title);setText('.btx-founder-copy > p',home.about_description);setText('.btx-founder-identity strong',home.founder_name);setText('.btx-founder-identity span',home.founder_role);setButtonLabel('.btx-founder-copy > a',home.about_cta_text);setLink('.btx-founder-copy > a',home.about_cta_link);
+ setText('.home-contact-cta .feature-eyebrow',home.contact_eyebrow);setText('.home-contact-cta h2',home.contact_title);setText('.home-contact-cta p',home.contact_description);setButtonLabel('.home-contact-actions a:first-child',home.contact_primary_cta);setLink('.home-contact-actions a:first-child',home.contact_primary_link);setButtonLabel('.home-contact-actions a:nth-child(2)',home.contact_secondary_cta);setLink('.home-contact-actions a:nth-child(2)',home.contact_secondary_link);
+ const v=visuals||{};setImage('.feature-preview-tools .feature-preview-visual img',v.tools_image);setImage('.feature-preview-calculator .feature-preview-visual img',v.calculator_image);setImage('.process-preview-image',v.process_image);setImage('.compact-trust-panel .feature-preview-visual img',v.trust_image);setImage('.mini-page-link .mini-preview-image',v.faq_image);setImage('.btx-founder-visual img',v.about_image);setImage('.contact-visual img',v.contact_image);
 }
-
 /* ── ANNOUNCEMENT ── */
 function renderAnnouncement(ann) {
   const toast = document.getElementById('announcementToast');
