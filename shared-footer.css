@@ -1,0 +1,21 @@
+/* AEmet Systems shared homepage footer — identical on every public page. */
+#aemetSharedFooter.btx-footer{position:relative;isolation:isolate;overflow:hidden;padding:13px 0 0!important;background:linear-gradient(118deg,#14253b 0%,#19263e 44%,#272448 100%);color:#dce5f0;font-family:inherit;box-sizing:border-box}
+#aemetSharedFooter.btx-footer:before{content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(ellipse at 5% 0%,rgba(32,185,201,.14),transparent 36%),radial-gradient(ellipse at 96% 12%,rgba(121,97,216,.22),transparent 33%)}
+#aemetSharedFooter.btx-footer:after{display:none}
+#aemetSharedFooter .container{width:min(1240px,calc(100% - 40px));max-width:1240px;margin-inline:auto}
+#aemetSharedFooter .btx-mini-row{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;padding-bottom:10px}
+#aemetSharedFooter .btx-footer-logo{display:inline-flex;align-items:center;gap:7px;color:#fff;font-size:1rem;font-weight:850;letter-spacing:-.035em;margin:0;flex-shrink:0;text-decoration:none}
+#aemetSharedFooter .btx-footer-logo img{width:30px;height:30px;object-fit:contain;border-radius:8px}
+#aemetSharedFooter .btx-mini-links{display:flex;align-items:center;justify-content:flex-end;gap:8px 16px;flex-wrap:wrap}
+#aemetSharedFooter .btx-mini-links a{font-size:.76rem;color:#c5d2e0;text-decoration:none}
+#aemetSharedFooter .btx-mini-links a:hover{color:#91e7e8}
+#aemetSharedFooter .btx-mini-contact{display:flex;align-items:center;justify-content:center;gap:9px 22px;flex-wrap:wrap;padding:9px 0;border-top:1px solid rgba(219,232,245,.11);border-bottom:1px solid rgba(219,232,245,.11)}
+#aemetSharedFooter .btx-mini-contact>a:not(.btx-mini-whatsapp){display:inline-flex;align-items:center;gap:8px;color:#d5e1ee;font-size:.76rem;overflow-wrap:anywhere;text-decoration:none}
+#aemetSharedFooter .btx-mini-contact>a:not(.btx-mini-whatsapp) i{color:#82dfe3;font-size:.83rem}
+#aemetSharedFooter .btx-mini-contact>a:hover{color:#91e7e8}
+#aemetSharedFooter .btx-mini-whatsapp{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;border:1px solid rgba(86,221,157,.28);border-radius:9px;padding:6px 10px;background:rgba(33,181,112,.12);color:#92efbd;font-size:.73rem;font-weight:750;text-decoration:none}
+#aemetSharedFooter .btx-mini-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;padding:8px 0 10px;color:#9fb0c3;font-size:.67rem}
+#aemetSharedFooter .btx-mini-bottom .footer-legal{display:flex;gap:12px}
+#aemetSharedFooter .btx-mini-bottom .footer-legal a{font-size:.67rem;color:#9fb0c3;text-decoration:none}
+#aemetSharedFooter .aemet-footer-admin{display:inline-flex;align-items:center;justify-content:center;width:25px;height:25px;border:1px solid rgba(125,211,252,.28);border-radius:7px;background:rgba(14,165,233,.10);color:#bae6fd;font-size:10px;font-weight:900;letter-spacing:.04em;text-decoration:none;opacity:.78}
+@media(max-width:650px){#aemetSharedFooter.btx-footer{padding-top:11px!important}#aemetSharedFooter .btx-mini-row{align-items:flex-start;flex-direction:column;gap:10px;padding-bottom:11px}#aemetSharedFooter .btx-mini-links{justify-content:flex-start;gap:9px 15px}#aemetSharedFooter .btx-mini-contact{align-items:flex-start;justify-content:flex-start;flex-direction:column;gap:10px;padding:11px 0}#aemetSharedFooter .btx-mini-contact>a:not(.btx-mini-whatsapp){font-size:.78rem}#aemetSharedFooter .btx-mini-bottom{justify-content:center;text-align:center;gap:6px 12px}}
