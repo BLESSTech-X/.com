@@ -64,7 +64,7 @@ function attachMediaPicker(wrap,input,path,previewImage){
    const result=await api("media",{method:"POST",body:fd});
    const item=result.item;
    if(!item?.id)throw Error("The server did not return the uploaded image. Please try again.");
-   const url=new URL(item.url||("/api/media/"+encodeURIComponent(item.id)),location.origin).href;
+   if(!item.url)throw Error("The Decap media upload did not return a public image path.");const url=new URL(item.url,location.origin).href;
    mediaItems=[];applyImage(url);panel.hidden=true;showStatus("Image uploaded and selected. Save the item, then publish your changes.","success");toast("Image uploaded and selected.");
   }catch(e){showStatus("Upload failed: "+e.message,"error");toast("Image upload failed.");}
   finally{upload.disabled=false;choose.disabled=false;upload.classList.remove("is-uploading");upload.querySelector("b").textContent="Upload an image";}
