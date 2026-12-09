@@ -697,7 +697,11 @@ body.home-page .contact-section{padding-top:58px;padding-bottom:58px}
   min-width:0;
   overflow-x:auto;
   overflow-y:hidden;
-  padding:8px 4px 20px;
+  /* Soft blue showcase surface behind the existing cards; card designs stay untouched. */
+  background:#e8f1fc;
+  border:1px solid #d5e5f7;
+  border-radius:22px;
+  padding:20px 18px 24px;
   scroll-snap-type:x mandatory;
   scroll-behavior:smooth;
   scrollbar-width:thin;
@@ -707,6 +711,7 @@ body.home-page .contact-section{padding-top:58px;padding-bottom:58px}
 #portfolio .portfolio-grid::-webkit-scrollbar{height:6px}
 #portfolio .portfolio-grid::-webkit-scrollbar-track{background:#e2e8f0;border-radius:99px}
 #portfolio .portfolio-grid::-webkit-scrollbar-thumb{background:#94a3b8;border-radius:99px}
+@media(max-width:600px){#portfolio .portfolio-grid{padding:14px 12px 20px;border-radius:17px}}
 #portfolio .portfolio-card{
   flex:0 0 clamp(270px,32%,360px);
   width:clamp(270px,32%,360px);
