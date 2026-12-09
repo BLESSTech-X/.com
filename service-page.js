@@ -46,11 +46,9 @@
  root.querySelectorAll('[data-service-share]').forEach(button=>button.addEventListener('click',async()=>{
   const original=button.innerHTML;button.disabled=true;button.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i> Preparing share…';
   try{
-   let files=[];
-   if(absoluteImageUrl&&navigator.canShare&&navigator.share){
-    try{const response=await fetch(absoluteImageUrl,{mode:'cors',cache:'force-cache'});if(response.ok){const blob=await response.blob(),type=blob.type||'image/jpeg',ext=type.includes('png')?'png':type.includes('webp')?'webp':'jpg';const file=new File([blob],String(s.id||'aemet-service').replace(/[^a-z0-9_-]/gi,'-')+'.'+ext,{type});if(navigator.canShare({files:[file]}))files=[file]}}catch(imageError){console.info('Image attachment unavailable; service link preview will be used.',imageError)}
-   }
-   if(navigator.share){const payload={title:'AEmet Systems — '+s.title,text:shareCaption,url:shareUrl};if(files.length)payload.files=files;await navigator.share(payload)}
+   // Share only the service caption and its crawler-friendly URL.
+   // The /share/{id} page supplies the image preview through Open Graph metadata.
+   if(navigator.share)await navigator.share({title:'AEmet Systems — '+s.title,text:shareCaption});
    else window.open(whatsappShare,'_blank','noopener,noreferrer');
   }catch(error){if(error&&error.name!=='AbortError')window.open(whatsappShare,'_blank','noopener,noreferrer')}
   finally{button.disabled=false;button.innerHTML=original}
