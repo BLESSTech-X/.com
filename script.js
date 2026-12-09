@@ -31,7 +31,7 @@ function buildSite(d) {
   renderContact(d.site);
   initHeroRotator(d.homepage?.hero_rotator);
   initServiceSearch();
-  initMobileMenu();
+  // Shared site-navigation.js owns the mobile menu to prevent duplicate click handlers.
   initCalcTabs();
   initForms(d.site);
   initSlider();
