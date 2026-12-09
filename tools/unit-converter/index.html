@@ -28,7 +28,7 @@
     .ref-card{background:var(--bg-alt);border-radius:var(--radius);padding:14px 16px;font-size:.83rem;color:var(--slate-l);line-height:1.7}
     .ref-card strong{display:block;font-size:.82rem;font-weight:700;color:var(--sky-dark);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
   </style>
-</head>
+<link rel="stylesheet" href="/site-navigation.css"></head>
 <body class="tool-page">
   <header class="tools-header">
     <div class="th-inner">
@@ -268,5 +268,5 @@ buildSelects();
 buildQuickRefs();
 document.getElementById('thToggle').addEventListener('click',()=>{ document.getElementById('thNav').classList.toggle('th-nav-open'); document.getElementById('thToggle').classList.toggle('th-toggle-open'); });
 </script>
-</body>
+<script src="/site-navigation.js" defer></script></body>
 </html>
