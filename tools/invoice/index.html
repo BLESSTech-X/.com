@@ -454,7 +454,7 @@ body::before{
 ::-webkit-scrollbar-track{background:var(--bg2)}
 ::-webkit-scrollbar-thumb{background:var(--bg3);border-radius:3px}
   </style>
-</head>
+<link rel="stylesheet" href="/site-navigation.css"></head>
 <body>
 
 <!-- HEADER -->
@@ -888,7 +888,7 @@ function printInvoice(){
     .unpaid{background:#fee2e2;color:#dc2626;display:inline-block;padding:3px 10px;border-radius:20px;font-size:.7rem;font-weight:700}
     .stamp{display:inline-block;border:3px solid #059669;color:#059669;padding:4px 12px;border-radius:6px;font-size:.78rem;font-weight:800;transform:rotate(-8deg);letter-spacing:2px}
     @media print{body{padding:20px}}
-  </style></head><body>${content}</body></html>`);
+  </style></head><body>${content}<script src="/site-navigation.js" defer></script></body></html>`);
   w.document.close();
   setTimeout(()=>w.print(), 400);
 }
