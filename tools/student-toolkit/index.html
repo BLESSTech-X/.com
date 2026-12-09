@@ -18,7 +18,7 @@ header{height:68px;border-bottom:1px solid var(--line);background:#06111fe8;posi
 @media(max-width:650px){.grid{grid-template-columns:1fr}.hero{padding-top:32px}.tabs{margin:0 -14px;padding-left:14px;padding-right:14px}.item{gap:8px}.item .btnrow{margin-top:6px}}
 @media print{header,.hero,.tabs,.btnrow,footer{display:none!important}body{background:white;color:#111}.panel{display:none!important}.panel.active{display:block!important;background:white;color:#111;border:0}.item{background:white;color:#111;border:1px solid #bbb}.muted,.sub,label{color:#333}}
 </style>
-</head>
+<link rel="stylesheet" href="/site-navigation.css"></head>
 <body>
 <header><div class="wrap nav"><a class="brand" href="../../index.html">AEmet <b>Student Toolkit</b></a><a class="back" href="../index.html">← All AEmet Tools</a></div></header>
 <main class="wrap">
@@ -59,4 +59,4 @@ $('startQuiz').onclick=()=>{if(!questions.length){alert('Add at least one questi
 let grades=load('grades',[]);function renderGrades(){let root=$('gradesList');root.innerHTML=grades.length?'':'<div class="empty">No assessments added yet.</div>';grades.forEach((g,i)=>{let d=document.createElement('div');d.className='item';d.innerHTML='<div><strong>'+esc(g.name)+'</strong><small>'+g.mark+'% mark × '+g.weight+'% weighting</small></div><button class="btn danger" data-grade-del="'+i+'">Remove</button>';root.appendChild(d)});root.querySelectorAll('[data-grade-del]').forEach(b=>b.onclick=()=>{grades.splice(+b.dataset.gradeDel,1);save('grades',grades);renderGrades()});let total=grades.reduce((s,g)=>s+g.weight,0),weighted=grades.reduce((s,g)=>s+g.mark*g.weight/100,0);$('gradeStats').textContent='Total weighting: '+total.toFixed(2)+'% · '+(total<100?'Remaining: '+(100-total).toFixed(2)+'%':total>100?'Weightings exceed 100%':'Weightings complete');$('gradeResult').textContent=total>0&&total<=100?'Current weighted contribution: '+weighted.toFixed(2)+'%':'—'}
 $('addGrade').onclick=()=>{let name=$('assessment').value.trim()||'Assessment '+(grades.length+1),mark=+$('mark').value,weight=+$('weight').value;if($('mark').value===''||$('weight').value===''||mark<0||mark>100||weight<=0||weight>100){alert('Enter a mark from 0 to 100 and a weighting greater than 0 up to 100.');return}if(grades.reduce((s,g)=>s+g.weight,0)+weight>100.001){alert('The total weighting cannot exceed 100%.');return}grades.push({name,mark,weight});save('grades',grades);$('assessment').value='';$('mark').value='';$('weight').value='';renderGrades()};$('clearGrades').onclick=()=>{if(confirm('Clear all assessments?')){grades=[];save('grades',grades);renderGrades()}};renderGrades();
 </script>
-</body></html>
+<script src="/site-navigation.js" defer></script></body></html>
