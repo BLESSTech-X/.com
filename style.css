@@ -3839,3 +3839,9 @@ body{padding-top:var(--header-h)!important}
 #portfolio .portfolio-nav{background:#fff!important;color:#1769d2!important;border-color:#dce6f1!important}
 #portfolio .portfolio-nav:hover{background:#1769d2!important;color:#fff!important}
 @media(max-width:760px){#portfolio .portfolio-card{flex-basis:min(84%,330px)!important;width:min(84%,330px)!important}#portfolio .portfolio-card-body{padding:14px!important}}
+
+
+#portfolio .pc-body{background:#fff!important;color:#172d46!important}
+#portfolio .pc-body h3{color:#142a43!important;text-shadow:none!important}
+#portfolio .pc-body p{color:#6d8095!important}
+#portfolio .pc-body a{color:#1769d2!important}
