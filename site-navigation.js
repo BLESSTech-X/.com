@@ -36,7 +36,7 @@ let bar=document.querySelector('.mobile-tab-bar');
 if(!bar){bar=document.createElement('div');bar.className='mobile-tab-bar';document.body.appendChild(bar);}
 bar.innerHTML='<a href="/" class="tab-bar-item" data-tab="home"><i class="fas fa-home" aria-hidden="true"></i><span>Home</span></a><a href="/#services" class="tab-bar-item" data-tab="services"><i class="fas fa-briefcase" aria-hidden="true"></i><span>Services</span></a><a href="/portfolio.html" class="tab-bar-item" data-tab="portfolio"><i class="fas fa-images" aria-hidden="true"></i><span>Portfolio</span></a><a href="/about.html" class="tab-bar-item" data-tab="about"><i class="fas fa-circle-info" aria-hidden="true"></i><span>About</span></a><a href="https://wa.me/260979603741" class="tab-bar-item tab-wa" target="_blank" rel="noopener" data-tab="chat"><i class="fab fa-whatsapp" aria-hidden="true"></i><span>Chat</span></a>';
 bar.querySelectorAll('.tab-bar-item').forEach(a=>a.classList.remove('active'));
-const activeKey=path==='/'||path.endsWith('/index.html')?'home':path.endsWith('/portfolio.html')?'portfolio':path.endsWith('/about.html')?'about':path.includes('/services/')||path.endsWith('/service.html')?'services':'';
+const activeKey=path==='/'||path==='/index.html'?'home':path.endsWith('/portfolio.html')?'portfolio':path.endsWith('/about.html')?'about':path.includes('/services/')||path.endsWith('/service.html')?'services':'';
 const active=activeKey?bar.querySelector('[data-tab="'+activeKey+'"]'):null;
 if(active)active.classList.add('active');
 
