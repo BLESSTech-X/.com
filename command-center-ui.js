@@ -10,12 +10,8 @@
   ["services","Services & pricing","Website","Edit service descriptions, prices and visibility."],
   ["portfolio","Portfolio","Website","Manage project showcases and live links."],
   ["proof","Testimonials & team","Website","Maintain trust signals and team information."],
-  ["faq","FAQs","Website","Manage common customer questions."],
-  ["tools","Tools directory","Website","Manage published tools and categories."],
-  ["settings","Site settings","Website","Update global brand and contact details."],
-  ["visuals","Images & backgrounds","Website","Change section backgrounds and visual assets."],
-  ["blog","Blog Studio","Content","Write, edit and publish articles."],
-  ["media","Media library","Content","Upload and organise website assets."],
+  ["faq","FAQs","Website","Manage common customer questions."],  ["settings","Site settings","Website","Update global brand and contact details."],
+  ["visuals","Images & backgrounds","Website","Change section backgrounds and visual assets."],  ["media","Media library","Content","Upload and organise website assets."],
   ["publishing","Publishing","Content","Review and publish pending website changes."]
  ];
  const groups={};
