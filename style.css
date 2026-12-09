@@ -3644,3 +3644,94 @@ body{padding-top:var(--header-h)!important}
   #portfolio .portfolio-card,#portfolio .portfolio-card img{transition:none}
   #portfolio .portfolio-card:hover,#portfolio .portfolio-card:focus-visible{transform:none}
 }
+
+
+/* HOMEPAGE SERVICE CARDS — slightly smaller with balanced, contained content */
+#services .services-grid{
+  grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));
+  gap:16px;
+  align-items:stretch;
+}
+#services .service-post-card{
+  min-width:0;
+  border-radius:16px;
+}
+#services .service-post-head{
+  gap:8px;
+  padding:12px 13px 9px;
+}
+#services .service-post-avatar{
+  width:38px;
+  height:38px;
+  flex-basis:38px;
+}
+#services .service-post-tag{
+  max-width:42%;
+  font-size:.62rem;
+  padding:4px 7px;
+}
+#services .service-post-copy{
+  padding:3px 14px 11px;
+  min-width:0;
+}
+#services .service-post-copy h3{
+  font-size:1rem;
+  line-height:1.3;
+  overflow-wrap:anywhere;
+}
+#services .service-post-copy p{
+  font-size:.82rem;
+  line-height:1.48;
+  -webkit-line-clamp:3;
+  overflow-wrap:anywhere;
+}
+#services .service-post-image-link{
+  aspect-ratio:16/10;
+}
+#services .service-post-offer{
+  padding:11px 13px 10px;
+  align-items:center;
+  min-width:0;
+}
+#services .service-post-offer>div{min-width:0}
+#services .service-post-offer .service-price{
+  font-size:.86rem;
+  line-height:1.3;
+}
+#services .service-post-actions{
+  margin-inline:12px;
+}
+#services .service-post-actions button,
+#services .service-post-actions>a{
+  padding:9px 2px;
+  font-size:.68rem;
+  gap:4px;
+  min-width:0;
+}
+#services .service-post-actions span{
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+#services .service-post-cta{
+  padding:10px 12px 12px;
+}
+#services .service-post-cta .btn{
+  min-height:38px;
+  padding:8px 10px;
+  font-size:.8rem;
+  white-space:normal;
+  line-height:1.25;
+  text-align:center;
+}
+@media(max-width:760px){
+  #services .services-grid{gap:12px}
+  #services .service-post-image-link{aspect-ratio:16/10}
+  #services .service-post-copy{padding-inline:12px}
+  #services .service-post-copy h3{font-size:.94rem}
+  #services .service-post-copy p{font-size:.78rem}
+}
+@media(max-width:420px){
+  #services .services-grid{grid-template-columns:minmax(0,1fr);gap:14px}
+  #services .service-post-image-link{aspect-ratio:16/9}
+  #services .service-post-copy p{-webkit-line-clamp:unset}
+}
