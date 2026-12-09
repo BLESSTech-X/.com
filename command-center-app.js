@@ -6,7 +6,7 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const api=async(path,options={})=>{const headers=options.body instanceof FormData?{}:{"content-type":"application/json"};const r=await fetch("/api/"+path,{cache:"no-store",...options,headers:{...headers,...options.headers}});const d=await r.json().catch(()=>({}));if(!r.ok){if(r.status===401){location.href="/command-centre-login.html";}throw Error(d.error||"Request failed ("+r.status+")");}return d;};
 const toast=message=>{const el=$("#toast");el.textContent=message;el.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("show"),3200);};
 const groups={
-home:{title:"Homepage",keys:["homepage"]},
+home:{title:"Homepage Settings",keys:["site","homepage","visuals"]},
 announcement:{title:"Announcement bar",keys:["announcement"]},
 stats:{title:"Website statistics",keys:["stats"]},
 about:{title:"About page",keys:["about_page"]},
@@ -22,8 +22,8 @@ tools:{title:"Free tools",keys:["tools"]},
 settings:{title:"Brand settings",keys:["site"]},
 visuals:{title:"Images & backgrounds",keys:["visuals"]}
 };
-const labels={homepage:"Homepage sections",announcement:"Announcement bar",stats:"Website statistics",about_page:"About page",contact_page:"Contact page",services:"Services catalogue",portfolio:"Portfolio projects",testimonials:"Client testimonials",team:"Team profiles",process_steps:"How we work",faqs:"Frequently asked questions",tools:"Published tools",tools_categories:"Tool categories",site:"Global site information",visuals:"Website images and backgrounds"};
-const descriptions={homepage:"Main hero copy, buttons, section headings and supporting text.",announcement:"A short optional banner shown across the website.",stats:"Only publish accurate figures that you can support.",about_page:"Your company story and about-page sections.",contact_page:"Contact-page introduction and form wording.",services:"Each service can be published or hidden. Update prices and descriptions here.",portfolio:"Add project visuals, descriptions and working links.",testimonials:"Use genuine customer feedback and approved names/photos.",team:"Team member names, roles, photos, skills and biographies.",process_steps:"Explain the steps customers can expect when working with AEmet.",faqs:"Clear answers to questions customers commonly ask.",tools:"Each tool needs a unique ID and a valid website path.",tools_categories:"Categories organise the tools directory.",site:"These details are reused in the website header, footer, contact areas and metadata."};
+const labels={homepage:"Homepage sections",announcement:"Announcement bar",stats:"Website statistics",about_page:"About page",contact_page:"Contact page",services:"Services catalogue",portfolio:"Portfolio projects",testimonials:"Client testimonials",team:"Team profiles",process_steps:"How we work",faqs:"Frequently asked questions",tools:"Published tools",tools_categories:"Tool categories",site:"Global site information",visuals:"Homepage section images and backgrounds"};
+const descriptions={homepage:"Control the homepage identity, hero, every section introduction, buttons, links and section imagery. Services and portfolio entries remain in their own managers.",announcement:"A short optional banner shown across the website.",stats:"Only publish accurate figures that you can support.",about_page:"Your company story and about-page sections.",contact_page:"Contact-page introduction and form wording.",services:"Each service can be published or hidden. Update prices and descriptions here.",portfolio:"Add project visuals, descriptions and working links.",testimonials:"Use genuine customer feedback and approved names/photos.",team:"Team member names, roles, photos, skills and biographies.",process_steps:"Explain the steps customers can expect when working with AEmet.",faqs:"Clear answers to questions customers commonly ask.",tools:"Each tool needs a unique ID and a valid website path.",tools_categories:"Categories organise the tools directory.",site:"These details are reused in the website header, footer, contact areas and metadata."};
 const templates={
 services:{badge:"",price:"",sort_order:0,featured:false,published:true,best_for:"",gallery:[],delivery_time:"",title:"New service",long_description:"",id:"new-service",image:"",description:"",features:[],demo_links:[],category:"web"},
 portfolio:{detail:"",title:"New project",tags:[],id:"new-project",image:"",after:null,live_url:"",description:"",category:"website",verified_results:false,before:null},
@@ -99,6 +99,21 @@ function fieldControl(key,value,path,full=false){
 }
 function newValue(key){return clone(templates[key]||{});}
 function newArrayItem(key,arr,path){if(path.length===1&&templates[key])return clone(templates[key]);if(templates[key]&&key==="sections")return clone(templates.sections);if(arr.length&&typeof arr[0]==="string")return "";if(arr.length&&arr[0]&&typeof arr[0]==="object")return {};return "";}
+function renderGroupedFields(obj,path,container,groups){
+ const used=new Set();
+ groups.forEach(group=>{
+  const keys=group.keys.filter(key=>Object.prototype.hasOwnProperty.call(obj||{},key));if(!keys.length)return;
+  keys.forEach(key=>used.add(key));
+  const card=document.createElement("section");card.className="homepage-field-group";
+  const heading=document.createElement("div");heading.className="homepage-field-group-head";
+  const title=document.createElement("b");title.textContent=group.title;heading.append(title);
+  if(group.hint){const hint=document.createElement("small");hint.textContent=group.hint;heading.append(hint);}
+  const grid=document.createElement("div");grid.className="field-grid";
+  keys.forEach(key=>{const value=obj[key],p=path.concat(key);if(Array.isArray(value)){const n=renderArray(key,value,p);n.classList.add("full");grid.append(n);}else if(value&&typeof value==="object"){const box=document.createElement("div");box.className="field full nested";const h=document.createElement("b");h.textContent=pretty(key);box.append(h);renderObjectFields(value,p,box);grid.append(box);}else grid.append(fieldControl(key,value,p,/description|body|text|long_description|bio|quote|detail/.test(key)));});
+  card.append(heading,grid);container.append(card);
+ });
+ const remaining=Object.keys(obj||{}).filter(key=>!used.has(key));if(remaining.length){const extra={};remaining.forEach(key=>extra[key]=obj[key]);renderObjectFields(extra,path,container);}
+}
 function renderObjectFields(obj,path,container){
  const grid=document.createElement("div");grid.className="field-grid";
  Object.entries(obj||{}).forEach(([key,value])=>{
@@ -152,7 +167,30 @@ let currentView="dashboard";
 function renderActiveEditor(){
  const group=groups[currentView];if(!group||!draft)return;const root=$("#editor-"+currentView);root.innerHTML="";
  const toolbar=document.createElement("div");toolbar.className="workspace-toolbar";const hint=document.createElement("div");hint.className="workspace-hint";hint.innerHTML="<span>✦</span> Changes publish to GitHub";const refresh=document.createElement("button");refresh.className="btn";refresh.type="button";refresh.textContent="↻ Refresh";refresh.onclick=async()=>{if(dirty&&!confirm("Discard unpublished changes and reload?"))return;await loadContent();renderActiveEditor();};toolbar.append(hint,refresh);root.append(toolbar);
- group.keys.forEach(key=>{const value=draft[key];if(value===undefined)return;const section=document.createElement("section");section.className="editor-section workspace-section";if(Array.isArray(value))section.append(renderArray(key,value,[key]));else if(value&&typeof value==="object"){const head=document.createElement("div");head.className="library-head object-head";const h=document.createElement("h2");h.textContent=labels[key]||pretty(key);head.append(h);section.append(head);const fields=document.createElement("div");fields.className="object-fields";renderObjectFields(value,[key],fields);section.append(fields);}root.append(section);});
+ group.keys.forEach(key=>{const value=draft[key];if(value===undefined)return;const section=document.createElement("section");section.className="editor-section workspace-section";
+ if(Array.isArray(value))section.append(renderArray(key,value,[key]));
+ else if(value&&typeof value==="object"){
+  const head=document.createElement("div");head.className="library-head object-head";const h=document.createElement("h2");h.textContent=key==="site"&&currentView==="home"?"Brand identity":labels[key]||pretty(key);head.append(h);section.append(head);
+  const fields=document.createElement("div");fields.className="object-fields";
+  if(currentView==="home"&&key==="site"){const identity={name:value.name,logo:value.logo,tagline:value.tagline};renderGroupedFields(identity,[key],fields,[{title:"Homepage brand",hint:"These shared details are used by the header and footer.",keys:["name","logo","tagline"]}]);}
+  else if(currentView==="home"&&key==="homepage"){renderGroupedFields(value,[key],fields,[
+   {title:"Hero section",hint:"The first message visitors see, including rotating text and both calls to action.",keys:["hero_badge","hero_title","hero_rotator","hero_subtitle","hero_description","hero_primary_cta","hero_primary_cta_link","hero_secondary_cta","hero_secondary_cta_link"]},
+   {title:"Services introduction",keys:["services_title","services_subtitle"]},{title:"Portfolio introduction",keys:["portfolio_title","portfolio_subtitle","portfolio_cta_text","portfolio_cta_link"]},
+   {title:"Free tools section",keys:["tools_eyebrow","tools_title","tools_subtitle","tools_cta_text","tools_cta_link"]},{title:"Growth calculator section",keys:["calculator_eyebrow","calculator_title","calculator_subtitle","calculator_cta_text","calculator_cta_link"]},
+   {title:"How we work section",keys:["process_eyebrow","process_title","process_subtitle","process_cta_text","process_cta_link"]},{title:"Client feedback section",keys:["trust_eyebrow","trust_title","trust_subtitle","trust_cta_text","trust_cta_link","testimonials_eyebrow","testimonials_title","testimonials_subtitle"]},
+   {title:"FAQs section",keys:["faq_eyebrow","faq_title","faq_subtitle","faq_cta_text","faq_cta_link"]},{title:"About / founder section",keys:["about_eyebrow","about_title","about_description","founder_name","founder_role","about_cta_text","about_cta_link"]},
+   {title:"Contact section",keys:["contact_eyebrow","contact_title","contact_description","contact_primary_cta","contact_primary_link","contact_secondary_cta","contact_secondary_link"]}
+  ]);}
+  else if(currentView==="home"&&key==="visuals"){renderGroupedFields(value,[key],fields,[
+   {title:"Section background images",hint:"Optional backgrounds applied behind the whole section.",keys:["hero_background","services_background","portfolio_background","tools_background","calculator_background","process_background","testimonials_background","faq_background","about_background","contact_background","footer_background"]},
+   {title:"Images inside homepage sections",hint:"Change the photos and illustrations displayed within each section.",keys:["tools_image","calculator_image","process_image","trust_image","faq_image","about_image","contact_image"]},
+   {title:"Promotional banner backgrounds",keys:["ecommerce_promo_background","branding_promo_background","tools_promo_background","announcement_background"]}
+  ]);}
+  else renderObjectFields(value,[key],fields);
+  section.append(fields);
+ }
+ root.append(section);
+ });
  const actions=document.createElement("div");actions.className="workspace-savebar";const note=document.createElement("span");note.textContent=dirty?"🟠 Unsaved changes":"✓ All changes saved";const publish=document.createElement("button");publish.className="btn primary";publish.type="button";publish.textContent="Publish changes ↑";publish.onclick=publishContent;actions.append(note,publish);root.append(actions);
 }
 async function loadContent(){
