@@ -3816,3 +3816,26 @@ body{padding-top:var(--header-h)!important}
 @media(prefers-reduced-motion:reduce){
   .offer-toast{transition:none!important}
 }
+
+
+/* AEmet portfolio refresh — clean, bright project cards on the homepage. */
+#portfolio{background:#f5f8fc!important;color:#152a42!important}
+#portfolio .section-title{color:#142a43!important}
+#portfolio .section-sub{color:#718399!important}
+#portfolio .portfolio-card{background:#fff!important;border:1px solid #e2eaf2!important;border-radius:17px!important;box-shadow:0 8px 24px rgba(20,45,75,.075)!important;overflow:hidden!important}
+#portfolio .portfolio-card:hover{transform:translateY(-4px)!important;box-shadow:0 16px 34px rgba(20,45,75,.13)!important;border-color:#c8d9ed!important}
+#portfolio .portfolio-card-media{height:auto!important;aspect-ratio:16/10!important;background:#edf2f7!important}
+#portfolio .portfolio-card-media::after{display:none!important}
+#portfolio .portfolio-card-media img{width:100%!important;height:100%!important;object-fit:cover!important;display:block}
+#portfolio .portfolio-card-kicker{background:rgba(255,255,255,.94)!important;border:1px solid #dce7f2!important;color:#275b94!important;box-shadow:0 3px 12px rgba(12,35,60,.08)!important;backdrop-filter:blur(8px)}
+#portfolio .portfolio-card-open{background:#1769d2!important;border:1px solid #1769d2!important;color:#fff!important;box-shadow:0 5px 14px rgba(23,105,210,.22)!important}
+#portfolio .portfolio-card-body,#portfolio .portfolio-card .portfolio-card-body{background:#fff!important;color:#172d46!important;padding:18px!important}
+#portfolio .portfolio-card h3,#portfolio .portfolio-card-body h3{color:#142a43!important;text-shadow:none!important;font-size:1.04rem!important;line-height:1.35!important}
+#portfolio .portfolio-card p,#portfolio .portfolio-card-body p{color:#6d8095!important;line-height:1.6!important;font-size:.86rem!important}
+#portfolio .portfolio-card .tag{background:#edf4fc!important;border:1px solid #e0eaf5!important;color:#426488!important}
+#portfolio .portfolio-card-footer{border-top:1px solid #edf1f6!important;color:#8190a1!important}
+#portfolio .portfolio-card-footer>span:first-child i{color:#159565!important}
+#portfolio .portfolio-card-link{color:#1769d2!important}
+#portfolio .portfolio-nav{background:#fff!important;color:#1769d2!important;border-color:#dce6f1!important}
+#portfolio .portfolio-nav:hover{background:#1769d2!important;color:#fff!important}
+@media(max-width:760px){#portfolio .portfolio-card{flex-basis:min(84%,330px)!important;width:min(84%,330px)!important}#portfolio .portfolio-card-body{padding:14px!important}}
