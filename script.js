@@ -282,8 +282,10 @@ async function shareService(id) {
 }
 function handleServiceDeepLink() {
   const match = location.hash.match(/^#service=(.+)$/);
-  if (match) openServiceModal(decodeURIComponent(match[1]), true);
-  else if (document.getElementById('serviceModal')?.classList.contains('open')) closeModal('serviceModal');
+  if (match) {
+    const id = decodeURIComponent(match[1]);
+    window.location.href = '/service.html?id=' + encodeURIComponent(id);
+  }
 }
 function quoteService(name, price) {
   const cleanName = String(name || 'a digital service').trim();
