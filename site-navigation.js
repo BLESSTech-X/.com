@@ -32,6 +32,12 @@ bar.querySelectorAll('.tab-bar-item').forEach(a=>a.classList.remove('active'));
 const active=path.includes('/tools/')?bar.querySelector('a[href="/tools/index.html"]'):path.endsWith('/blog.html')?bar.querySelector('a[href="/blog.html"]'):path==='/'||path.endsWith('/index.html')?bar.querySelector('a[href="/"]'):path.includes('service')?bar.querySelector('a[href="/#services"]'):null;
 if(active)active.classList.add('active');
 
+// Ensure footer and shared navigation icons render consistently.
+if(!document.querySelector('link[href*="font-awesome"],link[href*="fontawesome"]')){
+ const icons=document.createElement('link');
+ icons.rel='stylesheet';icons.href='https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css';
+ document.head.appendChild(icons);
+}
 // Keep the footer identical to the homepage on every public page.
 if(!document.querySelector('link[data-aemet-footer-css]')){
  const footerCss=document.createElement('link');
