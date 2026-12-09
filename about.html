@@ -59,7 +59,33 @@
     .team-founder-card span{font-size:12px;color:#64748b}
     @media(max-width:700px){.founder-profile{grid-template-columns:1fr;gap:20px;padding:17px}.founder-profile-photo{height:320px}.team-founder-card{align-items:flex-start}.team-founder-card img{width:78px;height:78px;flex-basis:78px}}
 
-  </style>
+  
+    .about-page-container{max-width:1100px!important;padding:clamp(20px,4vw,42px)!important}
+    .team-profile{margin:0 0 48px!important}
+    .team-profile-heading{text-align:left!important;max-width:760px!important;margin:0 0 24px!important}
+    .team-profile-heading h1{font:800 clamp(2rem,4vw,3rem)/1.08 Manrope,system-ui,sans-serif;color:#10243c;letter-spacing:-.05em;margin:9px 0 10px}
+    .team-profile-heading p{color:#65778d;line-height:1.7;max-width:620px}
+    .team-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+    .team-member-card{min-width:0;overflow:hidden;background:#fff;border:1px solid #e1e9f2;border-radius:19px;box-shadow:0 12px 34px rgba(15,35,60,.055)}
+    .team-member-top{display:flex;align-items:center;gap:17px;padding:20px 20px 16px;background:linear-gradient(120deg,#f5f9ff,#fff)}
+    .team-member-avatar{width:94px;height:94px;flex:0 0 94px;object-fit:cover;object-position:center;border-radius:16px;background:#e7eef7}
+    .team-member-top h2{font:800 1.12rem Manrope,sans-serif;color:#10243c;margin:0 0 5px}
+    .team-member-role{font-size:.82rem;color:#1769d2;font-weight:800;margin:0!important}
+    .team-member-body{padding:0 20px 20px}
+    .team-member-bio{font-size:.88rem;line-height:1.75;color:#586d83;margin:0 0 15px}
+    .team-member-skills{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 15px}
+    .team-member-skills span{padding:6px 9px;border-radius:30px;background:#edf5ff;color:#315d8c;font-size:.7rem;font-weight:750}
+    .team-member-quote{margin:0;padding:12px 14px;border-left:3px solid #3181df;border-radius:0 10px 10px 0;background:#f5f8fc;color:#49627d;font-size:.8rem;line-height:1.65;font-style:italic}
+    .team-loading{color:#72849a;padding:20px}
+    .about-company{border-top:1px solid #e7edf4;padding-top:30px}
+    .about-company>h1{font:800 clamp(1.8rem,3.5vw,2.5rem) Manrope,sans-serif;color:#10243c;letter-spacing:-.045em;margin:0 0 8px}
+    .about-company .tagline{text-align:left;color:#63778e;font-size:1rem;margin:0 0 24px}
+    .about-company h2{font:800 1.18rem Manrope,sans-serif;color:#10243c;margin:26px 0 8px}
+    .about-company p{color:#52677f;line-height:1.8;margin:0 0 14px}
+    .about-founder-story{display:grid;grid-template-columns:180px minmax(0,1fr);gap:20px;align-items:center;margin-top:15px}
+    .about-founder-story img{width:100%;height:180px;object-fit:cover;object-position:center 35%;border-radius:15px}
+    @media(max-width:700px){.team-grid{grid-template-columns:1fr}.team-member-top{padding:16px}.team-member-avatar{width:78px;height:78px;flex-basis:78px}.team-member-body{padding:0 16px 17px}.about-founder-story{grid-template-columns:1fr}.about-founder-story img{height:230px;max-width:280px}}
+</style>
 <style id="shared-homepage-header">
 body{padding-top:70px!important}
 .site-header{position:fixed!important;top:0!important;left:0!important;right:0!important;width:100%;height:70px!important;padding:0!important;background:rgba(255,255,255,.97)!important;backdrop-filter:blur(12px);border-bottom:1px solid #e2e8f0;box-shadow:0 5px 24px rgba(20,40,65,.045);z-index:1000}
@@ -119,35 +145,22 @@ body{padding-top:70px!important}
 </header>
 
   <main class="container">
-    <div class="page-container">
-      <h1 id="aboutPageTitle">About AEmet Systems</h1>
-      <p class="tagline" id="aboutPageTagline">Founded in Lusaka, built for Zambia. 🇿🇲</p>
-
-      <div id="aboutSections">
-      <h2>Who We Are</h2>
-      <p>AEmet Systems exists to make professional digital services accessible to every Zambian entrepreneur — not just large corporates.</p>
-      <h2>What We Do</h2>
-      <p>We build websites, e-commerce stores with Airtel Money and MTN Money, logos, graphic design, and social media management for Zambian businesses and schools.</p>
-      <h2>Our Results</h2>
-      <p>We help businesses build a stronger online presence with practical digital solutions. Published results and client stories should be added only when they can be verified.</p>
-      <section class="founder-profile" aria-labelledby="founderHeading">
-        <div class="founder-profile-photo"><img src="https://i.ibb.co/wFsq9SdJ/file-00000000f57082088b99d95dddfd5e53-2.jpg" alt="Barack Blessings, Founder and Lead Developer of AEmet Systems" loading="lazy"></div>
-        <div class="founder-profile-copy">
-          <span class="founder-eyebrow">LEADERSHIP</span>
-          <h2 id="founderHeading">Our Founder</h2>
-          <h3>Barack Blessings</h3>
-          <p class="founder-role">Founder &amp; Lead Developer</p>
-          <p>Barack Blessings founded AEmet Systems with a focus on making useful digital solutions more accessible to Zambian businesses. He leads the development of websites, online stores and practical digital tools that help businesses build a stronger online presence.</p>
+    <div class="page-container about-page-container">
+      <section class="team-profile" id="teamProfiles" aria-labelledby="teamHeading">
+        <div class="team-profile-heading">
+          <span class="founder-eyebrow">THE PEOPLE BEHIND THE WORK</span>
+          <h1 id="teamHeading">Meet the Team</h1>
+          <p>Meet the people, experience and expertise behind AEmet Systems.</p>
+        </div>
+        <div class="team-grid" id="teamGrid"><p class="team-loading">Loading our team…</p></div>
+      </section>
+      <section class="about-company" aria-labelledby="aboutPageTitle">
+        <h1 id="aboutPageTitle">About AEmet Systems</h1>
+        <p class="tagline" id="aboutPageTagline">Built in Zambia. Creating technology for what comes next.</p>
+        <div id="aboutSections">
+          <h2>Who We Are</h2><p>AEmet Systems is a technology company focused on designing, building and improving digital products and systems.</p>
         </div>
       </section>
-      <section class="team-profile" aria-labelledby="teamHeading">
-        <div class="team-profile-heading"><span class="founder-eyebrow">THE PEOPLE BEHIND THE WORK</span><h2 id="teamHeading">Meet the Team</h2><p>A hands-on founder-led team, focused on building practical digital experiences for businesses.</p></div>
-        <article class="team-founder-card">
-          <img src="https://i.ibb.co/wFsq9SdJ/file-00000000f57082088b99d95dddfd5e53-2.jpg" alt="Barack Blessings" loading="lazy">
-          <div><h3>Barack Blessings</h3><p>Founder &amp; Lead Developer</p><span>Websites · Digital systems · Business tools</span></div>
-        </article>
-      </section>
-      </div>
     </div>
   </main>
 
