@@ -194,7 +194,7 @@ body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
 /* ══ DIVIDER ══ */
 .hdiv{height:1px;background:var(--bdr);margin:clamp(10px,1.8vw,14px) 0}
 </style>
-</head>
+<link rel="stylesheet" href="/site-navigation.css"></head>
 <body>
 
 <header class="hdr" id="hdr">
@@ -599,5 +599,5 @@ window.addEventListener('scroll', function() {
   document.getElementById('hdr').classList.toggle('scrolled', window.scrollY > 8);
 }, { passive: true });
 </script>
-</body>
+<script src="/site-navigation.js" defer></script></body>
 </html>
