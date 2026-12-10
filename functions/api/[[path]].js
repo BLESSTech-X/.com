@@ -373,8 +373,13 @@ async function api(context){
       if(!project)return json({error:"Project not found."},404);
       const stateRow=await env.DB.prepare("SELECT value_json FROM workspace_settings WHERE key='portfolio_publication'").first();
       const publicationState=parse(stateRow?.value_json,{});
-      const nextPublished=input.portfolioPublished===undefined?!!publicationState[project.id]:input.portfolioPublished===true;
+      const requestedStatus=input.status===undefined?null:(input.status==="suspended"?"suspended":"active");
+      const nextPublished=input.portfolioPublished===undefined?(requestedStatus==="suspended"?false:!!publicationState[project.id]):input.portfolioPublished===true;
       const updates=[],values=[];
+      if(requestedStatus!==null){updates.push("status=?");values.push(requestedStatus);}
+      if(input.title!==undefined){const title=safeText(input.title,100);if(title.length<2)return json({error:"Project name must contain at least 2 characters."},400);updates.push("title=?");values.push(title);}
+      if(input.description!==undefined){updates.push("description=?");values.push(safeText(input.description,500));}
+      for(const [field,column] of [["projectUrl","project_url"],["discoverableUrl","discoverable_url"]])if(input[field]!==undefined){const value=safeText(input[field],1000);if(value){try{const u=new URL(value);if(u.protocol!=="https:")throw new Error();}catch{return json({error:"Project and discovery links must be valid HTTPS URLs."},400);}}updates.push(column+"=?");values.push(value);}
       if(input.projectStatus!==undefined){const status=["waiting_payment","in_production","in_review","completed","on_hold"].includes(input.projectStatus)?input.projectStatus:"in_production";updates.push("project_status=?");values.push(status);}
       if(input.paymentStatus!==undefined){const payment=["unpaid","deposit_paid","part_paid","paid","not_applicable"].includes(input.paymentStatus)?input.paymentStatus:"not_applicable";updates.push("payment_status=?");values.push(payment);}
       if(input.previewImage!==undefined){
@@ -382,7 +387,7 @@ async function api(context){
         if(image){try{const u=new URL(image);if(u.protocol!=="https:")throw new Error();}catch{return json({error:"Project image must be a valid HTTPS URL."},400);}}
         updates.push("preview_image=?");values.push(image);
       }
-      const shouldSync=input.portfolioPublished!==undefined||(input.previewImage!==undefined&&nextPublished);
+      const shouldSync=input.portfolioPublished!==undefined||(input.previewImage!==undefined&&nextPublished)||(requestedStatus==="suspended"&&!!publicationState[project.id]);
       const effectiveProjectStatus=input.projectStatus===undefined?project.project_status:input.projectStatus;
       if(input.portfolioPublished===true&&effectiveProjectStatus!=="completed")return json({error:"Mark the project as Completed before publishing it to the portfolio."},409);
       if(shouldSync){
