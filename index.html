@@ -636,7 +636,7 @@
     color: rgba(255, 255, 255, 0.92) !important;
   }
 </style>
-</head>
+<style id="aemet-photo-picker-style">.aemet-photo-picker{display:flex;align-items:center;gap:11px;width:100%;min-height:58px;padding:10px 13px;margin:7px 0;border:1px solid #dce6ef;border-radius:11px;background:linear-gradient(135deg,#f2f9ff,#fff);color:#29445e;cursor:pointer;transition:border-color .18s,background .18s,box-shadow .18s}.aemet-photo-picker:hover{border-color:#4b9bcf;background:#f4faff;box-shadow:0 5px 16px #123b5c0d}.aemet-photo-picker-icon{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:#e2f2fd;color:#1678c8;font-size:21px;font-weight:800}.aemet-photo-picker b,.aemet-photo-picker small{display:block}.aemet-photo-picker b{font-size:11px;color:#183650}.aemet-photo-picker small{font-size:9px;color:#8192a3;margin-top:3px}</style></head>
 <body class="home-page">
 
   <!-- Reading progress bar -->
@@ -924,7 +924,7 @@
           <h3>Share your experience</h3><p>Your feedback helps others understand what it is like to work with AEmet Systems.</p>
           <div class="review-form-grid">
             <div class="review-field"><label for="reviewName">Your name</label><input id="reviewName" name="name" type="text" maxlength="70" autocomplete="name" required placeholder="Enter your name"></div>
-            <div class="review-field"><label for="reviewPhoto">Your photo <span style="font-weight:400;color:#738398">(optional)</span></label><input id="reviewPhoto" name="photo" type="file" accept="image/jpeg,image/png,image/webp"><img id="reviewPhotoPreview" class="review-photo-preview" alt="Selected profile photo preview" hidden></div>
+            <div class="review-field"><label for="reviewPhoto">Your photo <span style="font-weight:400;color:#738398">(optional)</span></label><label class="aemet-photo-picker" for="reviewPhoto"><span class="aemet-photo-picker-icon">↑</span><span><b>Choose a photo</b><small>JPG, PNG or WebP</small></span></label><input id="reviewPhoto" name="photo" type="file" accept="image/jpeg,image/png,image/webp" hidden><img id="reviewPhotoPreview" class="review-photo-preview" alt="Selected profile photo preview" hidden></div>
             <div class="review-field full"><label>Rate your experience</label><div class="review-stars" role="group" aria-label="Choose a rating"><button type="button" data-review-rating="1" aria-label="1 star" aria-pressed="false">★</button><button type="button" data-review-rating="2" aria-label="2 stars" aria-pressed="false">★</button><button type="button" data-review-rating="3" aria-label="3 stars" aria-pressed="false">★</button><button type="button" data-review-rating="4" aria-label="4 stars" aria-pressed="false">★</button><button type="button" data-review-rating="5" class="selected" aria-label="5 stars" aria-pressed="true">★</button></div><input id="reviewRating" type="hidden" value="5"></div>
             <div class="review-field full"><label for="reviewText">Your review</label><textarea id="reviewText" name="review" maxlength="1200" minlength="8" required placeholder="Tell us about your experience…"></textarea></div>
           </div>
