@@ -55,8 +55,9 @@
   finally{button.disabled=false;button.innerHTML=original}
  }));
 
- const quoteMessage=['Hello AEmet Systems! I would like to request a quote for:','', 'Service: '+s.title,'Starting price: '+(s.price||'To be confirmed'),'', 'Business name:','My name:','Phone:','Main goal / requirements:','', 'Service details and image preview: '+shareUrl].join('\n');
- const quoteUrl='https://wa.me/'+phone+'?text='+encodeURIComponent(quoteMessage);
- root.querySelectorAll('[data-service-quote]').forEach(button=>button.addEventListener('click',()=>window.open(quoteUrl,'_blank','noopener,noreferrer')));
+ const quoteDetails=[s.title,s.price||"To be confirmed",s.long_description||s.description||"",...(Array.isArray(s.features)?s.features.map(x=>"Included: "+x):[]),s.delivery_time?"Typical turnaround: "+s.delivery_time:"",s.best_for?"Best for: "+s.best_for:""].filter(Boolean).join("\n\n");
+ const quoteParams=new URLSearchParams({service:s.id,service_name:s.title,service_price:s.price||"",service_image:img,service_description:s.description||"",service_details:quoteDetails,service_features:(s.features||[]).slice(0,12).join(" • "),service_gallery:gallery.slice(0,6).join("|"),entry_point:"service_detail_quote",utm_source:"aemet_website",utm_medium:"service_cta",utm_campaign:"quote_request",message:"I would like a quotation for "+s.title+". Please review the selected service details and contact me to confirm the right scope."});
+ const quoteUrl="/contact.html?"+quoteParams.toString();
+ root.querySelectorAll("[data-service-quote]").forEach(button=>button.addEventListener("click",()=>{location.href=quoteUrl;}));
 
 })();
