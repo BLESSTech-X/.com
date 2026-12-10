@@ -59,3 +59,11 @@ body{background:radial-gradient(ellipse at 8% 0%,#d9e9ff 0,transparent 34%),radi
 
 /* Consistent modern photo picker used across AEmet client workspaces */
 .aemet-photo-picker{display:flex;align-items:center;gap:11px;width:100%;max-width:360px;min-height:58px;padding:10px 13px;margin:7px 0;border:1px solid #dce6ef;border-radius:11px;background:linear-gradient(135deg,#f2f9ff,#fff);color:#29445e;cursor:pointer;transition:border-color .18s,background .18s,box-shadow .18s}.aemet-photo-picker:hover{border-color:#4b9bcf;background:#f4faff;box-shadow:0 5px 16px #123b5c0d}.aemet-photo-picker-icon{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:10px;background:#e2f2fd;color:#1678c8;font-size:21px;font-weight:800}.aemet-photo-picker b,.aemet-photo-picker small{display:block}.aemet-photo-picker b{font-size:11px;color:#183650}.aemet-photo-picker small{font-size:9px;color:#8192a3;margin-top:3px}
+
+/* Official AEmet reply identity in client conversations */
+.conversation-bubble.from-staff{max-width:min(92%,680px);padding:14px 16px;border:1px solid #cfe1f3;border-radius:13px 13px 4px 13px;background:linear-gradient(145deg,#f4f9ff,#e8f3ff);box-shadow:0 5px 16px #163c6010}
+.official-reply-brand{display:flex;align-items:center;gap:9px;padding-bottom:10px;border-bottom:1px solid #d8e7f5}
+.official-reply-brand img{width:34px;height:34px;object-fit:cover;border-radius:9px;background:#fff;border:1px solid #d6e3f0}
+.official-reply-brand>span:nth-child(2){display:grid;gap:2px}.official-reply-brand b{font-size:10px;color:#173e65}.official-reply-brand small{font-size:8px;color:#71859a}.official-reply-brand .verified-reply-mark{margin-left:auto;width:17px;height:17px;display:grid;place-items:center;border-radius:50%;background:#1875c9;color:#fff;font-size:10px;font-weight:900}
+.conversation-bubble.from-staff p{font-size:12px;line-height:1.75;color:#233f5c;margin:11px 0 8px}
+.conversation-bubble.from-staff>small{display:block;text-align:right;color:#8295a9;font-size:9px}
