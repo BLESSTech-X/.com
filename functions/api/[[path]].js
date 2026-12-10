@@ -351,7 +351,7 @@ async function api(context){
       return json({items:(rows.results||[]).map(p=>({...p,portfolio_published:published[p.id]?1:0}))});
     }
     if(route==="client-admin/service-pages"&&method==="POST"){
-      const input=await request.json().catch(()=>({})),clientId=safeText(input.clientId,80),title=safeText(input.title,100),description=safeText(input.description,500),icon=safeText(input.icon,8)||"✨";
+      const input=await request.json().catch(()=>({})),clientId=safeText(input.clientId,80),title=safeText(input.title,100),description=safeText(input.description,2000),icon=safeText(input.icon,8)||"✨";
       const key=(safeText(input.key,80)||title.toLowerCase()).normalize("NFKD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,80);
       const projectStatus=["waiting_payment","in_production","in_review","completed","on_hold"].includes(input.projectStatus)?input.projectStatus:"in_production";
       const paymentStatus=["unpaid","deposit_paid","part_paid","paid","not_applicable"].includes(input.paymentStatus)?input.paymentStatus:"not_applicable";
@@ -382,7 +382,7 @@ async function api(context){
       const updates=[],values=[];
       if(requestedStatus!==null){updates.push("status=?");values.push(requestedStatus);}
       if(input.title!==undefined){const title=safeText(input.title,100);if(title.length<2)return json({error:"Project name must contain at least 2 characters."},400);updates.push("title=?");values.push(title);}
-      if(input.description!==undefined){updates.push("description=?");values.push(safeText(input.description,500));}
+      if(input.description!==undefined){updates.push("description=?");values.push(safeText(input.description,2000));}
       for(const [field,column] of [["projectUrl","project_url"],["discoverableUrl","discoverable_url"]])if(input[field]!==undefined){const value=safeText(input[field],1000);if(value){try{const u=new URL(value);if(u.protocol!=="https:")throw new Error();}catch{return json({error:"Project and discovery links must be valid HTTPS URLs."},400);}}updates.push(column+"=?");values.push(value);}
       if(input.projectStatus!==undefined){const status=["waiting_payment","in_production","in_review","completed","on_hold"].includes(input.projectStatus)?input.projectStatus:"in_production";updates.push("project_status=?");values.push(status);}
       if(input.paymentStatus!==undefined){const payment=["unpaid","deposit_paid","part_paid","paid","not_applicable"].includes(input.paymentStatus)?input.paymentStatus:"not_applicable";updates.push("payment_status=?");values.push(payment);}
