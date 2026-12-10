@@ -57,7 +57,24 @@ function renderProjects(){
  $('deliverablePage').innerHTML=opts;
 }function renderStaffNotifications(data){const items=data.items||[],count=Number(data.unreadCount||0),badge=$('staffClientsBadge');badge.textContent=count>99?'99+':String(count);badge.hidden=!count;$('staffNotificationCount').textContent=count+' new';$('staffNotifications').innerHTML=items.length?items.map(n=>'<button type="button" class="notification-item '+(!n.read_at?'unread':'')+'" data-staff-notification="'+esc(n.id)+'" data-request-id="'+esc(n.request_id||'')+'"><span class="notification-dot"></span><span><b>'+esc(n.title)+'</b><small>'+esc(n.body)+'</small><time>'+esc(new Date(n.created_at).toLocaleString())+'</time></span></button>').join(''):'<div class="empty">No client notifications yet.</div>';}
 async function markStaffNotifications(id=''){try{await api('client-admin/notifications/read',{method:'POST',body:JSON.stringify(id?{id}:{})});renderStaffNotifications(await api('client-admin/notifications'));}catch(e){console.warn(e.message);}}
-async function uploadClientImage(file){if(!file)return '';if(file.size>5*1024*1024)throw Error('Choose an image smaller than 5 MB.');if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw Error('Use a JPG, PNG or WebP image.');const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(Error('Could not read the selected image.'));reader.readAsDataURL(file);});const result=await api('client-admin/upload',{method:'POST',body:JSON.stringify({filename:file.name,dataUrl})});return result.url;}
+async function uploadClientImage(file){
+ if(!file)return '';
+ if(file.size>10*1024*1024)throw Error('Choose an image smaller than 10 MB.');
+ if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw Error('Use a JPG, PNG or WebP image.');
+ let uploadFile=file;
+ if(file.size>1200*1024){
+  try{
+   const bitmap=await createImageBitmap(file),scale=Math.min(1,1600/Math.max(bitmap.width,bitmap.height)),canvas=document.createElement('canvas');
+   canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+   const ctx=canvas.getContext('2d');ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close?.();
+   const compressed=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',0.82));
+   if(compressed&&compressed.size<uploadFile.size)uploadFile=new File([compressed],file.name.replace(/\.[^.]+$/i,'')+'.webp',{type:'image/webp'});
+  }catch(compressionError){console.warn('Image compression skipped:',compressionError.message);}
+ }
+ const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(Error('Could not read the selected image.'));reader.readAsDataURL(uploadFile);});
+ const result=await api('client-admin/upload',{method:'POST',body:JSON.stringify({filename:uploadFile.name,dataUrl})});
+ return result.url;
+}
 async function refresh(){
  const results=await Promise.allSettled([api('client-admin/accounts'),api('client-admin/requests'),api('client-admin/service-pages'),api('client-admin/notifications')]);
  const errors=[];
@@ -71,7 +88,23 @@ async function refresh(){
 function renderMessages(items){$('staffMessages').innerHTML=items.length?items.map(m=>'<article class="staff-message-bubble '+(m.sender_role==='staff'?'staff-sent':'client-sent')+'"><b>'+esc(m.sender_role==='staff'?'AEmet Systems':m.sender_name)+'</b><p>'+esc(m.message)+'</p><small>'+esc(new Date(m.created_at).toLocaleString())+'</small></article>').join(''):'<p>No messages in this conversation yet.</p>';}
 async function openStaffConversation(id){activeRequest=id;const r=requests.find(x=>x.id===id);$('staffConversation').hidden=false;$('staffConversationTitle').textContent=r?.subject||'Request messages';$('staffConversationMeta').textContent=(r?.full_name||'Customer')+' · '+(r?.email||'')+(r?.phone?' · '+r.phone:'');$('staffReplyFeedback').textContent='';$('staffMessages').textContent='Loading conversation…';$('staffReplyButton').disabled=true;try{const d=await api('client-admin/requests/'+encodeURIComponent(id)+'/messages');if(activeRequest!==id)return;renderMessages(d.items||[]);$('staffReplyButton').disabled=false;$('staffConversation').scrollIntoView({behavior:'smooth',block:'start'});}catch(e){$('staffMessages').textContent='Could not load this conversation: '+e.message;}finally{$('staffReplyButton').disabled=false;}}
 $('serviceProjectType').addEventListener('change',renderAssignmentFields);
-$('servicePageForm').addEventListener('submit',async e=>{e.preventDefault();const type=$('serviceProjectType').value,b=$('createServicePageButton'),m=$('servicePageFeedback');if(!type)return;const payload={clientId:$('projectClient').value,title:$('projectTitle').value.trim(),key:type+'-'+$('projectTitle').value.trim().toLowerCase().replace(/[^a-z0-9]+/g,'-'),icon:types[type].icon,description:$('projectDescription').value.trim(),projectType:type,projectStatus:$('projectStatus').value,paymentStatus:$('projectPayment').value,projectUrl:$('projectUrl')?.value.trim()||'',previewImage:$('previewImage')?.value.trim()||'',discoverableUrl:$('discoverableUrl')?.value.trim()||''};b.disabled=true;b.textContent='Assigning project…';m.textContent='';try{const image=$('projectPreviewImage')?.files?.[0];if(image){m.textContent='Uploading project image…';payload.previewImage=await uploadClientImage(image);}await api('client-admin/service-pages',{method:'POST',body:JSON.stringify(payload)});m.textContent='Project assigned. It is now visible in the client dashboard.';$('serviceProjectType').value='';renderAssignmentFields();await refresh();}catch(err){m.textContent=err.message;}finally{b.textContent='Assign project to client';b.disabled=!$('serviceProjectType').value;}});
+$('servicePageForm').addEventListener('submit',async e=>{
+ e.preventDefault();const type=$('serviceProjectType').value,b=$('createServicePageButton'),m=$('servicePageFeedback');if(!type)return;
+ const payload={clientId:$('projectClient').value,title:$('projectTitle').value.trim(),key:type+'-'+$('projectTitle').value.trim().toLowerCase().replace(/[^a-z0-9]+/g,'-'),icon:types[type].icon,description:$('projectDescription').value.trim(),projectType:type,projectStatus:$('projectStatus').value,paymentStatus:$('projectPayment').value,projectUrl:$('projectUrl')?.value.trim()||'',previewImage:$('previewImage')?.value.trim()||'',discoverableUrl:$('discoverableUrl')?.value.trim()||''};
+ if(!payload.clientId){m.textContent='Select a client account first.';return;}if(payload.title.length<2){m.textContent='Enter a project name.';return;}
+ b.disabled=true;b.textContent='Assigning project…';m.textContent='Preparing project…';let phase='project assignment';
+ try{
+  const image=$('projectPreviewImage')?.files?.[0];
+  if(image){phase='project image upload';m.textContent='Optimising and uploading project image…';payload.previewImage=await uploadClientImage(image);}
+  phase='saving project';m.textContent='Saving project to the client workspace…';
+  await api('client-admin/service-pages',{method:'POST',body:JSON.stringify(payload)});
+  m.textContent='Project assigned successfully. It is now visible in the client dashboard.';
+  $('servicePageForm').reset();$('serviceProjectType').value='';renderAssignmentFields();await refresh();
+ }catch(err){
+  const detail=err?.message||'Unknown error';
+  m.textContent=detail==='Failed to fetch'?'Connection failed during '+phase+'. Check your connection and try again. If it continues, send this exact stage to support: '+phase+'.':phase+' failed: '+detail;
+ }finally{b.textContent='Assign project to client';b.disabled=!$('serviceProjectType').value;}
+});
 $('deliverableForm').addEventListener('submit',async e=>{e.preventDefault();const b=$('publishDeliverableButton'),m=$('deliverableFeedback');b.disabled=true;m.textContent='Publishing…';try{let fileUrl=$('deliverableFile').value.trim();const image=$('deliverableImage')?.files?.[0];if(image){m.textContent='Uploading image to AEmet media…';fileUrl=await uploadClientImage(image);}await api('client-admin/deliverables',{method:'POST',body:JSON.stringify({servicePageId:$('deliverablePage').value,title:$('deliverableTitle').value.trim(),kind:image?'file':$('deliverableKind').value,linkUrl:$('deliverableLink').value.trim(),fileUrl,description:$('deliverableDescription').value.trim()})});$('deliverableForm').reset();m.textContent='Published to the client project page.';await refresh();}catch(err){m.textContent=err.message;}finally{b.disabled=false;}});
 $('closeStaffConversation').addEventListener('click',()=>{$('staffConversation').hidden=true;activeRequest=null;});
  $('staffReplyForm').addEventListener('submit',async e=>{e.preventDefault();if(!activeRequest)return;const b=$('staffReplyButton'),m=$('staffReplyFeedback'),message=$('staffReply').value.trim(),requestId=activeRequest;if(message.length<2){m.textContent='Write a reply before sending.';return;}b.disabled=true;m.textContent='Sending reply…';try{await api('client-admin/requests/'+encodeURIComponent(requestId)+'/messages',{method:'POST',body:JSON.stringify({message})});$('staffReply').value='';const d=await api('client-admin/requests/'+encodeURIComponent(requestId)+'/messages');if(activeRequest===requestId)renderMessages(d.items||[]);m.textContent='Reply sent. The client has been notified.';await refresh();}catch(err){m.textContent='Reply not sent: '+err.message;}finally{b.disabled=false;}});
