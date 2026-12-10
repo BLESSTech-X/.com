@@ -1,5 +1,5 @@
 const escapeHtml=value=>String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
-const safeImage=value=>{try{const candidate=new URL(String(value||""));return ["https:","http:"].includes(candidate.protocol)?candidate.href:""}catch{return ""}};
+const safeImage=(value,base)=>{try{const candidate=new URL(String(value||""),base);return ["https:","http:"].includes(candidate.protocol)?candidate.href:""}catch{return ""}};
 async function loadJson(url,path){const response=await fetch(new URL(path,url.origin),{headers:{"accept":"application/json"}});if(!response.ok)throw new Error("Share content unavailable");return response.json();}
 function responseHtml({title,description,pageUrl,previewUrl,image,type="website"}){
  const t=escapeHtml(title),d=escapeHtml(description),p=escapeHtml(pageUrl),u=escapeHtml(previewUrl),i=escapeHtml(image);
@@ -19,13 +19,13 @@ export async function onRequest({request,params}){
    const id=parts[1];if(!id||parts.length!==2)return new Response("Article not found",{status:404});
    const data=await loadJson(url,"/articles.json"),article=(data.articles||[]).find(item=>item&&item.id===id&&item.published!==false);
    if(!article)return new Response("Article not found",{status:404});
-   const title=String(article.title||"AEmet Systems Article"),description=String(article.share_caption||article.excerpt||"Read practical insights from AEmet Systems."),pageUrl=new URL("/article.html?id="+encodeURIComponent(id),url.origin).href,image=safeImage(article.image);
+   const title=String(article.title||"AEmet Systems Article"),description=String(article.share_caption||article.excerpt||"Read practical insights from AEmet Systems."),pageUrl=new URL("/article.html?id="+encodeURIComponent(id),url.origin).href,image=safeImage(article.image,url.origin);
    return responseHtml({title,description,pageUrl,previewUrl:url.href,image,type:"article"});
   }
   const id=parts[0];if(parts.length!==1)return new Response("Service not found",{status:404});
   const data=await loadJson(url,"/data.json"),service=(data.services||[]).find(item=>item&&item.id===id&&item.published!==false);
   if(!service)return new Response("Service not found",{status:404});
-  const title=String(service.seo_title||service.title+" | AEmet Systems"),description=String(service.share_caption||service.seo_description||service.description||"Explore this AEmet Systems service."),pageUrl=new URL("/service.html?id="+encodeURIComponent(id),url.origin).href,image=safeImage(service.image);
+  const title=String(service.seo_title||service.title+" | AEmet Systems"),description=String(service.share_caption||service.seo_description||service.description||"Explore this AEmet Systems service."),pageUrl=new URL("/service.html?id="+encodeURIComponent(id),url.origin).href,image=safeImage(service.image,url.origin);
   return responseHtml({title,description,pageUrl,previewUrl:url.href,image,type:"website"});
  }catch{return new Response("Share information is temporarily unavailable.",{status:503,headers:{"cache-control":"no-store"}});}
 }
