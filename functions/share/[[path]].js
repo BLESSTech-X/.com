@@ -1,15 +1,14 @@
 const escapeHtml=value=>String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
 const safeImage=(value,base)=>{try{const candidate=new URL(String(value||""),base);return ["https:","http:"].includes(candidate.protocol)?candidate.href:""}catch{return ""}};
-function socialPreviewImage(source){try{const image=new URL(source),origin=(image.protocol==="https:"?"ssl:":"")+image.host+image.pathname+image.search,proxy=new URL("https://wsrv.nl/");proxy.searchParams.set("url",origin);proxy.searchParams.set("w","1200");proxy.searchParams.set("h","630");proxy.searchParams.set("fit","contain");proxy.searchParams.set("cbg","0b1730");proxy.searchParams.set("output","jpg");proxy.searchParams.set("q","88");proxy.searchParams.set("maxage","30d");return proxy.href}catch{return source}}
 async function loadJson(url,path){const response=await fetch(new URL(path,url.origin),{headers:{"accept":"application/json"}});if(!response.ok)throw new Error("Share content unavailable");return response.json();}
 function responseHtml({title,description,pageUrl,previewUrl,image,alternateImages=[],type="website"}){
- const t=escapeHtml(title),d=escapeHtml(description),p=escapeHtml(pageUrl),u=escapeHtml(previewUrl),i=escapeHtml(image),socialImage=escapeHtml(socialPreviewImage(image));
- const imageCandidates=[...new Set([socialPreviewImage(image),image,...alternateImages].filter(Boolean))].map(escapeHtml);
+ const t=escapeHtml(title),d=escapeHtml(description),p=escapeHtml(pageUrl),u=escapeHtml(previewUrl),i=escapeHtml(image);
+ const imageCandidates=[...new Set([image,...alternateImages].filter(Boolean))].map(escapeHtml);
  const imageTags=imageCandidates.map((candidate,index)=>'<meta property="og:image" content="'+candidate+'"><meta property="og:image:secure_url" content="'+candidate+'"><meta property="og:image:alt" content="'+t+'">'+(index===0?'<meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">':'')).join("");
  const html='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+
  '<title>'+t+'</title><meta name="description" content="'+d+'"><link rel="canonical" href="'+p+'">'+
  '<meta property="og:type" content="'+type+'"><meta property="og:site_name" content="AEmet Systems"><meta property="og:title" content="'+t+'"><meta property="og:description" content="'+d+'"><meta property="og:url" content="'+u+'">'+
- (i?'<meta property="og:image:url" content="'+socialImage+'">'+imageTags+'<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="'+i+'"><meta name="twitter:image:alt" content="'+t+'">' : '')+
+ (i?'<meta property="og:image:url" content="'+i+'">'+imageTags+'<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="'+i+'"><meta name="twitter:image:alt" content="'+t+'">' : '')+
  '<meta name="twitter:title" content="'+t+'"><meta name="twitter:description" content="'+d+'"><meta http-equiv="refresh" content="0;url='+p+'"></head><body><p>Opening '+t+'… <a href="'+p+'">Continue to AEmet Systems</a></p><script>location.replace('+JSON.stringify(pageUrl)+')</script></body></html>';
  return new Response(html,{headers:{"content-type":"text/html; charset=utf-8","cache-control":"public, max-age=300","x-content-type-options":"nosniff"}});
 }
@@ -38,7 +37,7 @@ export async function onRequest({request,params}){
    "social-media":"Posting often is not enough if your content gives people no reason to act. Get planned posts, branded creatives and consistent page management to help turn attention into enquiries. Management from ZMW 350/month. Let’s improve your socials.",
    "seo":"When people search Google for what you offer, can they find your business? Improve your website and local search presence with practical SEO support from ZMW 250. Get easier to discover by the customers who matter. Talk to AEmet."
   };
-  const title=String(service.title+" | AEmet Systems"),description=String(service.share_caption||offers[id]||service.seo_description||service.description||"Explore this AEmet Systems service."),pageUrl=new URL("/service.html?id="+encodeURIComponent(id),url.origin).href,image=safeImage(service.image||service.gallery?.[0],url.origin),alternateImages=(service.gallery||[]).map(item=>safeImage(item,url.origin)).filter(item=>item&&item!==image);
+  const title=String(service.title+" | AEmet Systems"),description=String(service.share_caption||offers[id]||service.seo_description||service.description||"Explore this AEmet Systems service."),pageUrl=new URL("/service.html?id="+encodeURIComponent(id),url.origin).href,image=new URL("/share-image/"+encodeURIComponent(id),url.origin).href;
   return responseHtml({title,description,pageUrl,previewUrl:url.href,image,alternateImages,type:"website"});
  }catch{return new Response("Share information is temporarily unavailable.",{status:503,headers:{"cache-control":"no-store"}});}
 }
