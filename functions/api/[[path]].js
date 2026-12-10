@@ -417,7 +417,7 @@ async function api(context){
         publicationState[project.id]=true;
         await env.DB.prepare("INSERT INTO workspace_settings(key,value_json,updated_at) VALUES(?,?,?) ON CONFLICT(key) DO UPDATE SET value_json=excluded.value_json,updated_at=excluded.updated_at").bind("portfolio_publication",JSON.stringify(publicationState),now()).run();
       }
-      if(!updates.length&&!shouldSync)return json({error:"No project fields to update."},400);
+      if(!updates.length&&!shouldSync&&!manualPortfolio)return json({error:"No project fields to update."},400);
       if(updates.length){updates.push("updated_at=?");values.push(now());values.push(projectMatch[1]);await env.DB.prepare("UPDATE client_service_pages SET "+updates.join(",")+" WHERE id=?").bind(...values).run();}
       const auditAction=input.portfolioPublished===undefined?"client.project.update":(nextPublished?"client.project.portfolio.publish":"client.project.portfolio.unpublish");
       const auditSummary=input.portfolioPublished===undefined?"Updated project details":(nextPublished?"Published project to portfolio":"Unpublished project from portfolio");
