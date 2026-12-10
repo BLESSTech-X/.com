@@ -253,7 +253,7 @@ async function api(context){
     if(route==="client/profile"&&method==="PUT"){
       const input=await request.json().catch(()=>({})),fullName=safeText(input.fullName,100),phone=safeText(input.phone,40),avatarUrl=String(input.avatarUrl||"");
       if(fullName.length<2)return json({error:"Please enter your full name."},400);
-      if(avatarUrl&&(avatarUrl.length>750000||!/^data:image\\/(webp|png|jpeg);base64,[A-Za-z0-9+/]+={0,2}$/.test(avatarUrl)))return json({error:"Choose a valid profile image under 550 KB."},400);
+      if(avatarUrl&&(avatarUrl.length>750000||!/^data:image[/](webp|png|jpeg);base64,[A-Za-z0-9+/]+={0,2}$/.test(avatarUrl)))return json({error:"Choose a valid profile image under 550 KB."},400);
       await env.DB.prepare("UPDATE client_accounts SET full_name=?,phone=?,avatar_url=?,updated_at=? WHERE id=?").bind(fullName,phone,avatarUrl,now(),account.id).run();
       return json({ok:true,user:{id:account.id,fullName,email:account.email,phone,avatarUrl}});
     }
