@@ -1,0 +1,36 @@
+(()=>{"use strict";
+const form=document.getElementById("contactForm");if(!form)return;
+const $=id=>document.getElementById(id),params=new URLSearchParams(location.search);
+const service=$("service"),message=$("message");
+const requestedService=params.get("service")||"";
+if(service&&requestedService&&Array.from(service.options).some(o=>o.value===requestedService))service.value=requestedService;
+if(message&&params.get("message")&&!message.value)message.value=params.get("message").slice(0,3000);
+const error=$("formError"),success=$("formSuccess"),button=form.querySelector('button[type="submit"]');
+const show=(el,text)=>{if(!el)return;el.textContent=text;el.hidden=false;el.style.display="block";};
+form.addEventListener("submit",async event=>{
+ event.preventDefault();if(!form.reportValidity())return;
+ const original=button.textContent;button.disabled=true;button.textContent="Sending enquiry…";
+ if(error){error.hidden=true;error.textContent="";}
+ if(success){success.hidden=true;success.textContent="";}
+ const value=name=>String(form.elements[name]?.value||"").trim();
+ const payload={
+  name:value("name"),email:value("email"),phone:value("phone"),business:value("business"),
+  service:value("service"),message:value("message"),company_website:value("company_website"),
+  referrer:document.referrer,landing_page:location.href,
+  entry_point:params.get("entry_point")||"contact_form",
+  utm_source:params.get("utm_source")||"",utm_medium:params.get("utm_medium")||"",
+  utm_campaign:params.get("utm_campaign")||"",utm_content:params.get("utm_content")||"",utm_term:params.get("utm_term")||""
+ };
+ try{
+  const response=await fetch("/api/enquiries",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(payload)});
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(result.error||"We could not save your enquiry. Please try again.");
+  show(success,result.message||"Thank you. Your enquiry has been sent to AEmet Systems.");
+  form.reset();
+  if(service&&requestedService)service.value=requestedService;
+ }catch(err){
+  const wa="https://wa.me/260979603741?text="+encodeURIComponent("Hello AEmet Systems. My enquiry could not be submitted through the website.\nName: "+payload.name+"\nService: "+payload.service+"\nPhone: "+payload.phone+"\nEmail: "+payload.email+"\nBusiness: "+payload.business+"\nMessage: "+payload.message);
+  if(error){error.innerHTML="";error.append(document.createTextNode(err.message+" "));const link=document.createElement("a");link.href=wa;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Continue on WhatsApp";error.append(link);error.hidden=false;error.style.display="block";}
+ }finally{button.disabled=false;button.textContent=original;}
+});
+})();
