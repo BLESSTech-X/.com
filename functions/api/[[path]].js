@@ -143,7 +143,7 @@ async function api(context){
     await env.DB.prepare("INSERT INTO rate_limits(key,attempts,window_started_at) VALUES(?,1,?) ON CONFLICT(key) DO UPDATE SET attempts=CASE WHEN window_started_at=excluded.window_started_at THEN attempts+1 ELSE 1 END,window_started_at=excluded.window_started_at").bind(key,time).run();
     const input=await request.json().catch(()=>({}));
     const fullName=safeText(input.fullName,100),email=safeText(input.email,254).toLowerCase(),phone=safeText(input.phone,40),password=String(input.password||"");
-    if(fullName.length<2||! /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email))return json({error:"Enter your name and a valid email address."},400);
+    if(fullName.length<2||! /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return json({error:"Enter your name and a valid email address."},400);
     if(password.length<10||password.length>128)return json({error:"Your password must be at least 10 characters."},400);
     const existing=await env.DB.prepare("SELECT id FROM client_accounts WHERE email=?").bind(email).first();
     if(existing)return json({error:"An account with this email already exists. Sign in instead."},409);
@@ -297,7 +297,7 @@ async function api(context){
       await audit(env.DB,staff.email,"client.site.assign","client_sites",sid,"Assigned "+name+" to client "+clientId);
       return json({ok:true,item:{id:sid,client_id:clientId,name,url:siteUrl.href,status,description,preview_image:image,analytics_property_id:property,created_at:stamp,updated_at:stamp}},201);
     }
-    const siteMatch=route.match(/^client-admin\\/sites\\/([^/]+)$/);
+    const siteMatch=route.match(/^client-admin\/sites\/([^/]+)$/);
     if(siteMatch&&method==="PUT"){
       const sid=siteMatch[1],input=await request.json().catch(()=>({})),name=safeText(input.name,140),rawUrl=safeText(input.url,500),status=["building","live","paused","maintenance"].includes(input.status)?input.status:"building",description=safeText(input.description,1000),image=safeText(input.previewImage,1000),property=safeText(input.analyticsPropertyId,40);
       let siteUrl;try{siteUrl=new URL(rawUrl);if(siteUrl.protocol!=="https:")throw new Error();}catch{return json({error:"Enter a valid HTTPS website URL."},400);}
@@ -306,13 +306,13 @@ async function api(context){
       await audit(env.DB,staff.email,"client.site.update","client_sites",sid,"Updated "+name);
       return json({ok:true});
     }
-    const deleteMatch=route.match(/^client-admin\\/sites\\/([^/]+)$/);
+    const deleteMatch=route.match(/^client-admin\/sites\/([^/]+)$/);
     if(deleteMatch&&method==="DELETE"){
       await env.DB.prepare("DELETE FROM client_sites WHERE id=?").bind(deleteMatch[1]).run();
       await audit(env.DB,staff.email,"client.site.remove","client_sites",deleteMatch[1],"Removed client website assignment");
       return json({ok:true});
     }
-    const accountMatch=route.match(/^client-admin\\/accounts\\/([^/]+)\\/status$/);
+    const accountMatch=route.match(/^client-admin\/accounts\/([^/]+)\/status$/);
     if(accountMatch&&method==="PUT"){
       const input=await request.json().catch(()=>({})),status=input.status==="suspended"?"suspended":"active";
       await env.DB.prepare("UPDATE client_accounts SET status=?,updated_at=? WHERE id=?").bind(status,now(),accountMatch[1]).run();
