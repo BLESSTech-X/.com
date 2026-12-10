@@ -89,3 +89,5 @@ body{background:radial-gradient(ellipse at 8% 0%,#d9e9ff 0,transparent 34%),radi
 @media(max-width:600px){.client-project-full-card{grid-template-columns:1fr}.client-project-full-card .client-project-overview-icon{grid-column:1}.client-project-full-card .client-project-overview-copy{grid-column:1}.client-project-card-heading{align-items:flex-start}}
 
 .client-project-success-note{margin:10px 0;padding:11px 13px;border-radius:9px;background:#eaf8f0;border:1px solid #ccebd9;color:#176b48;font-size:11px;font-weight:800;line-height:1.55}
+
+.website-project-card .website-actions{display:flex;gap:8px;flex-wrap:wrap}.website-project-card .website-actions button{border:1px solid #dce5ed;background:#fff;color:#1769a8;border-radius:8px;padding:9px 12px;font-size:10px;font-weight:800;cursor:pointer}.website-project-card .website-actions .open-link{display:inline-flex;align-items:center}
