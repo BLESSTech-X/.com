@@ -126,7 +126,7 @@ In the deployed Worker settings, attach the same D1 database using binding name 
 
 ## 10. Brevo email notifications
 
-Set `EMAIL_API_KEY`, `EMAIL_FROM_NAME`, `EMAIL_FROM_ADDRESS` and optionally `LEAD_NOTIFY_EMAIL` as Cloudflare variables/secrets. The sender must be verified in Brevo. When configured, new CRM leads trigger a notification to `LEAD_NOTIFY_EMAIL`; email sending is also available through the authenticated notification API. No email is sent while these settings are absent.
+Set `EMAIL_API_KEY`, `EMAIL_FROM_NAME`, `EMAIL_FROM_ADDRESS` and optionally `LEAD_NOTIFY_EMAIL` as Cloudflare variables/secrets. The sender must be verified in Brevo. When configured, new CRM leads trigger a notification to `LEAD_NOTIFY_EMAIL`; email sending is also available through the authenticated notification API. The public quotation form also uses Brevo to send secure customer workspace activation links. If email settings are absent or the sender is not verified, the enquiry is still saved, but automatic workspace activation cannot be completed.
 
 
 ## 11. AEmet customer portal
