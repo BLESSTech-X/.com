@@ -283,7 +283,7 @@ async function api(context){
       }
       return json({ok:true,item:{id:rid,subject,message,request_type:type,service_id:serviceId,service_name:serviceName,service_image:serviceImage,status:"open",created_at:stamp}},201);
     }
-    const clientRequestMatch=route.match(/^client\\/requests\\/([^/]+)\\/messages$/);
+    const clientRequestMatch=route.match(/^client\/requests\/([^/]+)\/messages$/);
     if(clientRequestMatch){
       const requestId=clientRequestMatch[1],owned=await env.DB.prepare("SELECT id FROM client_requests WHERE id=? AND client_id=?").bind(requestId,account.id).first();
       if(!owned)return json({error:"Request not found."},404);
@@ -305,7 +305,7 @@ async function api(context){
     if(!staff||staff.role!=="owner")return json({error:"Staff authentication required."},401);
     if(!env.DB)return json({error:"Database binding DB is not configured."},503);
     if(["POST","PUT","PATCH","DELETE"].includes(method)&&!originOK(request))return json({error:"Invalid request origin."},403);
-    const staffMessagesMatch=route.match(/^client-admin\\/requests\\/([^/]+)\\/messages$/);
+    const staffMessagesMatch=route.match(/^client-admin\/requests\/([^/]+)\/messages$/);
     if(staffMessagesMatch){
       const requestId=staffMessagesMatch[1],row=await env.DB.prepare("SELECT r.id,r.subject,a.full_name,a.email FROM client_requests r JOIN client_accounts a ON a.id=r.client_id WHERE r.id=?").bind(requestId).first();
       if(!row)return json({error:"Request not found."},404);
