@@ -264,6 +264,12 @@ async function api(context){
       const rows=await env.DB.prepare("SELECT id,name,url,status,description,preview_image,created_at,updated_at,analytics_property_id FROM client_sites WHERE client_id=? ORDER BY updated_at DESC").bind(account.id).all();
       return json({items:rows.results||[]});
     }
+    if(route==="client/service-pages"&&method==="GET"){
+      const rows=await env.DB.prepare("SELECT id,service_key,title,icon,description,status,created_at,updated_at FROM client_service_pages WHERE client_id=? AND status='active' ORDER BY updated_at DESC").bind(account.id).all();
+      const items=rows.results||[];
+      for(const page of items){const d=await env.DB.prepare("SELECT id,title,description,link_url,file_url,kind,created_at,updated_at FROM client_deliverables WHERE service_page_id=? ORDER BY created_at DESC").bind(page.id).all();page.deliverables=d.results||[];}
+      return json({items});
+    }
     if(route==="client/requests"&&method==="GET"){
       const rows=await env.DB.prepare("SELECT id,subject,message,request_type,service_id,service_name,service_image,status,created_at,updated_at FROM client_requests WHERE client_id=? ORDER BY updated_at DESC LIMIT 100").bind(account.id).all();
       const items=rows.results||[];for(const item of items){const last=await env.DB.prepare("SELECT sender_role,message,created_at FROM client_request_messages WHERE request_id=? ORDER BY created_at DESC LIMIT 1").bind(item.id).first();item.last_message=last||null;}
@@ -322,6 +328,37 @@ async function api(context){
       await env.DB.prepare("UPDATE client_requests SET status=?,updated_at=? WHERE id=?").bind(status,now(),requestMatch[2]).run();
       await audit(env.DB,staff.email,"client.request.status","client_requests",requestMatch[2],"Set request status to "+status);
       return json({ok:true});
+    }
+    if(route==="client-admin/service-pages"&&method==="GET"){
+      const rows=await env.DB.prepare("SELECT p.id,p.client_id,p.service_key,p.title,p.icon,p.description,p.status,p.created_at,p.updated_at,a.full_name,a.email,(SELECT COUNT(*) FROM client_deliverables d WHERE d.service_page_id=p.id) AS deliverable_count FROM client_service_pages p JOIN client_accounts a ON a.id=p.client_id ORDER BY p.updated_at DESC LIMIT 500").all();
+      return json({items:rows.results||[]});
+    }
+    if(route==="client-admin/service-pages"&&method==="POST"){
+      const input=await request.json().catch(()=>({})),clientId=safeText(input.clientId,80),title=safeText(input.title,100),description=safeText(input.description,500),icon=safeText(input.icon,8)||"✨";
+      const key=(safeText(input.key,80)||title.toLowerCase()).normalize("NFKD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,80);
+      if(title.length<2||!key)return json({error:"Enter a service page name."},400);
+      const client=await env.DB.prepare("SELECT id FROM client_accounts WHERE id=? AND status='active'").bind(clientId).first();
+      if(!client)return json({error:"Choose an active client account."},400);
+      const pid=id("svc"),stamp=now();
+      try{await env.DB.prepare("INSERT INTO client_service_pages(id,client_id,service_key,title,icon,description,status,created_at,updated_at) VALUES(?,?,?,?,?,?,'active',?,?)").bind(pid,clientId,key,title,icon,description,stamp,stamp).run();}
+      catch(e){return json({error:"A service page with this name or key already exists for this client."},409);}
+      await audit(env.DB,staff.email,"client.service_page.create","client_service_pages",pid,"Created "+title+" for "+clientId);
+      return json({ok:true,item:{id:pid,client_id:clientId,service_key:key,title,icon,description,status:"active",created_at:stamp,updated_at:stamp}},201);
+    }
+    if(route==="client-admin/deliverables"&&method==="POST"){
+      const input=await request.json().catch(()=>({})),pageId=safeText(input.servicePageId,100),title=safeText(input.title,140),description=safeText(input.description,2000),kind=["work","file","update"].includes(input.kind)?input.kind:"work";
+      const linkUrl=safeText(input.linkUrl,1000),fileUrl=safeText(input.fileUrl,1000);
+      if(title.length<2||(!linkUrl&&!fileUrl&&description.length<2))return json({error:"Add a title and at least a link, file or description."},400);
+      for(const value of [linkUrl,fileUrl])if(value){try{const u=new URL(value);if(u.protocol!=="https:")throw new Error();}catch{return json({error:"Links must be valid HTTPS URLs."},400);}}
+      const page=await env.DB.prepare("SELECT id,client_id,title FROM client_service_pages WHERE id=? AND status='active'").bind(pageId).first();
+      if(!page)return json({error:"Choose an active client service page."},404);
+      const did=id("work"),stamp=now();
+      await env.DB.prepare("INSERT INTO client_deliverables(id,service_page_id,title,description,link_url,file_url,kind,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?)").bind(did,pageId,title,description,linkUrl,fileUrl,kind,stamp,stamp).run();
+      await env.DB.prepare("UPDATE client_service_pages SET updated_at=? WHERE id=?").bind(stamp,pageId).run();
+      const client=await env.DB.prepare("SELECT a.full_name,a.email FROM client_accounts a WHERE a.id=?").bind(page.client_id).first();
+      if(client&&env.EMAIL_API_KEY&&env.EMAIL_FROM_ADDRESS){try{await sendBrevoEmail(env,{to:client.email,subject:"New work shared in your AEmet dashboard",textContent:"Hello "+client.full_name+",\n\nAEmet Systems shared a new item in your "+page.title+" workspace: "+title+"\n\nSign in to your dashboard to view it."});}catch(e){await audit(env.DB,"system","client.deliverable.notification_failed","client_deliverables",did,e.message);}}
+      await audit(env.DB,staff.email,"client.deliverable.publish","client_deliverables",did,"Published "+title+" to "+page.title);
+      return json({ok:true,item:{id:did,service_page_id:pageId,title,description,link_url:linkUrl,file_url:fileUrl,kind,created_at:stamp,updated_at:stamp}},201);
     }
     if(route==="client-admin/accounts"&&method==="GET"){
       const rows=await env.DB.prepare("SELECT id,full_name,email,phone,status,created_at,last_login_at FROM client_accounts ORDER BY created_at DESC LIMIT 500").all();
