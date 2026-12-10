@@ -142,9 +142,9 @@ async function api(context){
     if(safeText(input.company_website,200))return json({ok:true,message:"Thank you. Your enquiry has been received."},201);
     const name=safeText(input.name,120),email=safeText(input.email,254).toLowerCase(),phone=safeText(input.phone,50);
     const business=safeText(input.business,140),service=safeText(input.service,140)||"General enquiry",message=safeText(input.message,3000);
-    const validEmail=!email||/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-    if(name.length<2||(!email&&!phone)||!validEmail||phone&&phone.replace(/\D/g,"").length<7||message.length<8)
-      return json({error:"Please enter your name, a valid phone number or email address, and a little more detail about what you need."},400);
+    const validEmail=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    if(name.length<2||!email||!validEmail||phone&&phone.replace(/\D/g,"").length<7||message.length<8)
+      return json({error:"Please enter your name, a valid email address, and a little more detail about what you need."},400);
     const ip=request.headers.get("CF-Connecting-IP")||"unknown",key="lead:"+ip,window=Math.floor(Date.now()/3600000);
     const limit=await env.DB.prepare("SELECT attempts,window_started_at FROM rate_limits WHERE key=?").bind(key).first();
     if(limit&&limit.window_started_at===window&&limit.attempts>=6)return json({error:"Too many enquiries were submitted from this connection. Please try again later or contact us on WhatsApp."},429);
@@ -169,13 +169,67 @@ async function api(context){
     // Notifications are supplementary; a missing optional notifications table must not lose the lead.
     try{await env.DB.prepare("INSERT INTO client_notifications(id,audience,recipient_id,request_id,title,body,href,created_at) VALUES(?,'staff','','',?,?,?,?)")
       .bind(id("ntf"),"New website enquiry",name+" · "+service,"/command-center.html#clients",stamp).run();}catch{}
+    // A verified email link securely activates a customer workspace and attaches this enquiry.
+    let accountActivationSent=false,accountActivationMessage="";
+    if(env.AUTH_SECRET&&env.EMAIL_API_KEY&&env.EMAIL_FROM_ADDRESS){
+      try{
+        let account=await env.DB.prepare("SELECT id,status FROM client_accounts WHERE email=?").bind(email).first();
+        if(!account){
+          const randomSecret=Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,"0")).join("");
+          const accountId=id("client"),passwordHash=await hashPassword(randomSecret);
+          try{
+            await env.DB.prepare("INSERT INTO client_accounts(id,full_name,email,phone,password_hash,status,created_at,updated_at) VALUES(?,?,?,?,?,'pending',?,?)").bind(accountId,name,email,phone,passwordHash,stamp,stamp).run();
+            account={id:accountId,status:"pending"};
+          }catch(e){
+            if(!/unique|constraint/i.test(e.message))throw e;
+            account=await env.DB.prepare("SELECT id,status FROM client_accounts WHERE email=?").bind(email).first();
+          }
+        }
+        if(account&&(account.status==="active"||account.status==="pending")){
+          const activationToken=await signSession({role:"client_activation",clientId:account.id,leadId,email,needsPassword:account.status!=="active",exp:Date.now()+30*60*1000},env.AUTH_SECRET);
+          const activationUrl=new URL("/client-activate.html",request.url);activationUrl.searchParams.set("token",activationToken);
+          const firstName=name.split(/\s+/)[0];
+          await sendBrevoEmail(env,{to:email,subject:"Your AEmet workspace is ready to activate",htmlContent:'<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#142a43"><div style="background:#071629;padding:24px;border-radius:14px 14px 0 0;color:#fff"><strong style="font-size:20px">AEmet Systems</strong><div style="color:#9bc8ec;font-size:12px;margin-top:5px">YOUR DIGITAL WORKSPACE</div></div><div style="padding:26px;border:1px solid #e2e8f0;border-top:0;border-radius:0 0 14px 14px"><h2 style="margin:0 0 12px">Hello '+safeText(firstName,80)+',</h2><p>We have received your '+safeText(service,140)+' enquiry. We have also prepared your free AEmet workspace so you can keep your requests, project updates and conversations together.</p><p style="margin:24px 0"><a href="'+activationUrl.toString()+'" style="display:inline-block;background:#1769d2;color:#fff;text-decoration:none;padding:14px 20px;border-radius:9px;font-weight:bold">Activate my workspace</a></p><p style="font-size:13px;color:#64748b">This secure link expires in 30 minutes. If you did not request this, you can ignore this email.</p><p style="font-size:12px;color:#64748b">AEmet Systems · Lusaka, Zambia</p></div></div>',textContent:"Hello "+firstName+",\n\nWe received your "+service+" enquiry and prepared your free AEmet workspace. Activate it using this secure link (expires in 30 minutes):\n"+activationUrl.toString()+"\n\nAEmet Systems"});
+          accountActivationSent=true;
+        }
+      }catch(e){accountActivationMessage="Your enquiry is saved, but we could not send the workspace activation email. AEmet can still follow up.";try{await audit(env.DB,"system","client.activation_email_failed","leads",leadId,e.message);}catch{}}
+    }else accountActivationMessage="Your enquiry is saved. Workspace activation email is temporarily unavailable; AEmet will follow up.";
     if(env.LEAD_NOTIFY_EMAIL&&env.EMAIL_API_KEY&&env.EMAIL_FROM_ADDRESS){
       try{await sendBrevoEmail(env,{to:env.LEAD_NOTIFY_EMAIL,subject:"New AEmet enquiry: "+title,textContent:"Name: "+name+"\nService: "+service+"\nPhone: "+phone+"\nEmail: "+email+"\nBusiness: "+business+"\nService image: "+data.service_image+"\nService price: "+servicePrice+"\nService details: "+serviceDescription+"\nMessage: "+message+"\nSource: "+source.source+" / "+source.channel+"\nCampaign: "+source.campaign});}
       catch(e){try{await audit(env.DB,"system","notification.failed","leads",leadId,e.message);}catch{}}
     }
-    return json({ok:true,message:"Your enquiry has been received. AEmet Systems will contact you soon.",id:leadId},201);
+    return json({ok:true,message:accountActivationSent?"Your enquiry is in. Check your email for a secure link to activate your free AEmet workspace.":(accountActivationMessage||"Your enquiry has been received. AEmet Systems will contact you soon."),accountActivationSent,accountActivationMessage,id:leadId},201);
   }
-  // Public customer account creation and sign-in. These routes never use the staff session.
+  // Public email verification activates a customer account and imports the enquiry into their workspace.
+  if(route==="client/activate"&&method==="POST"){
+    if(!originOK(request))return json({error:"Invalid request origin."},403);
+    if(!env.DB||!env.AUTH_SECRET)return json({error:"Workspace activation is temporarily unavailable."},503);
+    const input=await request.json().catch(()=>({})),token=String(input.token||""),claims=await verifySession(token,env.AUTH_SECRET);
+    if(!claims||claims.role!=="client_activation"||!claims.clientId||!claims.leadId||!claims.email)return json({error:"This activation link is invalid or has expired. Please submit your enquiry again or contact AEmet."},400);
+    const account=await env.DB.prepare("SELECT id,full_name,email,phone,status FROM client_accounts WHERE id=? AND email=?").bind(claims.clientId,claims.email).first();
+    if(!account||!["active","pending"].includes(account.status))return json({error:"This customer account is unavailable. Please contact AEmet Systems."},404);
+    if(account.status==="pending"){
+      const password=String(input.password||"");
+      if(password.length<10||password.length>128)return json({error:"Create a password with at least 10 characters."},400);
+      const passwordHash=await hashPassword(password);
+      await env.DB.prepare("UPDATE client_accounts SET password_hash=?,status='active',updated_at=? WHERE id=? AND status='pending'").bind(passwordHash,now(),account.id).run();
+    }
+    const lead=await env.DB.prepare("SELECT id,data_json FROM records WHERE id=? AND collection='leads'").bind(claims.leadId).first();
+    if(!lead)return json({error:"Your enquiry could not be found. Please contact AEmet Systems."},404);
+    const data=parse(lead.data_json,{});
+    if(String(data.email||"").toLowerCase()!==account.email.toLowerCase())return json({error:"The activation link does not match this enquiry."},403);
+    if(data.client_id!==account.id){
+      const requestId=id("req"),stamp=now(),subject="Quotation enquiry: "+safeText(data.service,140);
+      await env.DB.prepare("INSERT INTO client_requests(id,client_id,subject,message,request_type,service_id,service_name,service_image,status,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?, 'open',?,?)").bind(requestId,account.id,subject,safeText(data.message,3000),"service",safeText(data.service_id,100),safeText(data.service,140),safeText(data.service_image,1000),stamp,stamp).run();
+      await env.DB.prepare("INSERT INTO client_request_messages(id,request_id,sender_role,sender_name,message,created_at) VALUES(?,?,'client',?,?,?)").bind(id("msg"),requestId,account.full_name,safeText(data.message,3000),stamp).run();
+      data.client_id=account.id;data.client_request_id=requestId;data.account_linked_at=stamp;
+      await env.DB.prepare("UPDATE records SET data_json=?,updated_at=? WHERE id=? AND collection='leads'").bind(JSON.stringify(data),stamp,lead.id).run();
+      try{await env.DB.prepare("INSERT INTO client_notifications(id,audience,recipient_id,request_id,title,body,href,created_at) VALUES(?,'staff','',?,?,?,?,?)").bind(id("ntf"),requestId,"New verified quotation request",account.full_name+" · "+subject,"/command-center.html#clients",stamp).run();}catch{}
+    }
+    const tokenSession=await signSession({id:account.id,email:account.email,role:"client",exp:Date.now()+30*24*60*60*1000},env.AUTH_SECRET);
+    return json({ok:true,message:"Your AEmet workspace is active. Opening your dashboard…"},200,{"set-cookie":cookie("aemet_client_session",tokenSession,2592000)});
+  }
+  // Public customer account creation and sign-in and sign-in. These routes never use the staff session.
   if(route==="client/register"&&method==="POST"){
     if(!originOK(request))return json({error:"Invalid request origin."},403);
     if(!env.DB||!env.AUTH_SECRET)return json({error:"Client accounts are not configured yet. Please try again later."},503);
