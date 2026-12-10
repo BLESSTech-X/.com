@@ -132,3 +132,12 @@ body{background:radial-gradient(ellipse at 8% 0%,#d9e9ff 0,transparent 34%),radi
 .website-detail-expand[hidden]{display:none}
 .website-detail-expand b{color:#1d3b59;font-size:10px}
 @media(max-width:620px){.support-tabs{width:100%}.support-tabs button{flex:1}.conversation-request-item{align-items:flex-start;flex-direction:column}.conversation-request-item button{width:100%}.conversation-bubble{max-width:90%}.app-website-card .website-image{height:135px}}
+
+/* Client workspace back navigation */
+.portal-back-row{width:min(1250px,100%);margin:0 auto;padding:12px clamp(18px,4vw,48px) 0;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.portal-back-button{display:inline-flex;align-items:center;gap:9px;min-height:38px;padding:8px 14px;border:1px solid #d7e3ef;border-radius:10px;background:#fff;color:#173b5c;font:800 11px "DM Sans",sans-serif;cursor:pointer;box-shadow:0 3px 10px #102f4e0a;transition:background .18s ease,border-color .18s ease,transform .18s ease}
+.portal-back-button span{font-size:18px;line-height:1;color:#1675cf}
+.portal-back-button:hover{background:#f1f7fd;border-color:#9fc5e8;transform:translateX(-2px)}
+.portal-back-button:focus-visible{outline:3px solid #82bdf4;outline-offset:3px}
+.portal-back-context{font-size:8px;font-weight:900;letter-spacing:.14em;color:#91a2b4}
+@media(max-width:620px){.portal-back-row{padding-top:10px}.portal-back-button{min-height:40px;padding:8px 13px}.portal-back-context{font-size:7px}}
