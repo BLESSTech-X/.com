@@ -212,18 +212,18 @@
       "Professional Websites & E-commerce for Zambia",
       "Digital systems that help businesses grow"
     ],
-    "hero_primary_cta": "Explore Services",
-    "portfolio_subtitle": "REAL Results For Real Organizations and BUSINESSES.\nExplore website builds, store concepts and branding work. Verified performance results are shown only when supporting evidence is available.",
-    "hero_title": "We Build Websites That Grow Your Business",
+    "hero_primary_cta": "Explore Solutions",
+    "portfolio_subtitle": "Explore selected websites, online stores, business systems and brand work created by AEmet Systems. See the solutions, design decisions and deliverables behind each project.",
+    "hero_title": "Digital solutions that turn ideas into working businesses",
     "contact_subtitle": "Tell us what you are trying to build. We will discuss the scope and next steps.",
-    "hero_description": "From websites to online stores and business automation, we build tools that work for you.",
+    "hero_description": "We design and build practical digital products, websites, e-commerce platforms and business systems that help you serve customers, work smarter and grow.",
     "services_title": "Our Digital Services",
     "contact_title": "Have a business idea? Let's make a plan.",
-    "services_subtitle": "Practical digital solutions for businesses, creators and entrepreneurs.",
-    "hero_subtitle": "Professional Websites & E-commerce for Zambia",
+    "services_subtitle": "Choose the support you need — from a professional website or online store to branding, search visibility and ongoing digital management.",
+    "hero_subtitle": "Websites • Online Stores • Business Systems • Automation",
     "hero_badge": "DIGITAL SOLUTIONS FOR ZAMBIAN BUSINESSES",
     "hero_primary_cta_link": "#services",
-    "hero_secondary_cta_link": "https://wa.me/260979603741?text=Hello%20AEmet%20Systems%2C%20I%20would%20like%20to%20discuss%20your%20services.",
+    "hero_secondary_cta_link": "https://wa.me/260979603741?text=Hello%20AEmet%20Systems%2C%20I%20want%20to%20plan%20a%20digital%20project.%20Please%20help%20me%20choose%20the%20right%20solution.",
     "portfolio_cta_text": "View Full Portfolio",
     "portfolio_cta_link": "portfolio.html",
     "calculator_eyebrow": "MAKE INFORMED DECISIONS",
@@ -261,7 +261,8 @@
     "contact_primary_cta": "Start an Enquiry",
     "contact_primary_link": "contact.html",
     "contact_secondary_cta": "WhatsApp Us",
-    "contact_secondary_link": "https://wa.me/260979603741"
+    "contact_secondary_link": "https://wa.me/260979603741",
+    "hero_secondary_cta": "Plan Your Project"
   },
   "testimonials": [
     {
