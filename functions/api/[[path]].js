@@ -376,7 +376,8 @@ async function api(context){
         updates.push("preview_image=?");values.push(image);
       }
       const shouldSync=input.portfolioPublished!==undefined||(input.previewImage!==undefined&&nextPublished);
-      if(input.portfolioPublished===true&&project.project_status!=="completed"&&input.projectStatus!=="completed")return json({error:"Mark the project as Completed before publishing it to the portfolio."},409);
+      const effectiveProjectStatus=input.projectStatus===undefined?project.project_status:input.projectStatus;
+      if(input.portfolioPublished===true&&effectiveProjectStatus!=="completed")return json({error:"Mark the project as Completed before publishing it to the portfolio."},409);
       if(shouldSync){
         if(nextPublished&&!safeText(input.previewImage===undefined?project.preview_image:input.previewImage,1000))return json({error:"Add a project cover image before publishing it to the portfolio."},400);
         try{
@@ -398,7 +399,9 @@ async function api(context){
       }
       if(!updates.length&&!shouldSync)return json({error:"No project fields to update."},400);
       if(updates.length){updates.push("updated_at=?");values.push(now());values.push(projectMatch[1]);await env.DB.prepare("UPDATE client_service_pages SET "+updates.join(",")+" WHERE id=?").bind(...values).run();}
-      await audit(env.DB,staff.email,input.portfolioPublished===undefined?"client.project.update":(nextPublished?"client.project.portfolio.publish":"client.project.portfolio.unpublish"),"client_service_pages",projectMatch[1],nextPublished?"Updated project / published portfolio entry":"Updated project / unpublished portfolio entry");
+      const auditAction=input.portfolioPublished===undefined?"client.project.update":(nextPublished?"client.project.portfolio.publish":"client.project.portfolio.unpublish");
+      const auditSummary=input.portfolioPublished===undefined?"Updated project details":(nextPublished?"Published project to portfolio":"Unpublished project from portfolio");
+      await audit(env.DB,staff.email,auditAction,"client_service_pages",projectMatch[1],auditSummary);
       return json({ok:true,portfolioPublished:nextPublished});
     }
     if(route==="client-admin/deliverables"&&method==="POST"){
