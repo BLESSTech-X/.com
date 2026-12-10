@@ -71,4 +71,32 @@ if(!document.querySelector('script[data-aemet-footer-js]')){
  footerScript.src='/shared-footer.js?v=20261209-2';
  footerScript.dataset.aemetFooterJs='1';document.body.appendChild(footerScript);
 }
+
+/* Client-aware navigation and a low-friction account invitation. */
+(async function(){
+ const login=document.querySelector('.client-login-link');
+ const excluded=/^\/(client-login|client-dashboard|command-centre-login|command-center)(\.html)?$/i.test(location.pathname);
+ let signedIn=false;
+ try{
+  const response=await fetch('/api/client/me',{credentials:'same-origin',cache:'no-store'});
+  if(response.ok){const result=await response.json();signedIn=!!result.user;if(login&&signedIn){login.href='/client-dashboard.html';login.textContent='DASHBOARD';login.setAttribute('aria-label','Open your AEmet client dashboard');login.classList.add('is-dashboard');}}
+ }catch(error){}
+ if(signedIn||excluded)return;
+ const key='aemet_account_invite_until';
+ try{if(Number(localStorage.getItem(key)||0)>Date.now())return;}catch(error){}
+ const css=document.createElement('style');
+ css.textContent='.aemet-account-overlay{position:fixed;inset:0;z-index:20000;display:grid;place-items:center;padding:18px;background:rgba(5,18,34,.58);backdrop-filter:blur(5px);opacity:0;transition:opacity .22s}.aemet-account-overlay.open{opacity:1}.aemet-account-card{position:relative;width:min(430px,100%);overflow:hidden;border-radius:19px;background:#fff;box-shadow:0 28px 90px #06172d55;color:#17324d;transform:translateY(12px);transition:transform .22s}.aemet-account-overlay.open .aemet-account-card{transform:translateY(0)}.aemet-account-top{padding:22px 24px 18px;background:linear-gradient(120deg,#0c2340,#124c79);color:#fff}.aemet-account-brand{display:flex;align-items:center;gap:9px;font-size:10px;font-weight:850;letter-spacing:.1em;color:#b9dcf6}.aemet-account-brand img{width:30px;height:30px;object-fit:cover;border-radius:8px}.aemet-account-top h2{font:800 23px/1.2 Manrope,sans-serif;letter-spacing:-.04em;margin:17px 0 7px;color:#fff}.aemet-account-top p{font:400 12px/1.65 "DM Sans",sans-serif;color:#d2e5f5;margin:0}.aemet-account-body{padding:20px 24px 23px}.aemet-account-benefits{display:grid;gap:10px;margin:0 0 19px;padding:0;list-style:none}.aemet-account-benefits li{display:flex;gap:9px;align-items:flex-start;color:#425d77;font-size:11px;line-height:1.5}.aemet-account-benefits i{color:#1686c8;margin-top:2px}.aemet-account-primary{display:flex;width:100%;justify-content:center;align-items:center;gap:9px;padding:13px 15px;border:0;border-radius:10px;background:#087fc0;color:#fff;text-decoration:none;font:850 12px "DM Sans",sans-serif;box-shadow:0 8px 18px #087fc02a}.aemet-account-primary:hover{background:#066da8}.aemet-account-later{display:block;margin:13px auto 0;border:0;background:transparent;color:#7b8da0;font:700 10px "DM Sans",sans-serif;cursor:pointer}.aemet-account-close{position:absolute;right:14px;top:14px;width:30px;height:30px;border:1px solid #ffffff44;border-radius:50%;background:#ffffff15;color:#fff;font-size:18px;cursor:pointer}.aemet-account-note{margin:13px 0 0;text-align:center;color:#8796a6;font-size:9px;line-height:1.5}.client-login-link.is-dashboard{background:#e8f4ff;border-color:#b9d9f5;color:#075eaa!important}';
+ document.head.appendChild(css);
+ const overlay=document.createElement('div');overlay.className='aemet-account-overlay';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-labelledby','aemetAccountTitle');
+ overlay.innerHTML='<section class="aemet-account-card"><div class="aemet-account-top"><button class="aemet-account-close" type="button" aria-label="Close">×</button><div class="aemet-account-brand"><img src="'+logo+'" alt=""> AEMET CLIENT WORKSPACE</div><h2 id="aemetAccountTitle">Your projects deserve one home.</h2><p>Create your free AEmet account and keep your business requests, quotations and project progress together.</p></div><div class="aemet-account-body"><ul class="aemet-account-benefits"><li><i class="fa-solid fa-circle-check"></i><span>Keep track of your project progress and website links.</span></li><li><i class="fa-solid fa-circle-check"></i><span>Send requests and continue private conversations with our team.</span></li><li><i class="fa-solid fa-circle-check"></i><span>Receive important updates in one organised workspace.</span></li></ul><a class="aemet-account-primary" href="/client-login.html?mode=register">Create my free account <i class="fa-solid fa-arrow-right"></i></a><button type="button" class="aemet-account-later">Maybe later — continue browsing</button><p class="aemet-account-note">No payment required to create an account. You can still request a quote without registering.</p></div></section>';
+ document.body.appendChild(overlay);
+ const close=()=>{overlay.classList.remove('open');try{localStorage.setItem(key,String(Date.now()+7*24*60*60*1000));}catch(error){}setTimeout(()=>overlay.remove(),240);};
+ overlay.querySelector('.aemet-account-close').addEventListener('click',close);
+ overlay.querySelector('.aemet-account-later').addEventListener('click',close);
+ overlay.addEventListener('click',e=>{if(e.target===overlay)close();});
+ overlay.querySelector('.aemet-account-primary').addEventListener('click',()=>{try{localStorage.setItem(key,String(Date.now()+30*24*60*60*1000));}catch(error){}});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.contains(overlay))close();});
+ setTimeout(()=>{if(document.body.contains(overlay)){overlay.classList.add('open');overlay.querySelector('.aemet-account-close').focus();}},10000);
+})();
+
 })();
