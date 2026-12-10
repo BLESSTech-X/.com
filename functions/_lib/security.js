@@ -27,7 +27,7 @@ export async function verifyPassword(password, encoded) {
     if(!saltText||!hashText) return false;
     const salt=unb64u(saltText), expected=unb64u(hashText);
     const material=await crypto.subtle.importKey("raw",enc.encode(password),"PBKDF2",false,["deriveBits"]);
-    const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt,iterations:310000,hash:"SHA-256"},material,256);
+    const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt,iterations:100000,hash:"SHA-256"},material,256);
     const actual=new Uint8Array(bits);
     if(actual.length!==expected.length) return false;
     let diff=0; for(let i=0;i<actual.length;i++) diff|=actual[i]^expected[i];
@@ -54,6 +54,6 @@ export async function audit(db,actor,action,collection=null,recordId=null,summar
 export async function hashPassword(password) {
   const salt=crypto.getRandomValues(new Uint8Array(16));
   const material=await crypto.subtle.importKey("raw",enc.encode(password),"PBKDF2",false,["deriveBits"]);
-  const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt,iterations:310000,hash:"SHA-256"},material,256);
+  const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt,iterations:100000,hash:"SHA-256"},material,256);
   return b64u(salt)+"."+b64u(bits);
 }
