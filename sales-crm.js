@@ -1,6 +1,7 @@
 (()=>{"use strict";
 const $=id=>document.getElementById(id),esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const root=$("salesLeadList");if(!root)return;
+const style=document.createElement("style");style.textContent=".sales-lead-card{gap:10px}.sales-lead-meta{display:flex;flex-wrap:wrap;gap:8px 16px;margin:10px 0;color:#64748b;font-size:12px}.sales-lead-meta a{color:#1769a8;text-decoration:none}.sales-lead-status{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:12px;font-weight:700;color:#52657a}.sales-lead-status select{max-width:190px;padding:7px 10px;border:1px solid #dbe4ec;border-radius:8px;background:#fff;color:#17334f}";document.head.append(style);
 let leads=[];
 async function api(path,options={}){const response=await fetch("/api/"+path,{cache:"no-store",...options,headers:{"content-type":"application/json",...(options.headers||{})}});const data=await response.json().catch(()=>({}));if(!response.ok){if(response.status===401)location.href="/command-centre-login.html";throw new Error(data.error||"Request failed ("+response.status+")");}return data;}
 function sourceLabel(data){const s=data.source||{};if(s.campaign)return (s.source||"unknown")+" · "+(s.channel||"")+" · "+s.campaign;if(s.source&&s.source!=="direct")return s.source+" · "+(s.channel||"referral");if(s.referrer){try{return new URL(s.referrer).hostname+" · referral";}catch{return "Referral";}}return "Direct";}
