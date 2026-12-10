@@ -4,6 +4,8 @@ const ADMIN_EMAIL="singbless89@gmail.com";
 const COLLECTIONS=new Set(["leads","clients","projects","documents","tasks","campaigns","expenses","income","automations","social_posts","notes","activities","reviews"]);
 const now=()=>new Date().toISOString();
 const safeText=(v,max=500)=>String(v??"").trim().slice(0,max);
+const customerEmailKey=v=>String(v||"").trim().toLowerCase();
+const customerPhoneKey=v=>{let n=String(v||"").replace(/\D/g,"");if(n.startsWith("260")&&n.length===12)return n;if(n.startsWith("0")&&n.length===10)return "260"+n.slice(1);if(n.length===9)return "260"+n;return n;};
 const parse=(v,fallback={})=>{try{return JSON.parse(v)}catch{return fallback}};
 const getSession=async(req,env)=>{const t=(req.headers.get("Cookie")||"").split(";").map(x=>x.trim()).find(x=>x.startsWith("aemet_session="))?.slice(14);return verifySession(t,env.AUTH_SECRET)};
 const originOK=req=>{const origin=req.headers.get("Origin");return !origin||origin===new URL(req.url).origin};
@@ -550,8 +552,65 @@ async function api(context){
       await audit(env.DB,staff.email,"client.deliverable.publish","client_deliverables",did,"Published "+title+" to "+page.title);
       return json({ok:true,item:{id:did,service_page_id:pageId,title,description,link_url:linkUrl,file_url:fileUrl,kind,created_at:stamp,updated_at:stamp}},201);
     }
+    if(route==="client-admin/customer-directory"&&method==="GET"){
+      const [customerRows,accountRows,leadRows]=await Promise.all([
+        env.DB.prepare("SELECT id,title,status,data_json,customer_id,created_at,updated_at FROM records WHERE collection='clients' ORDER BY updated_at DESC LIMIT 1000").all(),
+        env.DB.prepare("SELECT id,full_name,email,phone,customer_id,status,created_at,last_login_at FROM client_accounts ORDER BY created_at DESC LIMIT 1000").all(),
+        env.DB.prepare("SELECT id,title,status,data_json,customer_id,created_at,updated_at FROM records WHERE collection='leads' ORDER BY updated_at DESC LIMIT 1000").all()
+      ]);
+      return json({customers:(customerRows.results||[]).map(r=>({...r,data:parse(r.data_json)})),portalAccounts:accountRows.results||[],leads:(leadRows.results||[]).map(r=>({...r,data:parse(r.data_json)}))});
+    }
+    if(route==="client-admin/customers/match"&&method==="POST"){
+      const input=await request.json().catch(()=>({})),email=customerEmailKey(input.email),phone=customerPhoneKey(input.phone);
+      if(!email&&!phone)return json({error:"Enter an email address or phone number to search for an existing customer."},400);
+      const [customerRows,accountRows]=await Promise.all([
+        env.DB.prepare("SELECT id,title,data_json,customer_id FROM records WHERE collection='clients' ORDER BY updated_at DESC LIMIT 1000").all(),
+        env.DB.prepare("SELECT id,full_name,email,phone,customer_id,status FROM client_accounts ORDER BY created_at DESC LIMIT 1000").all()
+      ]);
+      const candidates=new Map();
+      for(const r of customerRows.results||[]){
+        const d=parse(r.data_json),emailMatch=!!email&&customerEmailKey(d.email)===email,phoneMatch=!!phone&&customerPhoneKey(d.phone)===phone;
+        if(emailMatch||phoneMatch)candidates.set(r.id,{kind:"customer",id:r.id,name:d.name||r.title,business:d.business||"",email:d.email||"",phone:d.phone||"",customer_id:r.customer_id||r.id,match:emailMatch&&phoneMatch?"email_and_phone":emailMatch?"email":"phone"});
+      }
+      for(const a of accountRows.results||[]){
+        const emailMatch=!!email&&customerEmailKey(a.email)===email,phoneMatch=!!phone&&customerPhoneKey(a.phone)===phone;
+        if(emailMatch||phoneMatch)candidates.set("portal:"+a.id,{kind:"portal_account",id:a.id,customer_id:a.customer_id||"",name:a.full_name,email:a.email,phone:a.phone,match:emailMatch&&phoneMatch?"email_and_phone":emailMatch?"email":"phone",linked:!!a.customer_id});
+      }
+      return json({matches:[...candidates.values()]});
+    }
+    if(route==="client-admin/customers"&&method==="POST"){
+      const input=await request.json().catch(()=>({})),d=input.data&&typeof input.data==="object"&&!Array.isArray(input.data)?input.data:{};
+      const name=safeText(d.name||d.full_name,140),email=safeText(d.email,180),phone=safeText(d.phone,60);
+      if(name.length<2)return json({error:"Enter the customer's name."},400);
+      if(!email&&!phone)return json({error:"Add an email address or phone number so this customer can be identified later."},400);
+      const [customerRows,accountRows]=await Promise.all([
+        env.DB.prepare("SELECT id,title,data_json,customer_id FROM records WHERE collection='clients' ORDER BY updated_at DESC LIMIT 1000").all(),
+        env.DB.prepare("SELECT id,full_name,email,phone,customer_id,status FROM client_accounts ORDER BY created_at DESC LIMIT 1000").all()
+      ]);
+      const emailKey=customerEmailKey(email),phoneKey=customerPhoneKey(phone),matches=[];
+      for(const r of customerRows.results||[]){const x=parse(r.data_json),em=!!emailKey&&customerEmailKey(x.email)===emailKey,ph=!!phoneKey&&customerPhoneKey(x.phone)===phoneKey;if(em||ph)matches.push({kind:"customer",id:r.id,name:x.name||r.title,email:x.email||"",phone:x.phone||"",match:em&&ph?"email_and_phone":em?"email":"phone"});}
+      for(const a of accountRows.results||[]){const em=!!emailKey&&customerEmailKey(a.email)===emailKey,ph=!!phoneKey&&customerPhoneKey(a.phone)===phoneKey;if((em||ph)&&!matches.some(x=>x.kind==="customer"&&x.id===a.customer_id))matches.push({kind:"portal_account",id:a.id,name:a.full_name,email:a.email,phone:a.phone,customer_id:a.customer_id||"",match:em&&ph?"email_and_phone":em?"email":"phone"});}
+      if(matches.length)return json({error:"A possible existing customer was found. Review the matches before creating another customer room.",code:"CUSTOMER_MATCH_REQUIRED",matches},409);
+      const rid=id("cli"),stamp=now(),data={...d,name,business:safeText(d.business,180),email,phone,source:safeText(d.source||"Staff entry",80),notes:safeText(d.notes,3000),created_at:stamp};
+      await env.DB.prepare("INSERT INTO records(id,collection,title,status,data_json,customer_id,created_at,updated_at) VALUES(?,'clients',?,?,?,?,?,?)").bind(rid,name,"active",JSON.stringify(data),rid,stamp,stamp).run();
+      await audit(env.DB,staff.email,"customer.create","records",rid,"Created customer room for "+name);
+      return json({ok:true,item:{id:rid,customer_id:rid,collection:"clients",title:name,status:"active",data,created_at:stamp,updated_at:stamp}},201);
+    }
+    if(route==="client-admin/customers/link-portal"&&method==="POST"){
+      const input=await request.json().catch(()=>({})),customerId=safeText(input.customerId,100),accountId=safeText(input.portalAccountId,100);
+      if(!customerId||!accountId)return json({error:"Choose both a customer room and a portal account."},400);
+      const [customer,account]=await Promise.all([
+        env.DB.prepare("SELECT id,title FROM records WHERE id=? AND collection='clients'").bind(customerId).first(),
+        env.DB.prepare("SELECT id,full_name,customer_id FROM client_accounts WHERE id=?").bind(accountId).first()
+      ]);
+      if(!customer||!account)return json({error:"The selected customer room or portal account could not be found."},404);
+      if(account.customer_id&&account.customer_id!==customerId)return json({error:"This portal account is already linked to another customer room. Resolve that link before changing it."},409);
+      await env.DB.prepare("UPDATE client_accounts SET customer_id=?,updated_at=? WHERE id=?").bind(customerId,now(),accountId).run();
+      await audit(env.DB,staff.email,"customer.portal_link","client_accounts",accountId,"Linked portal account to customer room "+customerId);
+      return json({ok:true,customerId,portalAccountId:accountId});
+    }
     if(route==="client-admin/accounts"&&method==="GET"){
-      const rows=await env.DB.prepare("SELECT a.id,a.full_name,a.email,a.phone,a.avatar_url,a.status,a.created_at,a.last_login_at,(SELECT COUNT(*) FROM client_requests r WHERE r.client_id=a.id) AS request_count,(SELECT COUNT(*) FROM client_service_pages p WHERE p.client_id=a.id) AS project_count FROM client_accounts a ORDER BY a.created_at DESC LIMIT 500").all();
+      const rows=await env.DB.prepare("SELECT a.id,a.full_name,a.email,a.phone,a.avatar_url,a.customer_id,a.status,a.created_at,a.last_login_at,(SELECT COUNT(*) FROM client_requests r WHERE r.client_id=a.id) AS request_count,(SELECT COUNT(*) FROM client_service_pages p WHERE p.client_id=a.id) AS project_count FROM client_accounts a ORDER BY a.created_at DESC LIMIT 500").all();
       return json({items:rows.results||[]});
     }
     if(route==="client-admin/sites"&&method==="GET"){
@@ -738,7 +797,7 @@ async function api(context){
     const collection=parts[1];
     if(!COLLECTIONS.has(collection)) return json({error:"Unknown collection."},404);
     if(parts.length===2&&method==="GET"){
-      const rows=await env.DB.prepare("SELECT id,title,status,data_json,created_at,updated_at FROM records WHERE collection=? ORDER BY updated_at DESC LIMIT 500").bind(collection).all();
+      const rows=await env.DB.prepare("SELECT id,title,status,data_json,customer_id,created_at,updated_at FROM records WHERE collection=? ORDER BY updated_at DESC LIMIT 500").bind(collection).all();
       return json({items:(rows.results||[]).map(r=>({...r,data:parse(r.data_json)}))});
     }
     if(parts.length===2&&method==="POST"){
@@ -746,7 +805,8 @@ async function api(context){
       const input=await request.json().catch(()=>({})), data=input.data||{};
       if(typeof data!=="object"||Array.isArray(data)) return json({error:"Record data must be an object."},400);
       const rid=id(collection.slice(0,3)), title=safeText(data.title||data.name||data.client_name||data.subject||data.number||"Untitled",180), status=safeText(data.status||"active",40), stamp=now();
-      await env.DB.prepare("INSERT INTO records(id,collection,title,status,data_json,created_at,updated_at) VALUES(?,?,?,?,?,?,?)").bind(rid,collection,title,status,JSON.stringify(data),stamp,stamp).run();
+      const customerId=collection==="clients"?rid:safeText(data.customer_id,100);
+      await env.DB.prepare("INSERT INTO records(id,collection,title,status,data_json,customer_id,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?)").bind(rid,collection,title,status,JSON.stringify(data),customerId,stamp,stamp).run();
       await audit(env.DB,session.email,"record.create",collection,rid,title);
       if(collection==="leads"&&env.LEAD_NOTIFY_EMAIL&&env.EMAIL_API_KEY&&env.EMAIL_FROM_ADDRESS){
         try{await sendBrevoEmail(env,{to:env.LEAD_NOTIFY_EMAIL,subject:"New AEmet enquiry: "+title,textContent:"A new enquiry has been recorded. Contact: "+safeText(data.name,120)+". Business: "+safeText(data.business,120)+". Service: "+safeText(data.service,120)+". Phone: "+safeText(data.phone,80)+"."});}catch(e){await audit(env.DB,"system","notification.failed","leads",rid,e.message);}
@@ -762,7 +822,8 @@ async function api(context){
         const input=await request.json().catch(()=>({})), data=input.data||{};
         if(typeof data!=="object"||Array.isArray(data)) return json({error:"Record data must be an object."},400);
         const title=safeText(data.title||data.name||data.client_name||data.subject||data.number||row.title,180), status=safeText(data.status||row.status,40), stamp=now();
-        await env.DB.prepare("UPDATE records SET title=?,status=?,data_json=?,updated_at=? WHERE id=? AND collection=?").bind(title,status,JSON.stringify(data),stamp,rid,collection).run();
+        const customerId=collection==="clients"?(row.customer_id||rid):safeText(data.customer_id||row.customer_id,100);
+        await env.DB.prepare("UPDATE records SET title=?,status=?,data_json=?,customer_id=?,updated_at=? WHERE id=? AND collection=?").bind(title,status,JSON.stringify(data),customerId,stamp,rid,collection).run();
         await audit(env.DB,session.email,"record.update",collection,rid,title);
         return json({ok:true,item:{id:rid,collection,title,status,data,updated_at:stamp}});
       }
