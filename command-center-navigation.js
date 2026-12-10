@@ -3,7 +3,7 @@
  "use strict";
  const $=(s,r=document)=>r.querySelector(s);
  const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
- const labels={dashboard:"Dashboard","cms-settings":"CMS settings",home:"Homepage",announcement:"Announcement bar",stats:"Website statistics",about:"About page",contact:"Contact page",services:"Services & pricing",portfolio:"Portfolio",testimonials:"Testimonials",team:"Team",process:"How we work",faq:"FAQs",settings:"Brand settings",visuals:"Images & backgrounds",media:"Media library",publishing:"Publishing"};
+ const labels={clients:"Client requests",dashboard:"Dashboard","cms-settings":"CMS settings",home:"Homepage",announcement:"Announcement bar",stats:"Website statistics",about:"About page",contact:"Contact page",services:"Services & pricing",portfolio:"Portfolio",testimonials:"Testimonials",team:"Team",process:"How we work",faq:"FAQs",settings:"Brand settings",visuals:"Images & backgrounds",media:"Media library",publishing:"Publishing"};
  function ensureBackButtons(id){
   const panel=$("#view-"+id),top=$(".topbar"),crumbWrap=$(".crumb");
   if(!panel)return;
