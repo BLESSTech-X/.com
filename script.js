@@ -183,7 +183,7 @@ function renderServices(services) {
         <button type="button" onclick="copyServiceLink('${id}')" aria-label="Copy link for ${title}" title="Copy service link"><i class="fas fa-link" aria-hidden="true"></i><span>Copy link</span></button>
       </div>
       <div class="service-post-cta">
-        <button class="btn btn-primary btn-sm" type="button" onclick="quoteService('${esc(s.title)}','${esc(s.price || 'Quote requested')}')"><i class="fas fa-comment-dots" aria-hidden="true"></i> Request a Quote</button>
+        <button class="btn btn-primary btn-sm" type="button" onclick="quoteService('${esc(s.title)}','${esc(s.price || 'Quote requested')}','${id}')"><i class="fas fa-comment-dots" aria-hidden="true"></i> Request a Quote</button>
       </div>
     </article>`;
   }).join('');
@@ -262,7 +262,7 @@ function openServiceModal(id, fromHash = false) {
       ${gallery ? '<h4 class="service-detail-heading">Gallery & examples</h4><div class="modal-gallery service-gallery-grid">' + gallery + '</div>' : ''}
       ${demos ? '<h4 class="service-detail-heading">Explore sample work</h4><div class="service-demo-links">' + demos + '</div>' : ''}
       <div class="modal-actions service-detail-actions">
-        <button class="btn btn-danger" onclick="quoteService('${esc(s.title)}','${esc(s.price||'Quote requested')}')"><i class="fab fa-whatsapp"></i> Request this service</button>
+        <button class="btn btn-danger" onclick="quoteService('${esc(s.title)}','${esc(s.price||'Quote requested')}','${safe(s.id)}')"><i class="fab fa-whatsapp"></i> Request this service</button>
         <button class="btn btn-outline" onclick="shareService('${safe(s.id)}')"><i class="fas fa-share-alt"></i> Share service</button>
         <button class="btn btn-outline" onclick="closeModal('serviceModal')">Close</button>
       </div>
@@ -290,22 +290,26 @@ function handleServiceDeepLink() {
     window.location.href = '/service.html?id=' + encodeURIComponent(id);
   }
 }
-function quoteService(name, price) {
+function quoteService(name, price, serviceId) {
   const cleanName = String(name || 'a digital service').trim();
   const cleanPrice = String(price || 'Please advise on pricing').trim();
+  const service = (SITE_DATA?.services || []).find(item => item.id === serviceId);
+  const previewLink = serviceId ? serviceShareUrl(serviceId) : '';
   const message = [
-    'Hello AEmet Systems! I would like to discuss this service:',
+    'Hello AEmet Systems! I would like to request a quote for this service:',
     '',
     'Service: ' + cleanName,
     'Starting price: ' + cleanPrice,
+    service?.description ? 'About this service: ' + service.description : '',
     '',
     'Business name:',
     'My name:',
     'Phone:',
     'Main goal / requirements:',
-    'Preferred payment method:'
-  ].join('\n');
-  const phone = String(SITE_DATA?.site?.whatsapp || '260979603741').replace(/\D/g, '');
+    'Preferred payment method:',
+    previewLink ? 'Service details and image preview: ' + previewLink : ''
+  ].filter(Boolean).join('\\n');
+  const phone = String(SITE_DATA?.site?.whatsapp || '260979603741').replace(/\\D/g, '');
   const url = 'https://wa.me/' + phone + '?text=' + encodeURIComponent(message);
   window.open(url, '_blank', 'noopener,noreferrer');
 }
