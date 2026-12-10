@@ -363,13 +363,16 @@ async function api(context){
       const pid=id("svc"),stamp=now();
       try{await env.DB.prepare("INSERT INTO client_service_pages(id,client_id,service_key,title,icon,description,status,project_status,payment_status,project_url,preview_image,discoverable_url,created_at,updated_at) VALUES(?,?,?,?,?,?,'active',?,?,?,?,?,?,?)").bind(pid,clientId,key,title,icon,description,projectStatus,paymentStatus,projectUrl,previewImage,discoverableUrl,stamp,stamp).run();}
       catch(e){return json({error:"A project with this name or key already exists for this client. "+e.message},409);}
+      const client=await env.DB.prepare("SELECT id,full_name,email FROM client_accounts WHERE id=?").bind(clientId).first();
+      await env.DB.prepare("INSERT INTO client_notifications(id,audience,recipient_id,request_id,title,body,href,created_at) VALUES(?,'client',?,'',?,?,?,?)").bind(id("ntf"),clientId,"A new project has been assigned to you",title+" · "+({waiting_payment:"Waiting for payment",in_production:"In production",in_review:"In review",completed:"Completed",on_hold:"On hold"}[projectStatus]||"In production"),"/client-dashboard.html#project="+pid,stamp).run();
+      if(client&&env.EMAIL_API_KEY&&env.EMAIL_FROM_ADDRESS){try{await sendBrevoEmail(env,{to:client.email,subject:"A new project is available in your AEmet dashboard",textContent:"Hello "+client.full_name+",\n\nAEmet Systems has assigned a new project to your workspace: "+title+".\n\nSign in to your client dashboard to view the project, progress and shared work."});}catch(e){await audit(env.DB,"system","client.project.notification_failed","client_service_pages",pid,e.message);}}
       await audit(env.DB,staff.email,"client.project.assign","client_service_pages",pid,"Assigned "+title+" to "+clientId+" ("+projectStatus+")");
       return json({ok:true,item:{id:pid,client_id:clientId,service_key:key,title,icon,description,status:"active",project_status:projectStatus,payment_status:paymentStatus,project_url:projectUrl,preview_image:previewImage,discoverable_url:discoverableUrl,created_at:stamp,updated_at:stamp}},201);
     }
     const projectMatch=route.match(/^client-admin\/service-pages\/([^/]+)$/);
     if(projectMatch&&method==="PUT"){
       const input=await request.json().catch(()=>({}));
-      const project=await env.DB.prepare("SELECT id,title,description,project_status,project_url,preview_image,service_key FROM client_service_pages WHERE id=?").bind(projectMatch[1]).first();
+      const project=await env.DB.prepare("SELECT id,client_id,title,description,project_status,payment_status,project_url,preview_image,service_key FROM client_service_pages WHERE id=?").bind(projectMatch[1]).first();
       if(!project)return json({error:"Project not found."},404);
       const stateRow=await env.DB.prepare("SELECT value_json FROM workspace_settings WHERE key='portfolio_publication'").first();
       const publicationState=parse(stateRow?.value_json,{});
@@ -413,6 +416,14 @@ async function api(context){
       if(updates.length){updates.push("updated_at=?");values.push(now());values.push(projectMatch[1]);await env.DB.prepare("UPDATE client_service_pages SET "+updates.join(",")+" WHERE id=?").bind(...values).run();}
       const auditAction=input.portfolioPublished===undefined?"client.project.update":(nextPublished?"client.project.portfolio.publish":"client.project.portfolio.unpublish");
       const auditSummary=input.portfolioPublished===undefined?"Updated project details":(nextPublished?"Published project to portfolio":"Unpublished project from portfolio");
+      const changedProjectStatus=input.projectStatus!==undefined&&input.projectStatus!==project.project_status;
+      const changedPaymentStatus=input.paymentStatus!==undefined&&input.paymentStatus!==project.payment_status;
+      if(changedProjectStatus||changedPaymentStatus){
+        const labels={waiting_payment:"Waiting for payment",in_production:"In production",in_review:"In review",completed:"Completed",on_hold:"On hold"};
+        const paymentLabels={unpaid:"Payment pending",deposit_paid:"Deposit paid",part_paid:"Partially paid",paid:"Paid",not_applicable:"No payment required"};
+        const details=[changedProjectStatus?labels[input.projectStatus]||input.projectStatus:"",changedPaymentStatus?paymentLabels[input.paymentStatus]||input.paymentStatus:""].filter(Boolean).join(" · ");
+        await env.DB.prepare("INSERT INTO client_notifications(id,audience,recipient_id,request_id,title,body,href,created_at) VALUES(?,'client',?,'',?,?,?,?)").bind(id("ntf"),project.client_id,"Your project has been updated",project.title+" · "+details,"/client-dashboard.html#project="+project.id,now()).run();
+      }
       await audit(env.DB,staff.email,auditAction,"client_service_pages",projectMatch[1],auditSummary);
       return json({ok:true,portfolioPublished:nextPublished});
     }
