@@ -717,6 +717,8 @@ async function api(context){
     }
   }
   if(route==="documents/next-number"&&method==="POST"){
+    if(!originOK(request))return json({error:"Invalid request origin."},403);
+    if(!env.DB)return json({error:"Database binding DB is not configured."},503);
     const input=await request.json().catch(()=>({})), prefix=["QUO","INV","REC","CTR"].includes(input.prefix)?input.prefix:"QUO";
     await env.DB.prepare("INSERT OR IGNORE INTO document_sequences(prefix,next_number) VALUES(?,1)").bind(prefix).run();
     const row=await env.DB.prepare("UPDATE document_sequences SET next_number=next_number+1 WHERE prefix=? RETURNING next_number-1 AS number").bind(prefix).first();
