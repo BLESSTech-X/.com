@@ -1,4 +1,4 @@
-import { verifySession } from "./_lib/security.js";
+import { verifySession, signSession, cookie } from "./_lib/security.js";
 
 export async function onRequest(context) {
   const {request,env}=context;
@@ -32,6 +32,14 @@ export async function onRequest(context) {
   }
 
   const response=await context.next();
+  // Keep active client sessions alive with a rolling 30-day HttpOnly cookie.
+  // Do not overwrite explicit logout or account-disabled cookie clearing.
+  if((clientApi||clientPage)&&response.status<400){
+    const renewed=await signSession({id:context.data.client.id,email:context.data.client.email,role:"client",exp:Date.now()+30*24*60*60*1000},env.AUTH_SECRET);
+    const headers=new Headers(response.headers);
+    headers.append("Set-Cookie",cookie("aemet_client_session",renewed,2592000));
+    return new Response(response.body,{status:response.status,statusText:response.statusText,headers});
+  }
   if(protectedPath||openPath)return response;
   const type=response.headers.get("content-type")||"";
   if(!type.includes("text/html")||!response.body)return response;
