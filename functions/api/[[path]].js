@@ -265,7 +265,7 @@ async function api(context){
       return json({items:rows.results||[]});
     }
     if(route==="client/requests"&&method==="GET"){
-      const rows=await env.DB.prepare("SELECT id,subject,message,request_type,service_id,service_name,service_image,status,created_at,updated_at FROM client_requests WHERE client_id=? ORDER BY created_at DESC LIMIT 100").bind(account.id).all();
+      const rows=await env.DB.prepare("SELECT id,subject,message,request_type,service_id,service_name,service_image,status,created_at,updated_at FROM client_requests WHERE client_id=? ORDER BY updated_at DESC LIMIT 100").bind(account.id).all();
       const items=rows.results||[];for(const item of items){const last=await env.DB.prepare("SELECT sender_role,message,created_at FROM client_request_messages WHERE request_id=? ORDER BY created_at DESC LIMIT 1").bind(item.id).first();item.last_message=last||null;}
       return json({items});
     }
@@ -313,7 +313,7 @@ async function api(context){
       if(method==="POST"){const input=await request.json().catch(()=>({})),message=safeText(input.message,3000);if(message.length<2)return json({error:"Write a reply first."},400);const stamp=now();await env.DB.prepare("INSERT INTO client_request_messages(id,request_id,sender_role,sender_name,message,created_at) VALUES(?,?,'staff',?,?,?)").bind(id("msg"),requestId,staff.email||"AEmet Systems",message,stamp).run();await env.DB.prepare("UPDATE client_requests SET updated_at=?,status=CASE WHEN status='open' THEN 'in_progress' ELSE status END WHERE id=?").bind(stamp,requestId).run();if(env.EMAIL_API_KEY&&env.EMAIL_FROM_ADDRESS){try{await sendBrevoEmail(env,{to:row.email,subject:"AEmet Systems replied to your request",textContent:"Hello "+row.full_name+",\\n\\nAEmet Systems has replied to your request: "+row.subject+"\\n\\n"+message+"\\n\\nSign in to your dashboard to continue the conversation."});}catch(e){await audit(env.DB,"system","client.reply.email_failed","client_requests",requestId,e.message);}}await audit(env.DB,staff.email,"client.request.reply","client_requests",requestId,"Sent a reply to "+row.email);return json({ok:true});}
     }
     if(route==="client-admin/requests"&&method==="GET"){
-      const rows=await env.DB.prepare("SELECT r.id,r.client_id,r.subject,r.message,r.request_type,r.service_id,r.service_name,r.service_image,r.status,r.created_at,r.updated_at,a.full_name,a.email,a.phone FROM client_requests r JOIN client_accounts a ON a.id=r.client_id ORDER BY r.created_at DESC LIMIT 500").all();
+      const rows=await env.DB.prepare("SELECT r.id,r.client_id,r.subject,r.message,r.request_type,r.service_id,r.service_name,r.service_image,r.status,r.created_at,r.updated_at,a.full_name,a.email,a.phone FROM client_requests r JOIN client_accounts a ON a.id=r.client_id ORDER BY r.updated_at DESC LIMIT 500").all();
       return json({items:rows.results||[]});
     }
     const requestMatch=route.split("/");
