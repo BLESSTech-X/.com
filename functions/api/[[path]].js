@@ -133,6 +133,47 @@ async function api(context){
     await env.DB.prepare("INSERT INTO records(id,collection,title,status,data_json,created_at,updated_at) VALUES(?,?,?,?,?,?,?)").bind(rid,"reviews",name,"pending",JSON.stringify(data),stamp,stamp).run();
     return json({ok:true,message:"Thank you! Your review has been sent for approval."},201);
   }
+  // Public website enquiries are stored in the existing D1 leads collection.
+  if(route==="enquiries"&&method==="POST"){
+    if(!originOK(request))return json({error:"Invalid request origin."},403);
+    if(!env.DB)return json({error:"Enquiry saving is temporarily unavailable. Please use WhatsApp instead."},503);
+    const input=await request.json().catch(()=>({}));
+    // Quietly accept bot submissions without storing them.
+    if(safeText(input.company_website,200))return json({ok:true,message:"Thank you. Your enquiry has been received."},201);
+    const name=safeText(input.name,120),email=safeText(input.email,254).toLowerCase(),phone=safeText(input.phone,50);
+    const business=safeText(input.business,140),service=safeText(input.service,140)||"General enquiry",message=safeText(input.message,3000);
+    const validEmail=!email||/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    if(name.length<2||(!email&&!phone)||!validEmail||phone.replace(/\D/g,"").length>0&&phone.replace(/\D/g,"").length<7||message.length<8)
+      return json({error:"Please enter your name, a valid phone number or email address, and a little more detail about what you need."},400);
+    const ip=request.headers.get("CF-Connecting-IP")||"unknown",key="lead:"+ip,window=Math.floor(Date.now()/3600000);
+    const limit=await env.DB.prepare("SELECT attempts,window_started_at FROM rate_limits WHERE key=?").bind(key).first();
+    if(limit&&limit.window_started_at===window&&limit.attempts>=6)return json({error:"Too many enquiries were submitted from this connection. Please try again later or contact us on WhatsApp."},429);
+    await env.DB.prepare("INSERT INTO rate_limits(key,attempts,window_started_at) VALUES(?,1,?) ON CONFLICT(key) DO UPDATE SET attempts=CASE WHEN window_started_at=excluded.window_started_at THEN attempts+1 ELSE 1 END,window_started_at=excluded.window_started_at").bind(key,window).run();
+    const stamp=now(),leadId=id("lead");
+    const source={
+      channel:safeText(input.utm_medium,100)||(safeText(input.referrer,500)?"referral":"direct"),
+      source:safeText(input.utm_source,120)||(safeText(input.referrer,500)?"referral":"direct"),
+      campaign:safeText(input.utm_campaign,160),
+      content:safeText(input.utm_content,160),
+      term:safeText(input.utm_term,160),
+      referrer:safeText(input.referrer,500),
+      landing_page:safeText(input.landing_page,500),
+      entry_point:safeText(input.entry_point,100)||"contact_form"
+    };
+    const data={name,email,phone,business,service,message,status:"new",assigned_to:"",next_follow_up:"",source,submitted_at:stamp};
+    const title=safeText(name+" — "+service,180);
+    await env.DB.prepare("INSERT INTO records(id,collection,title,status,data_json,created_at,updated_at) VALUES(?,'leads',?,'new',?,?,?)")
+      .bind(leadId,title,JSON.stringify(data),stamp,stamp).run();
+    await audit(env.DB,"public","lead.created","leads",leadId,title);
+    // Notifications are supplementary; a missing optional notifications table must not lose the lead.
+    try{await env.DB.prepare("INSERT INTO client_notifications(id,audience,recipient_id,request_id,title,body,href,created_at) VALUES(?,'staff','','',?,?,?,?)")
+      .bind(id("ntf"),"New website enquiry",name+" · "+service,"/command-center.html#clients",stamp).run();}catch{}
+    if(env.LEAD_NOTIFY_EMAIL&&env.EMAIL_API_KEY&&env.EMAIL_FROM_ADDRESS){
+      try{await sendBrevoEmail(env,{to:env.LEAD_NOTIFY_EMAIL,subject:"New AEmet enquiry: "+title,textContent:"Name: "+name+"\nService: "+service+"\nPhone: "+phone+"\nEmail: "+email+"\nBusiness: "+business+"\nMessage: "+message+"\nSource: "+source.source+" / "+source.channel+"\nCampaign: "+source.campaign});}
+      catch(e){try{await audit(env.DB,"system","notification.failed","leads",leadId,e.message);}catch{}}
+    }
+    return json({ok:true,message:"Your enquiry has been received. AEmet Systems will contact you soon.",id:leadId},201);
+  }
   // Public customer account creation and sign-in. These routes never use the staff session.
   if(route==="client/register"&&method==="POST"){
     if(!originOK(request))return json({error:"Invalid request origin."},403);
