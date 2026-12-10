@@ -166,9 +166,10 @@ window.__aemetPreparePortfolioFromClientProject=function(project){
  const category=String(project.serviceKey||"").startsWith("graphic-design")?"graphics":String(project.serviceKey||"").startsWith("branding")?"branding":String(project.serviceKey||"").startsWith("seo")||String(project.serviceKey||"").startsWith("social-media")?"marketing":String(project.serviceKey||"").startsWith("software")||String(project.serviceKey||"").startsWith("business-systems")?"software":"websites";
  const id="client-project-"+project.id;
  let index=draft.portfolio.findIndex(item=>item&&(item.id===id||item.source_project_id===project.id));
+ const isNew=index<0;
  const item={...(index>=0?draft.portfolio[index]:clone(templates.portfolio)),id,title:project.title||"Completed project",source_project_id:project.id,image:project.previewImage||"",description:project.description||"",detail:project.description||"",category,live_url:project.projectUrl||"",tags:[category.replace(/[-_]/g," ")],verified_results:false};
  if(index<0){draft.portfolio.push(item);index=draft.portfolio.length-1;}else draft.portfolio[index]={...draft.portfolio[index],...item};
- setDirty();showView("portfolio");openItemEditor(["portfolio"],index,index===draft.portfolio.length-1&&draft.portfolio[index].source_project_id===project.id);
+ setDirty();showView("portfolio");openItemEditor(["portfolio"],index,isNew);
 };
 function renderActiveEditor(){
  const group=groups[currentView];if(!group||!draft)return;const root=$("#editor-"+currentView);root.innerHTML="";
