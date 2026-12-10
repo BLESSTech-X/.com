@@ -43,7 +43,7 @@ async function refresh(){
    $('profilePhone').value=user.phone||'';
    avatarData=user.avatarUrl||'';
    paintAvatar();
-  }else if(key==='sites){sites=data.items||[];renderSites();}
+  }else if(key==='sites'){sites=data.items||[];renderSites();}
   else if(key==='requests'){requests=data.items||[];renderRequests();}
   else if(key==='services'){services=data.items||[];articles=data.articles||[];contact=data.contact||{};renderServices();}
   else if(key==='pages'){servicePages=data.items||[];renderServicePages();renderProjectOverview();}
