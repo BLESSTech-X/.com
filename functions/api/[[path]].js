@@ -151,8 +151,8 @@ async function api(context){
     try{
       await env.DB.prepare("INSERT INTO client_accounts(id,full_name,email,phone,password_hash,status,created_at,updated_at) VALUES(?,?,?,?,?,'active',?,?)").bind(accountId,fullName,email,phone,passwordHash,stamp,stamp).run();
     }catch(e){if(/unique|constraint/i.test(e.message))return json({error:"An account with this email already exists. Sign in instead."},409);throw e;}
-    const token=await signSession({id:accountId,email,role:"client",exp:Date.now()+7*24*60*60*1000},env.AUTH_SECRET);
-    return json({ok:true,user:{id:accountId,fullName,email,phone,role:"client"}},201,{"set-cookie":cookie("aemet_client_session",token,604800)});
+    const token=await signSession({id:accountId,email,role:"client",exp:Date.now()+30*24*60*60*1000},env.AUTH_SECRET);
+    return json({ok:true,user:{id:accountId,fullName,email,phone,role:"client"}},201,{"set-cookie":cookie("aemet_client_session",token,2592000)});
   }
   if(route==="client/login"&&method==="POST"){
     if(!originOK(request))return json({error:"Invalid request origin."},403);
@@ -166,8 +166,8 @@ async function api(context){
     if(!account||account.status!=="active"||!await verifyPassword(password,account.password_hash))return json({error:"Email or password is incorrect."},401);
     await env.DB.prepare("DELETE FROM rate_limits WHERE key=?").bind(key).run();
     await env.DB.prepare("UPDATE client_accounts SET last_login_at=?,updated_at=? WHERE id=?").bind(now(),now(),account.id).run();
-    const token=await signSession({id:account.id,email:account.email,role:"client",exp:Date.now()+7*24*60*60*1000},env.AUTH_SECRET);
-    return json({ok:true,user:{id:account.id,fullName:account.full_name,email:account.email,phone:account.phone,role:"client"}},200,{"set-cookie":cookie("aemet_client_session",token,604800)});
+    const token=await signSession({id:account.id,email:account.email,role:"client",exp:Date.now()+30*24*60*60*1000},env.AUTH_SECRET);
+    return json({ok:true,user:{id:account.id,fullName:account.full_name,email:account.email,phone:account.phone,role:"client"}},200,{"set-cookie":cookie("aemet_client_session",token,2592000)});
   }
   if(route==="client/logout"&&method==="POST"){
     if(!originOK(request))return json({error:"Invalid request origin."},403);
@@ -234,7 +234,7 @@ async function api(context){
   // Customer-only API. Ownership is always checked against the authenticated account ID.
   if(route.startsWith("client/")){
     const token=(request.headers.get("Cookie")||"").split(";").map(x=>x.trim()).find(x=>x.startsWith("aemet_client_session="))?.slice("aemet_client_session=".length);
-    const client=await verifySession(token,env.AUTH_SECRET);
+    const client=context.data?.client||await verifySession(token,env.AUTH_SECRET);
     if(!client||client.role!=="client"||!client.id)return json({error:"Please sign in to your client account.",code:"CLIENT_AUTH_REQUIRED"},401);
     if(!env.DB)return json({error:"Client portal database is unavailable."},503);
     if(["POST","PUT","PATCH","DELETE"].includes(method)&&!originOK(request))return json({error:"Invalid request origin."},403);
