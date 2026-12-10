@@ -3,7 +3,7 @@ const form=document.getElementById("contactForm");if(!form)return;
 const $=id=>document.getElementById(id),params=new URLSearchParams(location.search);
 const service=$("service"),message=$("message"),preview=$("selectedServicePreview"),serviceImage=$("selectedServiceImage"),serviceTitle=$("selectedServiceTitle"),servicePrice=$("selectedServicePrice"),serviceDescription=$("selectedServiceDescription"),serviceFeatures=$("selectedServiceFeatures");
 const requestedService=params.get("service")||"";
-if(service&&requestedService&&Array.from(service.options).some(o=>o.value===requestedService))service.value=requestedService;
+if(service&&requestedService){let option=Array.from(service.options).find(o=>o.value===requestedService);if(!option){option=document.createElement("option");option.value=requestedService;option.textContent=params.get("service_name")||requestedService.replace(/[-_]/g," ");service.append(option);}service.value=requestedService;}
 if(message&&params.get("message")&&!message.value)message.value=params.get("message").slice(0,3000);
 const serviceName=params.get("service_name")||"";
 const serviceImageUrl=params.get("service_image")||"";
