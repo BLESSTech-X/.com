@@ -113,6 +113,7 @@ function renderGroupedFields(obj,path,container,groups){
 function renderObjectFields(obj,path,container){
  const grid=document.createElement("div");grid.className="field-grid";
  Object.entries(obj||{}).forEach(([key,value])=>{
+  if(key==="source_project_id")return;
   const p=path.concat(key);
   if(Array.isArray(value)){const n=renderArray(key,value,p);n.classList.add("full");grid.append(n);}
   else if(value&&typeof value==="object"){const box=document.createElement("div");box.className="field full nested";const h=document.createElement("b");h.style.cssText="font:700 10px Manrope;display:block;margin-bottom:9px";h.textContent=pretty(key);box.append(h);renderObjectFields(value,p,box);grid.append(box);}
