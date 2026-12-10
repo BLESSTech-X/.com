@@ -59,3 +59,8 @@ body{padding-bottom:78px}
 /* Shared navigation layout corrections */
 .aemet-bottom-nav{display:none!important}body{padding-bottom:0!important}body:not(.aemet-home-page):has(.site-header) main{padding-top:72px}
 @media(max-width:768px){body{padding-bottom:55px!important}}
+
+/* AEmet client login sits immediately beside the brand in the shared header */
+.client-login-link{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;margin-left:-5px;padding:9px 12px;border:1px solid #cfe0f4;border-radius:10px;background:#edf5ff;color:#145db4!important;text-decoration:none;font:850 .72rem 'DM Sans',system-ui,sans-serif;letter-spacing:.055em;white-space:nowrap;transition:background .2s,border-color .2s,transform .2s}
+.client-login-link:hover{background:#dcecff;border-color:#a9c9ef;transform:translateY(-1px)}
+@media(max-width:900px){.client-login-link{margin-left:-5px;padding:8px 10px;font-size:.68rem}.site-header .header-inner{gap:10px}}
