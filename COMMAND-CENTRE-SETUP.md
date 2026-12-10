@@ -127,3 +127,24 @@ In the deployed Worker settings, attach the same D1 database using binding name 
 ## 10. Brevo email notifications
 
 Set `EMAIL_API_KEY`, `EMAIL_FROM_NAME`, `EMAIL_FROM_ADDRESS` and optionally `LEAD_NOTIFY_EMAIL` as Cloudflare variables/secrets. The sender must be verified in Brevo. When configured, new CRM leads trigger a notification to `LEAD_NOTIFY_EMAIL`; email sending is also available through the authenticated notification API. No email is sent while these settings are absent.
+
+
+## 11. AEmet customer portal
+
+The public customer portal is separate from the owner Command Centre:
+
+- `/client-login.html` — public customer sign-in and account registration.
+- `/client-dashboard.html` — private customer workspace, protected by a separate client session cookie.
+- `/client-management.html` — staff-only account, website assignment and support-request management. Open it from the **Client Portal** link inside the Command Centre.
+
+New customers can register with a name, email and password. Passwords must be at least 10 characters and are stored using PBKDF2-SHA256 with 310,000 iterations and a unique random salt. Customer sessions use a separate HttpOnly, Secure, SameSite cookie. Registration and login are rate-limited. A customer's API queries are scoped to their own account ID; the browser never chooses the owner ID for a customer request.
+
+After adding the migration, AEmet staff can open **Client Portal** in the Command Centre, select a registered customer and assign that customer's website URL, status, description, preview image and optional GA4 property ID. The assigned website then appears in that customer's dashboard. A GA4 property must be accessible to the configured Google service account for live analytics to display. Otherwise the dashboard clearly reports that analytics is not connected; it does not invent numbers.
+
+Apply the customer portal schema to the existing remote D1 database before using registrations or client management:
+
+```bash
+npx wrangler d1 execute aemet-command-centre --remote --file=migrations/0002_client_portal.sql
+```
+
+No additional Cloudflare secrets are required beyond the existing `AUTH_SECRET` and D1 binding `DB`. Email notifications for client requests and newly assigned websites can be enabled by configuring the existing Brevo settings documented above. Customer email ownership verification and self-service password reset are not enabled in this first release; customers can change their password after signing in, or contact AEmet for account recovery.
