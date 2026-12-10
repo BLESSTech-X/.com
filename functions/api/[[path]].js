@@ -344,7 +344,7 @@ async function api(context){
       const client=await env.DB.prepare("SELECT id FROM client_accounts WHERE id=? AND status='active'").bind(clientId).first();
       if(!client)return json({error:"Choose an active client account."},400);
       const pid=id("svc"),stamp=now();
-      try{await env.DB.prepare("INSERT INTO client_service_pages(id,client_id,service_key,title,icon,description,status,project_status,payment_status,project_url,preview_image,discoverable_url,created_at,updated_at) VALUES(?,?,?,?,?,'active',?,?,?,?,?,?,?,?)").bind(pid,clientId,key,title,icon,description,projectStatus,paymentStatus,projectUrl,previewImage,discoverableUrl,stamp,stamp).run();}
+      try{await env.DB.prepare("INSERT INTO client_service_pages(id,client_id,service_key,title,icon,description,status,project_status,payment_status,project_url,preview_image,discoverable_url,created_at,updated_at) VALUES(?,?,?,?,?,?,'active',?,?,?,?,?,?,?)").bind(pid,clientId,key,title,icon,description,projectStatus,paymentStatus,projectUrl,previewImage,discoverableUrl,stamp,stamp).run();}
       catch(e){return json({error:"A project with this name or key already exists for this client. "+e.message},409);}
       await audit(env.DB,staff.email,"client.project.assign","client_service_pages",pid,"Assigned "+title+" to "+clientId+" ("+projectStatus+")");
       return json({ok:true,item:{id:pid,client_id:clientId,service_key:key,title,icon,description,status:"active",project_status:projectStatus,payment_status:paymentStatus,project_url:projectUrl,preview_image:previewImage,discoverable_url:discoverableUrl,created_at:stamp,updated_at:stamp}},201);
