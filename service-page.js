@@ -55,7 +55,7 @@
   finally{button.disabled=false;button.innerHTML=original}
  }));
 
- const quoteMessage=['Hello AEmet Systems! I would like to request a quote for:','', 'Service: '+s.title,'Starting price: '+(s.price||'To be confirmed'),'', 'Business name:','My name:','Phone:','Main goal / requirements:','', 'Service details and image preview: '+shareUrl].join('\\n');
+ const quoteMessage=['Hello AEmet Systems! I would like to request a quote for:','', 'Service: '+s.title,'Starting price: '+(s.price||'To be confirmed'),'', 'Business name:','My name:','Phone:','Main goal / requirements:','', 'Service details and image preview: '+shareUrl].join('\n');
  const quoteUrl='https://wa.me/'+phone+'?text='+encodeURIComponent(quoteMessage);
  root.querySelectorAll('[data-service-quote]').forEach(button=>button.addEventListener('click',()=>window.open(quoteUrl,'_blank','noopener,noreferrer')));
 
