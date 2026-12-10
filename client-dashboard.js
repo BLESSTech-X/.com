@@ -34,5 +34,5 @@ $('passwordForm').addEventListener('submit',async e=>{e.preventDefault();const f
 $('profileForm').addEventListener('submit',async e=>{e.preventDefault();const feedback=$('profileFeedback');try{const d=await api('client/profile',{method:'PUT',body:JSON.stringify({fullName:$('profileName').value.trim(),phone:$('profilePhone').value.trim(),avatarUrl:avatarData})});user=d.user;$('sideName').textContent=user.fullName;$('welcomeName').textContent=user.fullName.split(' ')[0];paintAvatar();feedback.textContent='Profile saved.';}catch(err){feedback.textContent=err.message;}});
 $('logout').addEventListener('click',async()=>{try{await api('client/logout',{method:'POST'});}finally{location.href='/client-login.html';}});
 $('serviceSelectWrap').hidden=true;$('requestConversation').hidden=true;$('requestForm').hidden=false;$('showRequestForm').hidden=true;
-refresh().catch(err=>{toast(err.message);if(!user)setTimeout(()=>location.href='/client-login.html',1000);});
+refresh().catch(err=>{toast(err.message||'Some workspace information could not be loaded. Refresh to try again.');});
 })();
