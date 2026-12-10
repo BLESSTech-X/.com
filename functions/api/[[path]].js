@@ -271,7 +271,7 @@ async function api(context){
     if(!originOK(request))return json({error:"Invalid request origin."},403);
     return json({ok:true},200,{"set-cookie":clearCookie("aemet_client_session")});
   }
-  if(route==="health"&&method==="GET") return json({ok:true,service:"AEmet Command Centre API",time:now(),database:!!env.DB,media:"github-uploads",authConfigured:!!(env.AUTH_SECRET&&env.ADMIN_PASSWORD),githubConfigured:!!(env.GITHUB_FINE_GRAINED_TOKEN||(env.GITHUB_APP_ID&&env.GITHUB_INSTALLATION_ID&&env.GITHUB_APP_PRIVATE_KEY))});
+  if(route==="health"&&method==="GET") return json({ok:true,service:"AEmet Command Centre API",time:now(),database:!!env.DB,media:"github-uploads",authConfigured:!!(env.AUTH_SECRET&&env.ADMIN_PASSWORD),clientActivationConfigured:!!(env.DB&&env.AUTH_SECRET&&env.EMAIL_API_KEY&&env.EMAIL_FROM_ADDRESS),githubConfigured:!!(env.GITHUB_FINE_GRAINED_TOKEN||(env.GITHUB_APP_ID&&env.GITHUB_INSTALLATION_ID&&env.GITHUB_APP_PRIVATE_KEY))});
   if(route==="auth/login"&&method==="POST"){
     if(!originOK(request)) return json({error:"Invalid request origin"},403);
     if(!env.AUTH_SECRET||!env.ADMIN_PASSWORD) return json({error:"Login is not configured yet. Add AUTH_SECRET and ADMIN_PASSWORD as Cloudflare secrets."},503);
