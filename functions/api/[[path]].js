@@ -377,7 +377,8 @@ async function api(context){
       const stateRow=await env.DB.prepare("SELECT value_json FROM workspace_settings WHERE key='portfolio_publication'").first();
       const publicationState=parse(stateRow?.value_json,{});
       const requestedStatus=input.status===undefined?null:(input.status==="suspended"?"suspended":"active");
-      const nextPublished=input.portfolioPublished===undefined?(requestedStatus==="suspended"?false:!!publicationState[project.id]):input.portfolioPublished===true;
+      const manualPortfolio=input.portfolioManual===true&&input.portfolioPublished===true;
+      const nextPublished=manualPortfolio?true:(input.portfolioPublished===undefined?(requestedStatus==="suspended"?false:!!publicationState[project.id]):input.portfolioPublished===true);
       const updates=[],values=[];
       if(requestedStatus!==null){updates.push("status=?");values.push(requestedStatus);}
       if(input.title!==undefined){const title=safeText(input.title,100);if(title.length<2)return json({error:"Project name must contain at least 2 characters."},400);updates.push("title=?");values.push(title);}
@@ -390,7 +391,7 @@ async function api(context){
         if(image){try{const u=new URL(image);if(u.protocol!=="https:")throw new Error();}catch{return json({error:"Project image must be a valid HTTPS URL."},400);}}
         updates.push("preview_image=?");values.push(image);
       }
-      const shouldSync=input.portfolioPublished!==undefined||(input.previewImage!==undefined&&nextPublished)||(requestedStatus==="suspended"&&!!publicationState[project.id]);
+      const shouldSync=(input.portfolioPublished!==undefined&&!manualPortfolio)||(input.previewImage!==undefined&&nextPublished)||(requestedStatus==="suspended"&&!!publicationState[project.id]);
       const effectiveProjectStatus=input.projectStatus===undefined?project.project_status:input.projectStatus;
       if(input.portfolioPublished===true&&effectiveProjectStatus!=="completed")return json({error:"Mark the project as Completed before publishing it to the portfolio."},409);
       if(shouldSync){
@@ -411,6 +412,10 @@ async function api(context){
           if(nextPublished)publicationState[project.id]=true;else delete publicationState[project.id];
           await env.DB.prepare("INSERT INTO workspace_settings(key,value_json,updated_at) VALUES(?,?,?) ON CONFLICT(key) DO UPDATE SET value_json=excluded.value_json,updated_at=excluded.updated_at").bind("portfolio_publication",JSON.stringify(publicationState),now()).run();
         }catch(e){return json({error:"Portfolio update failed: "+e.message,code:"PORTFOLIO_SYNC_FAILED"},409);}
+      }
+      if(manualPortfolio){
+        publicationState[project.id]=true;
+        await env.DB.prepare("INSERT INTO workspace_settings(key,value_json,updated_at) VALUES(?,?,?) ON CONFLICT(key) DO UPDATE SET value_json=excluded.value_json,updated_at=excluded.updated_at").bind("portfolio_publication",JSON.stringify(publicationState),now()).run();
       }
       if(!updates.length&&!shouldSync)return json({error:"No project fields to update."},400);
       if(updates.length){updates.push("updated_at=?");values.push(now());values.push(projectMatch[1]);await env.DB.prepare("UPDATE client_service_pages SET "+updates.join(",")+" WHERE id=?").bind(...values).run();}
