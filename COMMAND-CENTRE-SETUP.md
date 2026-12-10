@@ -145,6 +145,7 @@ Apply the customer portal schema to the existing remote D1 database before using
 
 ```bash
 npx wrangler d1 execute aemet-command-centre --remote --file=migrations/0002_client_portal.sql
+npx wrangler d1 execute aemet-command-centre --remote --file=migrations/0003_client_workspace_enhancements.sql
 ```
 
-No additional Cloudflare secrets are required beyond the existing `AUTH_SECRET` and D1 binding `DB`. Email notifications for client requests and newly assigned websites can be enabled by configuring the existing Brevo settings documented above. Customer email ownership verification and self-service password reset are not enabled in this first release; customers can change their password after signing in, or contact AEmet for account recovery.
+No additional Cloudflare secrets are required beyond the existing `AUTH_SECRET` and D1 binding `DB`. Email notifications for client requests and newly assigned websites can be enabled by configuring the existing Brevo settings documented above. Client workspace enhancements add profile photos, service enquiries with service-image previews, and two-way request conversations. Staff can reply in Client Management or contact customers by WhatsApp/email. Customer email ownership verification and self-service password reset are not enabled in this first release; customers can change their password after signing in, or contact AEmet for account recovery.
