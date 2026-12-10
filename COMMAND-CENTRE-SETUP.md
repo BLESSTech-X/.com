@@ -164,3 +164,18 @@ The Command Centre's **Client workspace → Sales & Leads** area now includes th
 No new D1 migration is required for these Sales Command features. The client register is a CRM customer record; it does not create a client portal login. A portal account remains a separate, customer-registered account in `client_accounts`.
 
 Before relying on automatic follow-up tasks in production, confirm that the scheduled worker described in section 8 is deployed and bound to the same D1 database as Pages.
+
+
+## 13. Unified customer identity and customer rooms
+
+The customer directory uses one canonical CRM customer ID for each customer room. The `clients` collection remains the customer profile source; quotations, payments, leads and other records can reference the same `customer_id`. A portal login remains a separate authentication account, but `client_accounts.customer_id` links it to the matching customer room after staff verification.
+
+Apply the new identity migration to the same remote D1 database after the existing Command Centre and client portal migrations:
+
+```bash
+npx wrangler d1 execute aemet-command-centre --remote --file=migrations/0007_customer_identity.sql
+```
+
+The migration preserves every existing CRM customer record ID as its room ID. It deliberately does not merge portal accounts or customer records automatically. Staff should review suggested matches by email and normalized Zambian phone number, then explicitly link a portal account to the correct room. A possible match is a review prompt, not proof that two records belong to the same person.
+
+The Sales & Leads customer directory now supports creating a customer room and linking an existing unlinked portal account. The migration must be applied before using these customer directory features. A GitHub commit or Pages deployment does not apply a D1 migration automatically.
