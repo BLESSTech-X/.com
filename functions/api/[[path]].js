@@ -242,6 +242,15 @@ async function api(context){
     const account=await env.DB.prepare("SELECT id,full_name,email,phone,status,created_at,last_login_at FROM client_accounts WHERE id=?").bind(client.id).first();
     if(!account||account.status!=="active")return json({error:"This account is not active."},403,{"set-cookie":clearCookie("aemet_client_session")});
     if(route==="client/me"&&method==="GET")return json({user:{id:account.id,fullName:account.full_name,email:account.email,phone:account.phone,createdAt:account.created_at,lastLoginAt:account.last_login_at}});
+    if(route==="client/password"&&method==="PUT"){
+      const input=await request.json().catch(()=>({})),currentPassword=String(input.currentPassword||""),newPassword=String(input.newPassword||"");
+      const stored=await env.DB.prepare("SELECT password_hash FROM client_accounts WHERE id=?").bind(account.id).first();
+      if(!stored||!await verifyPassword(currentPassword,stored.password_hash))return json({error:"Your current password is incorrect."},401);
+      if(newPassword.length<10||newPassword.length>128)return json({error:"Your new password must be at least 10 characters."},400);
+      const passwordHash=await hashPassword(newPassword);
+      await env.DB.prepare("UPDATE client_accounts SET password_hash=?,updated_at=? WHERE id=?").bind(passwordHash,now(),account.id).run();
+      return json({ok:true,message:"Password updated successfully."});
+    }
     if(route==="client/profile"&&method==="PUT"){
       const input=await request.json().catch(()=>({})),fullName=safeText(input.fullName,100),phone=safeText(input.phone,40);
       if(fullName.length<2)return json({error:"Please enter your full name."},400);
@@ -278,6 +287,17 @@ async function api(context){
     if(!staff||staff.role!=="owner")return json({error:"Staff authentication required."},401);
     if(!env.DB)return json({error:"Database binding DB is not configured."},503);
     if(["POST","PUT","PATCH","DELETE"].includes(method)&&!originOK(request))return json({error:"Invalid request origin."},403);
+    if(route==="client-admin/requests"&&method==="GET"){
+      const rows=await env.DB.prepare("SELECT r.id,r.client_id,r.subject,r.message,r.request_type,r.status,r.created_at,r.updated_at,a.full_name,a.email FROM client_requests r JOIN client_accounts a ON a.id=r.client_id ORDER BY r.created_at DESC LIMIT 500").all();
+      return json({items:rows.results||[]});
+    }
+    const requestMatch=route.split("/");
+    if(requestMatch.length===3&&requestMatch[0]==="client-admin"&&requestMatch[1]==="requests"&&method==="PUT"){
+      const input=await request.json().catch(()=>({})),status=["open","in_progress","resolved","closed"].includes(input.status)?input.status:"open";
+      await env.DB.prepare("UPDATE client_requests SET status=?,updated_at=? WHERE id=?").bind(status,now(),requestMatch[2]).run();
+      await audit(env.DB,staff.email,"client.request.status","client_requests",requestMatch[2],"Set request status to "+status);
+      return json({ok:true});
+    }
     if(route==="client-admin/accounts"&&method==="GET"){
       const rows=await env.DB.prepare("SELECT id,full_name,email,phone,status,created_at,last_login_at FROM client_accounts ORDER BY created_at DESC LIMIT 500").all();
       return json({items:rows.results||[]});
