@@ -151,7 +151,6 @@ async function api(context){
     try{
       await env.DB.prepare("INSERT INTO client_accounts(id,full_name,email,phone,password_hash,status,created_at,updated_at) VALUES(?,?,?,?,?,'active',?,?)").bind(accountId,fullName,email,phone,passwordHash,stamp,stamp).run();
     }catch(e){if(/unique|constraint/i.test(e.message))return json({error:"An account with this email already exists. Sign in instead."},409);throw e;}
-    await env.DB.prepare("DELETE FROM rate_limits WHERE key=?").bind(key).run();
     const token=await signSession({id:accountId,email,role:"client",exp:Date.now()+7*24*60*60*1000},env.AUTH_SECRET);
     return json({ok:true,user:{id:accountId,fullName,email,phone,role:"client"}},201,{"set-cookie":cookie("aemet_client_session",token,604800)});
   }
@@ -270,6 +269,10 @@ async function api(context){
       if(subject.length<3||message.length<10)return json({error:"Add a subject and a message of at least 10 characters."},400);
       const rid=id("req"),stamp=now();
       await env.DB.prepare("INSERT INTO client_requests(id,client_id,subject,message,request_type,status,created_at,updated_at) VALUES(?,?,?,?,?,'open',?,?)").bind(rid,account.id,subject,message,type,stamp,stamp).run();
+      if(env.EMAIL_API_KEY&&env.EMAIL_FROM_ADDRESS){
+        try{await sendBrevoEmail(env,{to:env.LEAD_NOTIFY_EMAIL||env.EMAIL_FROM_ADDRESS,subject:"AEmet client request: "+subject,textContent:["Client: "+account.full_name+" ("+account.email+")","Type: "+type,"",message].join("\n")});}
+        catch(e){await audit(env.DB,"system","client.request.notification_failed","client_requests",rid,e.message);}
+      }
       return json({ok:true,item:{id:rid,subject,message,request_type:type,status:"open",created_at:stamp}},201);
     }
     if(parts.length===4&&parts[1]==="sites"&&parts[3]==="analytics"&&method==="GET"){
@@ -315,6 +318,10 @@ async function api(context){
       const sid=id("site"),stamp=now();
       await env.DB.prepare("INSERT INTO client_sites(id,client_id,name,url,status,description,preview_image,analytics_property_id,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?)").bind(sid,clientId,name,siteUrl.href,status,description,image,property,stamp,stamp).run();
       await audit(env.DB,staff.email,"client.site.assign","client_sites",sid,"Assigned "+name+" to client "+clientId);
+      if(env.EMAIL_API_KEY&&env.EMAIL_FROM_ADDRESS){
+        try{const clientAccount=await env.DB.prepare("SELECT full_name,email FROM client_accounts WHERE id=?").bind(clientId).first();if(clientAccount)await sendBrevoEmail(env,{to:clientAccount.email,subject:"A website has been added to your AEmet workspace",textContent:["Hello "+clientAccount.full_name+",","","AEmet Systems has added "+name+" to your client dashboard.","Website: "+siteUrl.href,"","Sign in at https://aemetsys.pages.dev/client-login.html to view your project."].join("\n")});}
+        catch(e){await audit(env.DB,"system","client.site.notification_failed","client_sites",sid,e.message);}
+      }
       return json({ok:true,item:{id:sid,client_id:clientId,name,url:siteUrl.href,status,description,preview_image:image,analytics_property_id:property,created_at:stamp,updated_at:stamp}},201);
     }
     const siteMatch=route.match(/^client-admin\/sites\/([^/]+)$/);
