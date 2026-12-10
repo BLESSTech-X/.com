@@ -161,6 +161,15 @@ function renderArray(key,items,path){
 function moveArray(path,index,delta){const arr=getAt(path),target=index+delta;if(target<0||target>=arr.length)return;const item=arr.splice(index,1)[0];arr.splice(target,0,item);setDirty();renderActiveEditor();}
 let currentView="dashboard";
 let reviewRecords=[];
+window.__aemetPreparePortfolioFromClientProject=function(project){
+ if(!draft||!Array.isArray(draft.portfolio))throw Error("The website portfolio data is not loaded yet.");
+ const category=String(project.serviceKey||"").startsWith("graphic-design")?"graphics":String(project.serviceKey||"").startsWith("branding")?"branding":String(project.serviceKey||"").startsWith("seo")||String(project.serviceKey||"").startsWith("social-media")?"marketing":String(project.serviceKey||"").startsWith("software")||String(project.serviceKey||"").startsWith("business-systems")?"software":"websites";
+ const id="client-project-"+project.id;
+ let index=draft.portfolio.findIndex(item=>item&&(item.id===id||item.source_project_id===project.id));
+ const item={...(index>=0?draft.portfolio[index]:clone(templates.portfolio)),id,title:project.title||"Completed project",source_project_id:project.id,image:project.previewImage||"",description:project.description||"",detail:project.description||"",category,live_url:project.projectUrl||"",tags:[category.replace(/[-_]/g," ")],verified_results:false};
+ if(index<0){draft.portfolio.push(item);index=draft.portfolio.length-1;}else draft.portfolio[index]={...draft.portfolio[index],...item};
+ setDirty();showView("portfolio");openItemEditor(["portfolio"],index,index===draft.portfolio.length-1&&draft.portfolio[index].source_project_id===project.id);
+};
 function renderActiveEditor(){
  const group=groups[currentView];if(!group||!draft)return;const root=$("#editor-"+currentView);root.innerHTML="";
  const toolbar=document.createElement("div");toolbar.className="workspace-toolbar";const hint=document.createElement("div");hint.className="workspace-hint";hint.innerHTML="<span>✦</span> Changes publish to GitHub";const refresh=document.createElement("button");refresh.className="btn";refresh.type="button";refresh.textContent="↻ Refresh";refresh.onclick=async()=>{if(dirty&&!confirm("Discard unpublished changes and reload?"))return;await loadContent();renderActiveEditor();};toolbar.append(hint,refresh);root.append(toolbar);
