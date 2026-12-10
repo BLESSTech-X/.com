@@ -24,7 +24,10 @@
     "/services/website-creation/index.html",
     "/splash.html",
     "/terms.html",
-    "/share/*"
+    "/share/*",
+    "/articles.html",
+    "/article.html",
+    "/client-login.html"
   ],
   "exclude": []
 }
