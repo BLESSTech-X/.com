@@ -160,7 +160,8 @@ async function api(context){
       landing_page:safeText(input.landing_page,500),
       entry_point:safeText(input.entry_point,100)||"contact_form"
     };
-    const data={name,email,phone,business,service,message,status:"new",assigned_to:"",next_follow_up:"",source,submitted_at:stamp};
+    const serviceImage=safeText(input.service_image,1000),servicePrice=safeText(input.service_price,160),serviceDescription=safeText(input.service_description,5000),serviceFeatures=Array.isArray(input.service_features)?input.service_features.slice(0,12).map(x=>safeText(x,240)).filter(Boolean):[],serviceGallery=Array.isArray(input.service_gallery)?input.service_gallery.slice(0,6).map(x=>safeText(x,1000)).filter(x=>/^https:\/\//i.test(x)):[];
+    const data={name,email,phone,business,service,service_id:safeText(input.service_id,120),service_image:/^https:\/\//i.test(serviceImage)?serviceImage:"",service_price:servicePrice,service_description:serviceDescription,service_features:serviceFeatures,service_gallery:serviceGallery,message,status:"new",assigned_to:"",next_follow_up:"",source,submitted_at:stamp};
     const title=safeText(name+" — "+service,180);
     await env.DB.prepare("INSERT INTO records(id,collection,title,status,data_json,created_at,updated_at) VALUES(?,'leads',?,'new',?,?,?)")
       .bind(leadId,title,JSON.stringify(data),stamp,stamp).run();
@@ -169,7 +170,7 @@ async function api(context){
     try{await env.DB.prepare("INSERT INTO client_notifications(id,audience,recipient_id,request_id,title,body,href,created_at) VALUES(?,'staff','','',?,?,?,?)")
       .bind(id("ntf"),"New website enquiry",name+" · "+service,"/command-center.html#clients",stamp).run();}catch{}
     if(env.LEAD_NOTIFY_EMAIL&&env.EMAIL_API_KEY&&env.EMAIL_FROM_ADDRESS){
-      try{await sendBrevoEmail(env,{to:env.LEAD_NOTIFY_EMAIL,subject:"New AEmet enquiry: "+title,textContent:"Name: "+name+"\nService: "+service+"\nPhone: "+phone+"\nEmail: "+email+"\nBusiness: "+business+"\nMessage: "+message+"\nSource: "+source.source+" / "+source.channel+"\nCampaign: "+source.campaign});}
+      try{await sendBrevoEmail(env,{to:env.LEAD_NOTIFY_EMAIL,subject:"New AEmet enquiry: "+title,textContent:"Name: "+name+"\nService: "+service+"\nPhone: "+phone+"\nEmail: "+email+"\nBusiness: "+business+"\nService image: "+data.service_image+"\nService price: "+servicePrice+"\nService details: "+serviceDescription+"\nMessage: "+message+"\nSource: "+source.source+" / "+source.channel+"\nCampaign: "+source.campaign});}
       catch(e){try{await audit(env.DB,"system","notification.failed","leads",leadId,e.message);}catch{}}
     }
     return json({ok:true,message:"Your enquiry has been received. AEmet Systems will contact you soon.",id:leadId},201);
