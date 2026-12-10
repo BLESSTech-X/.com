@@ -419,10 +419,13 @@ async function api(context){
       const changedProjectStatus=input.projectStatus!==undefined&&input.projectStatus!==project.project_status;
       const changedPaymentStatus=input.paymentStatus!==undefined&&input.paymentStatus!==project.payment_status;
       if(changedProjectStatus||changedPaymentStatus){
-        const labels={waiting_payment:"Waiting for payment",in_production:"In production",in_review:"In review",completed:"Completed",on_hold:"On hold"};
+        const labels={waiting_payment:"Waiting for payment",in_production:"In progress",in_review:"In review",completed:"Completed",on_hold:"On hold"};
         const paymentLabels={unpaid:"Payment pending",deposit_paid:"Deposit paid",part_paid:"Partially paid",paid:"Paid",not_applicable:"No payment required"};
+        const completedNow=changedProjectStatus&&input.projectStatus==="completed";
         const details=[changedProjectStatus?labels[input.projectStatus]||input.projectStatus:"",changedPaymentStatus?paymentLabels[input.paymentStatus]||input.paymentStatus:""].filter(Boolean).join(" · ");
-        await env.DB.prepare("INSERT INTO client_notifications(id,audience,recipient_id,request_id,title,body,href,created_at) VALUES(?,'client',?,'',?,?,?,?)").bind(id("ntf"),project.client_id,"Your project has been updated",project.title+" · "+details,"/client-dashboard.html#project="+project.id,now()).run();
+        const noticeTitle=completedNow?"Your project has been successfully delivered":"Your project has been updated";
+        const noticeBody=completedNow?"Success! AEmet Systems has marked “"+project.title+"” as completed. Your completed project details and shared work are ready in your dashboard.":project.title+" · "+details;
+        await env.DB.prepare("INSERT INTO client_notifications(id,audience,recipient_id,request_id,title,body,href,created_at) VALUES(?,'client',?,'',?,?,?,?)").bind(id("ntf"),project.client_id,noticeTitle,noticeBody,"/client-dashboard.html#project="+project.id,now()).run();
       }
       await audit(env.DB,staff.email,auditAction,"client_service_pages",projectMatch[1],auditSummary);
       return json({ok:true,portfolioPublished:nextPublished});
