@@ -6,7 +6,7 @@ export async function onRequest(context) {
   const publicMedia=request.method==="GET" && /^\/api\/media\/[^/]+$/.test(url.pathname);
   const openPath=url.pathname==="/command-centre-login.html" ||
     url.pathname==="/client-login.html" ||
-    ["/api/auth/login","/api/enquiries","/api/client/register","/api/client/login","/api/client/logout","/api/health"].includes(url.pathname) ||
+    ["/api/auth/login","/api/enquiries","/api/client/register","/api/client/login","/api/client/activate","/api/client/logout","/api/health"].includes(url.pathname) ||
     publicMedia;
   const clientApi=url.pathname.startsWith("/api/client/")&&!openPath;
   const clientPage=url.pathname==="/client-dashboard.html";
