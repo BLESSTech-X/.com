@@ -15,7 +15,7 @@ form.addEventListener("submit",async event=>{
  const value=name=>String(form.elements[name]?.value||"").trim();
  const payload={
   name:value("name"),email:value("email"),phone:value("phone"),business:value("business"),
-  service:value("service"),message:value("message"),company_website:value("company_website"),
+  service:form.elements.service?.selectedOptions?.[0]?.textContent?.trim()||value("service"),service_id:value("service"),message:value("message"),company_website:value("company_website"),
   referrer:document.referrer,landing_page:location.href,
   entry_point:params.get("entry_point")||"contact_form",
   utm_source:params.get("utm_source")||"",utm_medium:params.get("utm_medium")||"",
