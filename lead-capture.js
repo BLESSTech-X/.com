@@ -1,10 +1,16 @@
 (()=>{"use strict";
 const form=document.getElementById("contactForm");if(!form)return;
 const $=id=>document.getElementById(id),params=new URLSearchParams(location.search);
-const service=$("service"),message=$("message");
+const service=$("service"),message=$("message"),preview=$("selectedServicePreview"),serviceImage=$("selectedServiceImage"),serviceTitle=$("selectedServiceTitle"),servicePrice=$("selectedServicePrice"),serviceDescription=$("selectedServiceDescription"),serviceFeatures=$("selectedServiceFeatures");
 const requestedService=params.get("service")||"";
 if(service&&requestedService&&Array.from(service.options).some(o=>o.value===requestedService))service.value=requestedService;
 if(message&&params.get("message")&&!message.value)message.value=params.get("message").slice(0,3000);
+const serviceName=params.get("service_name")||"";
+const serviceImageUrl=params.get("service_image")||"";
+const servicePriceText=params.get("service_price")||"";
+const serviceDescriptionText=params.get("service_details")||params.get("service_description")||"";
+const serviceFeatureList=(params.get("service_features")||"").split(" • ").filter(Boolean).slice(0,12);
+if(preview&&serviceName){if(serviceImageUrl&&/^https:\/\//i.test(serviceImageUrl)){serviceImage.src=serviceImageUrl;serviceImage.hidden=false;}else serviceImage.hidden=true;serviceTitle.textContent=serviceName;servicePrice.textContent=servicePriceText;serviceDescription.textContent=serviceDescriptionText;serviceFeatures.innerHTML=serviceFeatureList.map(x=>"<li>"+x.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))+"</li>").join("");preview.hidden=false;}
 const error=$("formError"),success=$("formSuccess"),button=form.querySelector('button[type="submit"]');
 const show=(el,text)=>{if(!el)return;el.textContent=text;el.hidden=false;el.style.display="block";};
 form.addEventListener("submit",async event=>{
@@ -15,7 +21,7 @@ form.addEventListener("submit",async event=>{
  const value=name=>String(form.elements[name]?.value||"").trim();
  const payload={
   name:value("name"),email:value("email"),phone:value("phone"),business:value("business"),
-  service:form.elements.service?.selectedOptions?.[0]?.textContent?.trim()||value("service"),service_id:value("service"),message:value("message"),company_website:value("company_website"),
+  service:serviceName||form.elements.service?.selectedOptions?.[0]?.textContent?.trim()||value("service"),service_id:value("service"),service_image:serviceImageUrl,service_price:servicePriceText,service_description:serviceDescriptionText,service_features:serviceFeatureList,service_gallery:(params.get("service_gallery")||"").split("|").filter(Boolean).slice(0,6),message:value("message"),company_website:value("company_website"),
   referrer:document.referrer,landing_page:location.href,
   entry_point:params.get("entry_point")||"contact_form",
   utm_source:params.get("utm_source")||"",utm_medium:params.get("utm_medium")||"",
