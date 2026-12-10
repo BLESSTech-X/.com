@@ -332,10 +332,17 @@ async function api(context){
     }
     const requestMatch=route.split("/");
     if(requestMatch.length===3&&requestMatch[0]==="client-admin"&&requestMatch[1]==="requests"&&method==="PUT"){
-      const input=await request.json().catch(()=>({})),status=["open","in_progress","resolved","closed"].includes(input.status)?input.status:"open";
-      await env.DB.prepare("UPDATE client_requests SET status=?,updated_at=? WHERE id=?").bind(status,now(),requestMatch[2]).run();
-      await audit(env.DB,staff.email,"client.request.status","client_requests",requestMatch[2],"Set request status to "+status);
-      return json({ok:true});
+      const requestId=requestMatch[2],input=await request.json().catch(()=>({}));
+      if(!["open","in_progress","resolved","closed"].includes(input.status))return json({error:"Choose a valid request status."},400);
+      const row=await env.DB.prepare("SELECT r.id,r.subject,r.status,a.id AS client_id FROM client_requests r JOIN client_accounts a ON a.id=r.client_id WHERE r.id=?").bind(requestId).first();
+      if(!row)return json({error:"Request not found."},404);
+      if(row.status===input.status)return json({ok:true,unchanged:true,status:row.status});
+      const stamp=now(),status=input.status;
+      await env.DB.prepare("UPDATE client_requests SET status=?,updated_at=? WHERE id=?").bind(status,stamp,requestId).run();
+      const labels={open:"Open",in_progress:"In progress",resolved:"Resolved",closed:"Closed"};
+      await env.DB.prepare("INSERT INTO client_notifications(id,audience,recipient_id,request_id,title,body,href,created_at) VALUES(?,'client',?,?,?,?,?,?)").bind(id("ntf"),row.client_id,requestId,"Request status updated", "Your request “"+row.subject+"” is now "+labels[status].toLowerCase()+".","/client-dashboard.html#requests",stamp).run();
+      await audit(env.DB,staff.email,"client.request.status","client_requests",requestId,"Changed request status from "+row.status+" to "+status);
+      return json({ok:true,status,notified:true});
     }
     if(route==="client-admin/service-pages"&&method==="GET"){
       const rows=await env.DB.prepare("SELECT p.id,p.client_id,p.service_key,p.title,p.icon,p.description,p.status,p.project_status,p.payment_status,p.project_url,p.preview_image,p.discoverable_url,p.created_at,p.updated_at,a.full_name,a.email,(SELECT COUNT(*) FROM client_deliverables d WHERE d.service_page_id=p.id) AS deliverable_count FROM client_service_pages p JOIN client_accounts a ON a.id=p.client_id ORDER BY p.updated_at DESC LIMIT 500").all();
