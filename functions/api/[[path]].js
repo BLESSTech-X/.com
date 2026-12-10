@@ -338,8 +338,10 @@ async function api(context){
       return json({ok:true});
     }
     if(route==="client-admin/service-pages"&&method==="GET"){
-      const rows=await env.DB.prepare("SELECT p.id,p.client_id,p.service_key,p.title,p.icon,p.description,p.status,p.project_status,p.payment_status,p.project_url,p.preview_image,p.discoverable_url,p.portfolio_published,p.created_at,p.updated_at,a.full_name,a.email,(SELECT COUNT(*) FROM client_deliverables d WHERE d.service_page_id=p.id) AS deliverable_count FROM client_service_pages p JOIN client_accounts a ON a.id=p.client_id ORDER BY p.updated_at DESC LIMIT 500").all();
-      return json({items:rows.results||[]});
+      const rows=await env.DB.prepare("SELECT p.id,p.client_id,p.service_key,p.title,p.icon,p.description,p.status,p.project_status,p.payment_status,p.project_url,p.preview_image,p.discoverable_url,p.created_at,p.updated_at,a.full_name,a.email,(SELECT COUNT(*) FROM client_deliverables d WHERE d.service_page_id=p.id) AS deliverable_count FROM client_service_pages p JOIN client_accounts a ON a.id=p.client_id ORDER BY p.updated_at DESC LIMIT 500").all();
+      const state=await env.DB.prepare("SELECT value_json FROM workspace_settings WHERE key='portfolio_publication'").first();
+      const published=parse(state?.value_json,{});
+      return json({items:(rows.results||[]).map(p=>({...p,portfolio_published:published[p.id]?1:0}))});
     }
     if(route==="client-admin/service-pages"&&method==="POST"){
       const input=await request.json().catch(()=>({})),clientId=safeText(input.clientId,80),title=safeText(input.title,100),description=safeText(input.description,500),icon=safeText(input.icon,8)||"✨";
@@ -360,8 +362,11 @@ async function api(context){
     const projectMatch=route.match(/^client-admin\/service-pages\/([^/]+)$/);
     if(projectMatch&&method==="PUT"){
       const input=await request.json().catch(()=>({}));
-      const project=await env.DB.prepare("SELECT id,title,description,project_status,project_url,preview_image,portfolio_published,service_key FROM client_service_pages WHERE id=?").bind(projectMatch[1]).first();
+      const project=await env.DB.prepare("SELECT id,title,description,project_status,project_url,preview_image,service_key FROM client_service_pages WHERE id=?").bind(projectMatch[1]).first();
       if(!project)return json({error:"Project not found."},404);
+      const stateRow=await env.DB.prepare("SELECT value_json FROM workspace_settings WHERE key='portfolio_publication'").first();
+      const publicationState=parse(stateRow?.value_json,{});
+      const nextPublished=input.portfolioPublished===undefined?!!publicationState[project.id]:input.portfolioPublished===true;
       const updates=[],values=[];
       if(input.projectStatus!==undefined){const status=["waiting_payment","in_production","in_review","completed","on_hold"].includes(input.projectStatus)?input.projectStatus:"in_production";updates.push("project_status=?");values.push(status);}
       if(input.paymentStatus!==undefined){const payment=["unpaid","deposit_paid","part_paid","paid","not_applicable"].includes(input.paymentStatus)?input.paymentStatus:"not_applicable";updates.push("payment_status=?");values.push(payment);}
@@ -370,7 +375,6 @@ async function api(context){
         if(image){try{const u=new URL(image);if(u.protocol!=="https:")throw new Error();}catch{return json({error:"Project image must be a valid HTTPS URL."},400);}}
         updates.push("preview_image=?");values.push(image);
       }
-      const nextPublished=input.portfolioPublished===undefined?!!project.portfolio_published:input.portfolioPublished===true;
       const shouldSync=input.portfolioPublished!==undefined||(input.previewImage!==undefined&&nextPublished);
       if(input.portfolioPublished===true&&project.project_status!=="completed"&&input.projectStatus!=="completed")return json({error:"Mark the project as Completed before publishing it to the portfolio."},409);
       if(shouldSync){
@@ -385,22 +389,15 @@ async function api(context){
             const category=key.startsWith("ecommerce-")?"ecommerce":key.startsWith("branding-")?"branding":key.startsWith("graphic-design-")?"graphics":key.startsWith("seo-")||key.startsWith("social-media-")?"marketing":key.startsWith("website-")?"websites":key.startsWith("software-")||key.startsWith("business-systems-")?"software":"website";
             const image=safeText(input.previewImage===undefined?project.preview_image:input.previewImage,1000);
             const liveUrl=safeText(project.project_url,1000);
-            data.portfolio.push({
-              id:portfolioId,source_project_id:project.id,title:project.title,
-              image,description:project.description||"Completed project delivered by AEmet Systems.",
-              detail:project.description||"Completed project delivered by AEmet Systems.",
-              category,tags:[category.replace(/[-_]/g," ")],
-              live_url:/^https:\/\//i.test(liveUrl)?liveUrl:"",
-              verified_results:false
-            });
+            data.portfolio.push({id:portfolioId,source_project_id:project.id,title:project.title,image,description:project.description||"Completed project delivered by AEmet Systems.",detail:project.description||"Completed project delivered by AEmet Systems.",category,tags:[category.replace(/[-_]/g," ")],live_url:/^https:\/\//i.test(liveUrl)?liveUrl:"",verified_results:false});
           }
           await contentWrite(env,data,content.sha,nextPublished?"Publish completed project to AEmet portfolio":"Unpublish project from AEmet portfolio");
+          if(nextPublished)publicationState[project.id]=true;else delete publicationState[project.id];
+          await env.DB.prepare("INSERT INTO workspace_settings(key,value_json,updated_at) VALUES(?,?,?) ON CONFLICT(key) DO UPDATE SET value_json=excluded.value_json,updated_at=excluded.updated_at").bind("portfolio_publication",JSON.stringify(publicationState),now()).run();
         }catch(e){return json({error:"Portfolio update failed: "+e.message,code:"PORTFOLIO_SYNC_FAILED"},409);}
       }
-      if(input.portfolioPublished!==undefined){updates.push("portfolio_published=?");values.push(nextPublished?1:0);}
-      if(!updates.length)return json({error:"No project fields to update."},400);
-      updates.push("updated_at=?");values.push(now());values.push(projectMatch[1]);
-      await env.DB.prepare("UPDATE client_service_pages SET "+updates.join(",")+" WHERE id=?").bind(...values).run();
+      if(!updates.length&&!shouldSync)return json({error:"No project fields to update."},400);
+      if(updates.length){updates.push("updated_at=?");values.push(now());values.push(projectMatch[1]);await env.DB.prepare("UPDATE client_service_pages SET "+updates.join(",")+" WHERE id=?").bind(...values).run();}
       await audit(env.DB,staff.email,input.portfolioPublished===undefined?"client.project.update":(nextPublished?"client.project.portfolio.publish":"client.project.portfolio.unpublish"),"client_service_pages",projectMatch[1],nextPublished?"Updated project / published portfolio entry":"Updated project / unpublished portfolio entry");
       return json({ok:true,portfolioPublished:nextPublished});
     }
