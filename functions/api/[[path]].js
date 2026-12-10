@@ -265,7 +265,7 @@ async function api(context){
       return json({items:rows.results||[]});
     }
     if(route==="client/service-pages"&&method==="GET"){
-      const rows=await env.DB.prepare("SELECT id,service_key,title,icon,description,status,created_at,updated_at FROM client_service_pages WHERE client_id=? AND status='active' ORDER BY updated_at DESC").bind(account.id).all();
+      const rows=await env.DB.prepare("SELECT id,service_key,title,icon,description,status,project_status,payment_status,project_url,preview_image,discoverable_url,created_at,updated_at FROM client_service_pages WHERE client_id=? AND status='active' ORDER BY updated_at DESC").bind(account.id).all();
       const items=rows.results||[];
       for(const page of items){const d=await env.DB.prepare("SELECT id,title,description,link_url,file_url,kind,created_at,updated_at FROM client_deliverables WHERE service_page_id=? ORDER BY created_at DESC").bind(page.id).all();page.deliverables=d.results||[];}
       return json({items});
@@ -330,20 +330,32 @@ async function api(context){
       return json({ok:true});
     }
     if(route==="client-admin/service-pages"&&method==="GET"){
-      const rows=await env.DB.prepare("SELECT p.id,p.client_id,p.service_key,p.title,p.icon,p.description,p.status,p.created_at,p.updated_at,a.full_name,a.email,(SELECT COUNT(*) FROM client_deliverables d WHERE d.service_page_id=p.id) AS deliverable_count FROM client_service_pages p JOIN client_accounts a ON a.id=p.client_id ORDER BY p.updated_at DESC LIMIT 500").all();
+      const rows=await env.DB.prepare("SELECT p.id,p.client_id,p.service_key,p.title,p.icon,p.description,p.status,p.project_status,p.payment_status,p.project_url,p.preview_image,p.discoverable_url,p.created_at,p.updated_at,a.full_name,a.email,(SELECT COUNT(*) FROM client_deliverables d WHERE d.service_page_id=p.id) AS deliverable_count FROM client_service_pages p JOIN client_accounts a ON a.id=p.client_id ORDER BY p.updated_at DESC LIMIT 500").all();
       return json({items:rows.results||[]});
     }
     if(route==="client-admin/service-pages"&&method==="POST"){
       const input=await request.json().catch(()=>({})),clientId=safeText(input.clientId,80),title=safeText(input.title,100),description=safeText(input.description,500),icon=safeText(input.icon,8)||"✨";
       const key=(safeText(input.key,80)||title.toLowerCase()).normalize("NFKD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,80);
-      if(title.length<2||!key)return json({error:"Enter a service page name."},400);
+      const projectStatus=["waiting_payment","in_production","in_review","completed","on_hold"].includes(input.projectStatus)?input.projectStatus:"in_production";
+      const paymentStatus=["unpaid","deposit_paid","part_paid","paid","not_applicable"].includes(input.paymentStatus)?input.paymentStatus:"not_applicable";
+      const projectUrl=safeText(input.projectUrl,1000),previewImage=safeText(input.previewImage,1000),discoverableUrl=safeText(input.discoverableUrl,1000);
+      if(title.length<2||!key)return json({error:"Enter a project name."},400);
+      for(const value of [projectUrl,previewImage,discoverableUrl])if(value){try{const u=new URL(value);if(u.protocol!=="https:")throw new Error();}catch{return json({error:"Project, image and discovery links must use valid HTTPS URLs."},400);}}
       const client=await env.DB.prepare("SELECT id FROM client_accounts WHERE id=? AND status='active'").bind(clientId).first();
       if(!client)return json({error:"Choose an active client account."},400);
       const pid=id("svc"),stamp=now();
-      try{await env.DB.prepare("INSERT INTO client_service_pages(id,client_id,service_key,title,icon,description,status,created_at,updated_at) VALUES(?,?,?,?,?,?,'active',?,?)").bind(pid,clientId,key,title,icon,description,stamp,stamp).run();}
-      catch(e){return json({error:"A service page with this name or key already exists for this client."},409);}
-      await audit(env.DB,staff.email,"client.service_page.create","client_service_pages",pid,"Created "+title+" for "+clientId);
-      return json({ok:true,item:{id:pid,client_id:clientId,service_key:key,title,icon,description,status:"active",created_at:stamp,updated_at:stamp}},201);
+      try{await env.DB.prepare("INSERT INTO client_service_pages(id,client_id,service_key,title,icon,description,status,project_status,payment_status,project_url,preview_image,discoverable_url,created_at,updated_at) VALUES(?,?,?,?,?,'active',?,?,?,?,?,?,?,?)").bind(pid,clientId,key,title,icon,description,projectStatus,paymentStatus,projectUrl,previewImage,discoverableUrl,stamp,stamp).run();}
+      catch(e){return json({error:"A project with this name or key already exists for this client. "+e.message},409);}
+      await audit(env.DB,staff.email,"client.project.assign","client_service_pages",pid,"Assigned "+title+" to "+clientId+" ("+projectStatus+")");
+      return json({ok:true,item:{id:pid,client_id:clientId,service_key:key,title,icon,description,status:"active",project_status:projectStatus,payment_status:paymentStatus,project_url:projectUrl,preview_image:previewImage,discoverable_url:discoverableUrl,created_at:stamp,updated_at:stamp}},201);
+    }
+    const projectMatch=route.match(/^client-admin\/service-pages\/([^/]+)$/);
+    if(projectMatch&&method==="PUT"){
+      const input=await request.json().catch(()=>({})),status=["waiting_payment","in_production","in_review","completed","on_hold"].includes(input.projectStatus)?input.projectStatus:"in_production";
+      const exists=await env.DB.prepare("SELECT id FROM client_service_pages WHERE id=?").bind(projectMatch[1]).first();if(!exists)return json({error:"Project not found."},404);
+      await env.DB.prepare("UPDATE client_service_pages SET project_status=?,updated_at=? WHERE id=?").bind(status,now(),projectMatch[1]).run();
+      await audit(env.DB,staff.email,"client.project.status","client_service_pages",projectMatch[1],"Changed project stage to "+status);
+      return json({ok:true});
     }
     if(route==="client-admin/deliverables"&&method==="POST"){
       const input=await request.json().catch(()=>({})),pageId=safeText(input.servicePageId,100),title=safeText(input.title,140),description=safeText(input.description,2000),kind=["work","file","update"].includes(input.kind)?input.kind:"work";
