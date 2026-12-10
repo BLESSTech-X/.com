@@ -31,7 +31,14 @@ form.addEventListener("submit",async event=>{
   const response=await fetch("/api/enquiries",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(payload)});
   const result=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(result.error||"We could not save your enquiry. Please try again.");
-  show(success,result.message||"Thank you. Your enquiry has been sent to AEmet Systems.");
+  const successScreen=$("quoteSuccessScreen"),successMessage=$("quoteSuccessMessage");
+  if(successScreen){
+   if(successMessage)successMessage.textContent=result.message||"Your quotation request has been sent to AEmet Systems.";
+   const footnote=successScreen.querySelector(".quote-success-footnote");
+   if(footnote&&!result.accountActivationSent)footnote.textContent=result.accountActivationMessage||"Your enquiry is safely saved. AEmet Systems will contact you to arrange workspace access.";
+   form.hidden=true;successScreen.hidden=false;
+   successScreen.scrollIntoView({behavior:"smooth",block:"center"});
+  }else show(success,result.message||"Thank you. Your enquiry has been sent to AEmet Systems.");
   form.reset();
   if(service&&requestedService)service.value=requestedService;
  }catch(err){
