@@ -12,6 +12,20 @@ if(!document.getElementById('siteHeader')){
 }
 const header=document.getElementById('siteHeader');
 if(header){
+ const brand=header.querySelector('.logo');
+ const menu=header.querySelector('#navLinks');
+ if(brand&&!header.querySelector('.client-login-link')){
+  const login=document.createElement('a');
+  login.href='/client-login.html';login.className='client-login-link';login.textContent='LOGIN';login.setAttribute('aria-label','AEmet client login');
+  brand.insertAdjacentElement('afterend',login);
+ }
+ if(menu&&!menu.querySelector('a[href="/articles.html"]')){
+  const articles=document.createElement('a');articles.href='/articles.html';articles.textContent='Articles';
+  const quote=menu.querySelector('.nav-cta');
+  menu.insertBefore(articles,quote||null);
+ }
+}
+if(header){
  const toggle=header.querySelector('#mobileToggle'),menu=header.querySelector('#navLinks');
  if(toggle&&menu&&!toggle.dataset.aemetBound){
   toggle.dataset.aemetBound='1';
