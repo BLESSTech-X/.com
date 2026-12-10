@@ -345,7 +345,7 @@ async function api(context){
       return json({ok:true,status,notified:true});
     }
     if(route==="client-admin/service-pages"&&method==="GET"){
-      const rows=await env.DB.prepare("SELECT p.id,p.client_id,p.service_key,p.title,p.icon,p.description,p.status,p.project_status,p.payment_status,p.project_url,p.preview_image,p.discoverable_url,p.created_at,p.updated_at,a.full_name,a.email,(SELECT COUNT(*) FROM client_deliverables d WHERE d.service_page_id=p.id) AS deliverable_count FROM client_service_pages p JOIN client_accounts a ON a.id=p.client_id ORDER BY p.updated_at DESC LIMIT 500").all();
+      const rows=await env.DB.prepare("SELECT p.id,p.client_id,p.service_key,p.title,p.icon,p.description,p.status,p.project_status,p.payment_status,p.project_url,p.preview_image,p.discoverable_url,p.created_at,p.updated_at,a.full_name,a.email,a.phone,(SELECT COUNT(*) FROM client_deliverables d WHERE d.service_page_id=p.id) AS deliverable_count FROM client_service_pages p JOIN client_accounts a ON a.id=p.client_id ORDER BY p.updated_at DESC LIMIT 500").all();
       const state=await env.DB.prepare("SELECT value_json FROM workspace_settings WHERE key='portfolio_publication'").first();
       const published=parse(state?.value_json,{});
       return json({items:(rows.results||[]).map(p=>({...p,portfolio_published:published[p.id]?1:0}))});
@@ -433,7 +433,7 @@ async function api(context){
       return json({ok:true,item:{id:did,service_page_id:pageId,title,description,link_url:linkUrl,file_url:fileUrl,kind,created_at:stamp,updated_at:stamp}},201);
     }
     if(route==="client-admin/accounts"&&method==="GET"){
-      const rows=await env.DB.prepare("SELECT id,full_name,email,phone,status,created_at,last_login_at FROM client_accounts ORDER BY created_at DESC LIMIT 500").all();
+      const rows=await env.DB.prepare("SELECT a.id,a.full_name,a.email,a.phone,a.avatar_url,a.status,a.created_at,a.last_login_at,(SELECT COUNT(*) FROM client_requests r WHERE r.client_id=a.id) AS request_count,(SELECT COUNT(*) FROM client_service_pages p WHERE p.client_id=a.id) AS project_count FROM client_accounts a ORDER BY a.created_at DESC LIMIT 500").all();
       return json({items:rows.results||[]});
     }
     if(route==="client-admin/sites"&&method==="GET"){
