@@ -275,3 +275,57 @@ collections:
               - label: "Label"
                 name: label
                 widget: string
+  - name: articles
+    label: Articles & Insights
+    files:
+      - name: articles
+        label: Published Articles
+        file: articles.json
+        format: json
+        fields:
+          - label: Articles
+            name: articles
+            widget: list
+            summary: "{{title}}"
+            fields:
+              - label: Article ID
+                name: id
+                widget: string
+              - label: Title
+                name: title
+                widget: string
+              - label: Category
+                name: category
+                widget: string
+              - label: Publication Date
+                name: date
+                widget: string
+              - label: Short Description
+                name: excerpt
+                widget: text
+              - label: Cover Image
+                name: image
+                widget: image
+              - label: Article Content
+                name: body
+                widget: text
+              - label: Share Caption
+                name: share_caption
+                widget: string
+                required: false
+              - label: Call To Action Text
+                name: cta_label
+                widget: string
+                required: false
+              - label: Call To Action Link
+                name: cta_url
+                widget: string
+                required: false
+              - label: Featured
+                name: featured
+                widget: boolean
+                default: false
+              - label: Published
+                name: published
+                widget: boolean
+                default: true
