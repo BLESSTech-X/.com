@@ -149,3 +149,18 @@ npx wrangler d1 execute aemet-command-centre --remote --file=migrations/0003_cli
 ```
 
 No additional Cloudflare secrets are required beyond the existing `AUTH_SECRET` and D1 binding `DB`. Email notifications for client requests and newly assigned websites can be enabled by configuring the existing Brevo settings documented above. Client workspace enhancements add profile photos, service enquiries with service-image previews, and two-way request conversations. Staff can reply in Client Management or contact customers by WhatsApp/email. Customer email ownership verification and self-service password reset are not enabled in this first release; customers can change their password after signing in, or contact AEmet for account recovery.
+
+## 12. Sales Command and quotation workflow
+
+The Command Centre's **Client workspace → Sales & Leads** area now includes the Sales Command workspace:
+
+- Website enquiries are stored in the existing `records` table under `leads`, including UTM source, campaign, referrer, landing page and service interest.
+- Leads can be assigned, staged and given a follow-up date. The hourly automation worker creates a task when a follow-up becomes due.
+- Quotations are stored in the existing `documents` collection with type `quotation`. Numbering uses the existing `document_sequences` table and the `QUO` prefix. Quotations can be printed or saved as PDF, sent by configured Brevo email, or shared through WhatsApp.
+- Marking a quotation accepted converts its linked lead into a customer record in the existing `clients` collection. Manually marking a lead as Won also creates the customer record.
+- Payments are separate entries in the existing `income` collection. They can be linked to a quotation and are counted as received revenue only after a payment is recorded.
+- Revenue and outstanding quotation balances are calculated from saved D1 records. They are operational figures, not bank reconciliation or tax reports.
+
+No new D1 migration is required for these Sales Command features. The client register is a CRM customer record; it does not create a client portal login. A portal account remains a separate, customer-registered account in `client_accounts`.
+
+Before relying on automatic follow-up tasks in production, confirm that the scheduled worker described in section 8 is deployed and bound to the same D1 database as Pages.
