@@ -3,7 +3,7 @@ import { verifySession } from "./_lib/security.js";
 export async function onRequest(context) {
   const {request,env}=context;
   const url=new URL(request.url);
-  const publicMedia=request.method==="GET" && /^\\/api\\/media\\/[^/]+$/.test(url.pathname);
+  const publicMedia=request.method==="GET" && /^\/api\/media\/[^/]+$/.test(url.pathname);
   const openPath=url.pathname==="/command-centre-login.html" ||
     url.pathname==="/client-login.html" ||
     ["/api/auth/login","/api/client/register","/api/client/login","/api/client/logout","/api/health"].includes(url.pathname) ||
