@@ -40,7 +40,7 @@ async function runAutomations(env){
     let data={};try{data=JSON.parse(lead.data_json)}catch{}
     if(!data.next_follow_up||data.next_follow_up>today) continue;
     const taskId=makeId("followup_"+lead.id+"_"+data.next_follow_up);
-    const task={title:"Follow up: "+(data.name||lead.title),related_to:lead.id,due_date:data.next_follow_up,priority:"high",status:"todo",notes:"Automatically created from lead follow-up date. Contact: "+(data.phone||"not provided")+" · Service: "+(data.service||"not specified")};
+    const task={title:"Follow up: "+(data.name||lead.title),related_to:lead.id,assigned_to:data.assigned_to||"",due_date:data.next_follow_up,priority:"high",status:"todo",notes:"Automatically created from lead follow-up date. Contact: "+(data.phone||"not provided")+" · Service: "+(data.service||"not specified")};
     const result=await env.DB.prepare("INSERT OR IGNORE INTO records(id,collection,title,status,data_json,created_at,updated_at) VALUES(?,'tasks',?,'todo',?,?,?)")
       .bind(taskId,task.title,JSON.stringify(task),isoNow(),isoNow()).run();
     if(result.meta?.changes) await log(env.DB,"lead.followup_task_created","leads",lead.id,"Created follow-up task for "+(data.name||lead.title));
