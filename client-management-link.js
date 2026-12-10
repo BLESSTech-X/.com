@@ -1,0 +1,1 @@
+(()=>{const bar=document.querySelector('.top-actions');if(!bar||document.querySelector('[data-client-management-link]'))return;const a=document.createElement('a');a.href='/client-management.html';a.className='btn';a.dataset.clientManagementLink='1';a.textContent='Client Portal';a.style.marginRight='8px';bar.prepend(a);})();
