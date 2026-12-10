@@ -308,8 +308,8 @@ function quoteService(name, price, serviceId) {
     'Main goal / requirements:',
     'Preferred payment method:',
     previewLink ? 'Service details and image preview: ' + previewLink : ''
-  ].filter(Boolean).join('\\n');
-  const phone = String(SITE_DATA?.site?.whatsapp || '260979603741').replace(/\\D/g, '');
+  ].filter(Boolean).join('\n');
+  const phone = String(SITE_DATA?.site?.whatsapp || '260979603741').replace(/\D/g, '');
   const url = 'https://wa.me/' + phone + '?text=' + encodeURIComponent(message);
   window.open(url, '_blank', 'noopener,noreferrer');
 }
