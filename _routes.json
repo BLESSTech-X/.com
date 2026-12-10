@@ -27,7 +27,9 @@
     "/share/*",
     "/articles.html",
     "/article.html",
-    "/client-login.html"
+    "/client-login.html",
+    "/client-dashboard.html",
+    "/client-management.html"
   ],
   "exclude": []
 }
