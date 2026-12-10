@@ -304,16 +304,17 @@ function handleServiceDeepLink() {
   }
 }
 function quoteService(name, price, serviceId) {
-  const cleanName=String(name||"a digital service").trim();
-  const cleanPrice=String(price||"Please advise on pricing").trim();
+  const service=(SITE_DATA?.services||[]).find(s=>String(s.id)===String(serviceId))||{};
+  const cleanName=String(service.title||name||"a digital service").trim();
+  const cleanPrice=String(service.price||price||"Please advise on pricing").trim();
+  const details=[service.long_description||service.description||"",...(Array.isArray(service.features)?service.features.map(x=>"Included: "+x):[]),service.delivery_time?"Typical turnaround: "+service.delivery_time:"",service.best_for?"Best for: "+service.best_for:""].filter(Boolean).join("\n\n");
   const params=new URLSearchParams({
-    service:String(serviceId||"consultation"),
-    service_name:cleanName,
-    message:"I would like a quotation for "+cleanName+" (starting from "+cleanPrice+"). Please advise on the best option for my requirements.",
-    entry_point:"service_quote",
-    utm_source:"aemet_website",
-    utm_medium:"service_cta",
-    utm_campaign:"quote_request"
+    service:String(serviceId||"consultation"),service_name:cleanName,service_price:cleanPrice,
+    service_image:String(service.image||""),service_description:String(service.description||""),
+    service_details:details,service_features:(service.features||[]).slice(0,12).join(" • "),
+    service_gallery:(service.gallery||[]).slice(0,6).join("|"),
+    message:"I would like a quotation for "+cleanName+". Please review the selected service details and contact me to confirm the right scope.",
+    entry_point:"service_quote",utm_source:"aemet_website",utm_medium:"service_cta",utm_campaign:"quote_request"
   });
   window.location.assign("/contact.html?"+params.toString());
 }
