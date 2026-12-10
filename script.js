@@ -304,27 +304,18 @@ function handleServiceDeepLink() {
   }
 }
 function quoteService(name, price, serviceId) {
-  const cleanName = String(name || 'a digital service').trim();
-  const cleanPrice = String(price || 'Please advise on pricing').trim();
-  const service = (SITE_DATA?.services || []).find(item => item.id === serviceId);
-  const previewLink = serviceId ? serviceShareUrl(serviceId) : '';
-  const message = [
-    'Hello AEmet Systems! I would like to request a quote for this service:',
-    '',
-    'Service: ' + cleanName,
-    'Starting price: ' + cleanPrice,
-    service?.description ? 'About this service: ' + service.description : '',
-    '',
-    'Business name:',
-    'My name:',
-    'Phone:',
-    'Main goal / requirements:',
-    'Preferred payment method:',
-    previewLink ? 'Service details and image preview: ' + previewLink : ''
-  ].filter(Boolean).join('\n');
-  const phone = String(SITE_DATA?.site?.whatsapp || '260979603741').replace(/\D/g, '');
-  const url = 'https://wa.me/' + phone + '?text=' + encodeURIComponent(message);
-  window.open(url, '_blank', 'noopener,noreferrer');
+  const cleanName=String(name||"a digital service").trim();
+  const cleanPrice=String(price||"Please advise on pricing").trim();
+  const params=new URLSearchParams({
+    service:String(serviceId||"consultation"),
+    service_name:cleanName,
+    message:"I would like a quotation for "+cleanName+" (starting from "+cleanPrice+"). Please advise on the best option for my requirements.",
+    entry_point:"service_quote",
+    utm_source:"aemet_website",
+    utm_medium:"service_cta",
+    utm_campaign:"quote_request"
+  });
+  window.location.assign("/contact.html?"+params.toString());
 }
 
 /* ── PROCESS ── */
