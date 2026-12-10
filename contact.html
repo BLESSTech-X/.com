@@ -82,17 +82,22 @@ body{padding-top:70px!important}
 <div class="hours-note"><strong><i class="far fa-clock"></i> When to message us</strong><span id="contactHours">Send your message any time. We’ll reply as soon as we can.</span></div>
 </aside>
 <section class="contact-form-card"><div class="form-kicker">Project enquiry</div><h2 id="contactFormHeading">Tell us what you're planning</h2><p class="form-description">A few details will help us understand what you need before we talk.</p>
-<form id="contactForm"><div class="form-grid">
-<div class="field"><label for="name">Your name</label><input id="name" name="name" type="text" placeholder="Your name" autocomplete="name" required></div>
-<div class="field"><label for="email">Email address</label><input id="email" name="email" type="email" placeholder="you@example.com" autocomplete="email" required></div>
-<div class="field full"><label for="phone">WhatsApp / phone number</label><input id="phone" name="phone" type="tel" placeholder="+260 ..." autocomplete="tel" required></div>
-<div class="field full"><label for="message">What would you like us to help with?</label><textarea id="message" name="message" placeholder="Describe your business, idea, or the problem you want to solve..." required></textarea></div>
-</div><button type="submit" class="submit-btn" id="contactSubmitLabel"><i class="fab fa-whatsapp"></i> Continue on WhatsApp</button>
-<p class="privacy-note"><i class="fas fa-shield-halved"></i><span>Your enquiry is prepared in WhatsApp. Nothing is sent until you review it and press Send there.</span></p><div id="formSuccess" class="form-success" role="status">WhatsApp opened with your enquiry prepared. Press Send in WhatsApp to complete it.</div>
+<form id="contactForm">
+<div class="form-grid">
+<div class="field"><label for="name">Your name</label><input id="name" name="name" type="text" placeholder="Your name" autocomplete="name" maxlength="120" required></div>
+<div class="field"><label for="email">Email address <span>(optional if you provide a phone number)</span></label><input id="email" name="email" type="email" placeholder="you@example.com" autocomplete="email" maxlength="254"></div>
+<div class="field full"><label for="phone">WhatsApp / phone number</label><input id="phone" name="phone" type="tel" placeholder="+260 ..." autocomplete="tel" maxlength="50"></div>
+<div class="field full"><label for="business">Business or organisation <span>(optional)</span></label><input id="business" name="business" type="text" placeholder="Your business or organisation" maxlength="140"></div>
+<div class="field full"><label for="service">What do you need help with?</label><select id="service" name="service" required><option value="">Choose a service…</option><option value="ecommerce-store">Complete E-commerce Store</option><option value="website-creation">Professional Website</option><option value="ecommerce-add">Add E-commerce to Existing Site</option><option value="logo-branding">Logo & Brand Identity</option><option value="graphic-design">Graphic Design</option><option value="business-setup">Digital Business Setup</option><option value="social-media">Social Media Management</option><option value="seo">SEO & Google Visibility</option><option value="custom-software">Custom Software / Business System</option><option value="consultation">Consultation / Not sure yet</option></select></div>
+<div class="field full"><label for="message">Tell us what you are planning</label><textarea id="message" name="message" placeholder="Describe your business, idea, or the problem you want to solve..." maxlength="3000" required></textarea></div>
+</div>
+<div aria-hidden="true" style="position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden"><label for="company_website">Leave this field empty</label><input id="company_website" name="company_website" type="text" tabindex="-1" autocomplete="off"></div>
+<button type="submit" class="submit-btn" id="contactSubmitLabel">Send enquiry</button>
+<p class="privacy-note"><i class="fas fa-shield-halved"></i><span>Your enquiry is sent securely to AEmet Systems and saved so our team can follow up. You can also contact us on WhatsApp.</span></p>
+<div id="formSuccess" class="form-success" role="status" aria-live="polite" hidden></div>
+<div id="formError" class="form-error" role="alert" aria-live="polite" hidden></div>
 </form></section></div></main>
 <footer class="site-footer"><span><strong>AEmet Systems</strong> · Practical digital solutions for business.</span><span><a href="./privacy.html">Privacy</a> &nbsp;·&nbsp; <a href="./terms.html">Terms</a> &nbsp;·&nbsp; <a href="./">Home</a></span><a class="aemet-footer-admin" href="command-centre-login.html" aria-label="Open AEmet Command Centre" title="AEmet Command Centre" style="display:inline-flex;align-items:center;justify-content:center;width:25px;height:25px;margin-left:12px;border:1px solid rgba(125,211,252,.28);border-radius:7px;background:rgba(14,165,233,.10);color:#bae6fd;font-size:10px;font-weight:900;letter-spacing:.04em;text-decoration:none;opacity:.78">AS</a></footer>
-<script>
-document.getElementById('contactForm').addEventListener('submit',function(e){e.preventDefault();if(!this.reportValidity())return;const site=window.BTX_SITE||{};const target=String(site.whatsapp||site.phone||'260979603741').replace(/[^0-9]/g,'');const name=document.getElementById('name').value.trim(),email=document.getElementById('email').value.trim(),customerPhone=document.getElementById('phone').value.trim(),message=document.getElementById('message').value.trim();const body='Hello AEmet Systems! I would like to discuss a project.\n\nName: '+name+'\nEmail: '+email+'\nMy WhatsApp: '+customerPhone+'\n\nRequest: '+message;const success=document.getElementById('formSuccess');success.textContent=(window.BTX_CONTACT_PAGE||{}).success_message||'WhatsApp opened with your enquiry prepared. Press Send in WhatsApp to complete it.';success.style.display='block';window.open('https://wa.me/'+target+'?text='+encodeURIComponent(body),'_blank','noopener,noreferrer');});
-</script><script src="./page-content.js"></script>
+<script src="/lead-capture.js?v=20261210-1" defer></script><script src="./page-content.js"></script>
 <script src="/site-editor.js" defer></script>
 <script src="/site-navigation.js?v=20261210-2" defer></script></body></html>
