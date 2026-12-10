@@ -143,7 +143,7 @@ async function api(context){
     const name=safeText(input.name,120),email=safeText(input.email,254).toLowerCase(),phone=safeText(input.phone,50);
     const business=safeText(input.business,140),service=safeText(input.service,140)||"General enquiry",message=safeText(input.message,3000);
     const validEmail=!email||/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-    if(name.length<2||(!email&&!phone)||!validEmail||phone.replace(/\D/g,"").length>0&&phone.replace(/\D/g,"").length<7||message.length<8)
+    if(name.length<2||(!email&&!phone)||!validEmail||phone&&phone.replace(/\D/g,"").length<7||message.length<8)
       return json({error:"Please enter your name, a valid phone number or email address, and a little more detail about what you need."},400);
     const ip=request.headers.get("CF-Connecting-IP")||"unknown",key="lead:"+ip,window=Math.floor(Date.now()/3600000);
     const limit=await env.DB.prepare("SELECT attempts,window_started_at FROM rate_limits WHERE key=?").bind(key).first();
