@@ -1,4 +1,4 @@
-import { signSession,verifySession,json,cookie,clearCookie,id,audit } from "../_lib/security.js";
+import { signSession,verifySession,hashPassword,verifyPassword,json,cookie,clearCookie,id,audit } from "../_lib/security.js";
 
 const ADMIN_EMAIL="singbless89@gmail.com";
 const COLLECTIONS=new Set(["leads","clients","projects","documents","tasks","campaigns","expenses","income","automations","social_posts","notes","activities","reviews"]);
@@ -56,8 +56,8 @@ async function googleAccessToken(env,scope){
 function isoDate(daysAgo){
   const d=new Date();d.setUTCDate(d.getUTCDate()-daysAgo);return d.toISOString().slice(0,10);
 }
-async function googleAnalyticsReport(env,range){
-  const property=String(env.GA4_PROPERTY_ID||"").replace("properties/","");
+async function googleAnalyticsReport(env,range,propertyOverride=""){
+  const property=String(propertyOverride||env.GA4_PROPERTY_ID||"").replace("properties/","");
   const start=range==="all"?"2000-01-01":range==="7d"?"7daysAgo":range==="90d"?"90daysAgo":range==="365d"?"365daysAgo":"30daysAgo";
   const end="yesterday";
   const token=await googleAccessToken(env,"https://www.googleapis.com/auth/analytics.readonly");
@@ -133,6 +133,47 @@ async function api(context){
     await env.DB.prepare("INSERT INTO records(id,collection,title,status,data_json,created_at,updated_at) VALUES(?,?,?,?,?,?,?)").bind(rid,"reviews",name,"pending",JSON.stringify(data),stamp,stamp).run();
     return json({ok:true,message:"Thank you! Your review has been sent for approval."},201);
   }
+  // Public customer account creation and sign-in. These routes never use the staff session.
+  if(route==="client/register"&&method==="POST"){
+    if(!originOK(request))return json({error:"Invalid request origin."},403);
+    if(!env.DB||!env.AUTH_SECRET)return json({error:"Client accounts are not configured yet. Please try again later."},503);
+    const ip=request.headers.get("CF-Connecting-IP")||"unknown",key="client-register:"+ip,time=Math.floor(Date.now()/3600000);
+    const rate=await env.DB.prepare("SELECT attempts,window_started_at FROM rate_limits WHERE key=?").bind(key).first();
+    if(rate&&rate.window_started_at===time&&rate.attempts>=5)return json({error:"Too many registration attempts. Please try again later."},429);
+    await env.DB.prepare("INSERT INTO rate_limits(key,attempts,window_started_at) VALUES(?,1,?) ON CONFLICT(key) DO UPDATE SET attempts=CASE WHEN window_started_at=excluded.window_started_at THEN attempts+1 ELSE 1 END,window_started_at=excluded.window_started_at").bind(key,time).run();
+    const input=await request.json().catch(()=>({}));
+    const fullName=safeText(input.fullName,100),email=safeText(input.email,254).toLowerCase(),phone=safeText(input.phone,40),password=String(input.password||"");
+    if(fullName.length<2||! /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email))return json({error:"Enter your name and a valid email address."},400);
+    if(password.length<10||password.length>128)return json({error:"Your password must be at least 10 characters."},400);
+    const existing=await env.DB.prepare("SELECT id FROM client_accounts WHERE email=?").bind(email).first();
+    if(existing)return json({error:"An account with this email already exists. Sign in instead."},409);
+    const stamp=now(),accountId=id("client"),passwordHash=await hashPassword(password);
+    try{
+      await env.DB.prepare("INSERT INTO client_accounts(id,full_name,email,phone,password_hash,status,created_at,updated_at) VALUES(?,?,?,?,?,'active',?,?)").bind(accountId,fullName,email,phone,passwordHash,stamp,stamp).run();
+    }catch(e){if(/unique|constraint/i.test(e.message))return json({error:"An account with this email already exists. Sign in instead."},409);throw e;}
+    await env.DB.prepare("DELETE FROM rate_limits WHERE key=?").bind(key).run();
+    const token=await signSession({id:accountId,email,role:"client",exp:Date.now()+7*24*60*60*1000},env.AUTH_SECRET);
+    return json({ok:true,user:{id:accountId,fullName,email,phone,role:"client"}},201,{"set-cookie":cookie("aemet_client_session",token,604800)});
+  }
+  if(route==="client/login"&&method==="POST"){
+    if(!originOK(request))return json({error:"Invalid request origin."},403);
+    if(!env.DB||!env.AUTH_SECRET)return json({error:"Client sign-in is temporarily unavailable."},503);
+    const ip=request.headers.get("CF-Connecting-IP")||"unknown",key="client-login:"+ip,time=Math.floor(Date.now()/60000);
+    const rate=await env.DB.prepare("SELECT attempts,window_started_at FROM rate_limits WHERE key=?").bind(key).first();
+    if(rate&&rate.window_started_at===time&&rate.attempts>=8)return json({error:"Too many sign-in attempts. Wait one minute and try again."},429);
+    await env.DB.prepare("INSERT INTO rate_limits(key,attempts,window_started_at) VALUES(?,1,?) ON CONFLICT(key) DO UPDATE SET attempts=CASE WHEN window_started_at=excluded.window_started_at THEN attempts+1 ELSE 1 END,window_started_at=excluded.window_started_at").bind(key,time).run();
+    const input=await request.json().catch(()=>({})),email=safeText(input.email,254).toLowerCase(),password=String(input.password||"");
+    const account=await env.DB.prepare("SELECT id,full_name,email,phone,password_hash,status FROM client_accounts WHERE email=?").bind(email).first();
+    if(!account||account.status!=="active"||!await verifyPassword(password,account.password_hash))return json({error:"Email or password is incorrect."},401);
+    await env.DB.prepare("DELETE FROM rate_limits WHERE key=?").bind(key).run();
+    await env.DB.prepare("UPDATE client_accounts SET last_login_at=?,updated_at=? WHERE id=?").bind(now(),now(),account.id).run();
+    const token=await signSession({id:account.id,email:account.email,role:"client",exp:Date.now()+7*24*60*60*1000},env.AUTH_SECRET);
+    return json({ok:true,user:{id:account.id,fullName:account.full_name,email:account.email,phone:account.phone,role:"client"}},200,{"set-cookie":cookie("aemet_client_session",token,604800)});
+  }
+  if(route==="client/logout"&&method==="POST"){
+    if(!originOK(request))return json({error:"Invalid request origin."},403);
+    return json({ok:true},200,{"set-cookie":clearCookie("aemet_client_session")});
+  }
   if(route==="health"&&method==="GET") return json({ok:true,service:"AEmet Command Centre API",time:now(),database:!!env.DB,media:"github-uploads",authConfigured:!!(env.AUTH_SECRET&&env.ADMIN_PASSWORD),githubConfigured:!!(env.GITHUB_FINE_GRAINED_TOKEN||(env.GITHUB_APP_ID&&env.GITHUB_INSTALLATION_ID&&env.GITHUB_APP_PRIVATE_KEY))});
   if(route==="auth/login"&&method==="POST"){
     if(!originOK(request)) return json({error:"Invalid request origin"},403);
@@ -190,6 +231,95 @@ async function api(context){
     const payload=JSON.stringify({token:tokenData.access_token,provider:"github"}).replace(/</g,"\\u003c");
     const html="<!doctype html><html><head><meta charset=\"utf-8\"><title>GitHub connected</title></head><body><p>GitHub connected. This window will close.</p><script>if(window.opener){window.opener.postMessage('authorization:github:success:'+JSON.stringify("+payload+"),'https://aemetsys.pages.dev');window.close()}else{document.body.textContent='Authentication complete. You may close this window.'}</script></body></html>";
     return new Response(html,{status:200,headers:{"content-type":"text/html; charset=utf-8","cache-control":"no-store","content-security-policy":"default-src 'none'; script-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'","set-cookie":clearState}});
+  }
+  // Customer-only API. Ownership is always checked against the authenticated account ID.
+  if(route.startsWith("client/")){
+    const token=(request.headers.get("Cookie")||"").split(";").map(x=>x.trim()).find(x=>x.startsWith("aemet_client_session="))?.slice("aemet_client_session=".length);
+    const client=await verifySession(token,env.AUTH_SECRET);
+    if(!client||client.role!=="client"||!client.id)return json({error:"Please sign in to your client account.",code:"CLIENT_AUTH_REQUIRED"},401);
+    if(!env.DB)return json({error:"Client portal database is unavailable."},503);
+    if(["POST","PUT","PATCH","DELETE"].includes(method)&&!originOK(request))return json({error:"Invalid request origin."},403);
+    const account=await env.DB.prepare("SELECT id,full_name,email,phone,status,created_at,last_login_at FROM client_accounts WHERE id=?").bind(client.id).first();
+    if(!account||account.status!=="active")return json({error:"This account is not active."},403,{"set-cookie":clearCookie("aemet_client_session")});
+    if(route==="client/me"&&method==="GET")return json({user:{id:account.id,fullName:account.full_name,email:account.email,phone:account.phone,createdAt:account.created_at,lastLoginAt:account.last_login_at}});
+    if(route==="client/profile"&&method==="PUT"){
+      const input=await request.json().catch(()=>({})),fullName=safeText(input.fullName,100),phone=safeText(input.phone,40);
+      if(fullName.length<2)return json({error:"Please enter your full name."},400);
+      await env.DB.prepare("UPDATE client_accounts SET full_name=?,phone=?,updated_at=? WHERE id=?").bind(fullName,phone,now(),account.id).run();
+      return json({ok:true,user:{id:account.id,fullName,email:account.email,phone}});
+    }
+    if(route==="client/sites"&&method==="GET"){
+      const rows=await env.DB.prepare("SELECT id,name,url,status,description,preview_image,created_at,updated_at,analytics_property_id FROM client_sites WHERE client_id=? ORDER BY updated_at DESC").bind(account.id).all();
+      return json({items:rows.results||[]});
+    }
+    if(route==="client/requests"&&method==="GET"){
+      const rows=await env.DB.prepare("SELECT id,subject,message,request_type,status,created_at,updated_at FROM client_requests WHERE client_id=? ORDER BY created_at DESC LIMIT 100").bind(account.id).all();
+      return json({items:rows.results||[]});
+    }
+    if(route==="client/requests"&&method==="POST"){
+      const input=await request.json().catch(()=>({})),subject=safeText(input.subject,140),message=safeText(input.message,3000),type=["support","update","billing","other"].includes(input.type)?input.type:"support";
+      if(subject.length<3||message.length<10)return json({error:"Add a subject and a message of at least 10 characters."},400);
+      const rid=id("req"),stamp=now();
+      await env.DB.prepare("INSERT INTO client_requests(id,client_id,subject,message,request_type,status,created_at,updated_at) VALUES(?,?,?,?,?,'open',?,?)").bind(rid,account.id,subject,message,type,stamp,stamp).run();
+      return json({ok:true,item:{id:rid,subject,message,request_type:type,status:"open",created_at:stamp}},201);
+    }
+    if(parts.length===4&&parts[1]==="sites"&&parts[3]==="analytics"&&method==="GET"){
+      const site=await env.DB.prepare("SELECT id,name,analytics_property_id FROM client_sites WHERE id=? AND client_id=?").bind(parts[2],account.id).first();
+      if(!site)return json({error:"Website not found."},404);
+      if(!site.analytics_property_id)return json({connected:false,message:"Analytics has not been connected to this website yet.",analytics:null});
+      try{return json({connected:true,analytics:await googleAnalyticsReport(env,"30d",site.analytics_property_id)});}
+      catch(e){return json({connected:false,message:"Analytics is configured but could not be retrieved: "+e.message,analytics:null},503);}
+    }
+    return json({error:"Client API route not found."},404);
+  }
+  // Staff-only client management. This uses the existing owner/staff session, never the customer cookie.
+  if(route.startsWith("client-admin/")){
+    const staff=await getSession(request,env);
+    if(!staff||staff.role!=="owner")return json({error:"Staff authentication required."},401);
+    if(!env.DB)return json({error:"Database binding DB is not configured."},503);
+    if(["POST","PUT","PATCH","DELETE"].includes(method)&&!originOK(request))return json({error:"Invalid request origin."},403);
+    if(route==="client-admin/accounts"&&method==="GET"){
+      const rows=await env.DB.prepare("SELECT id,full_name,email,phone,status,created_at,last_login_at FROM client_accounts ORDER BY created_at DESC LIMIT 500").all();
+      return json({items:rows.results||[]});
+    }
+    if(route==="client-admin/sites"&&method==="GET"){
+      const rows=await env.DB.prepare("SELECT s.id,s.client_id,s.name,s.url,s.status,s.description,s.preview_image,s.analytics_property_id,s.created_at,s.updated_at,a.full_name,a.email FROM client_sites s JOIN client_accounts a ON a.id=s.client_id ORDER BY s.updated_at DESC LIMIT 500").all();
+      return json({items:rows.results||[]});
+    }
+    if(route==="client-admin/sites"&&method==="POST"){
+      const input=await request.json().catch(()=>({})),clientId=safeText(input.clientId,80),name=safeText(input.name,140),rawUrl=safeText(input.url,500),status=["building","live","paused","maintenance"].includes(input.status)?input.status:"building",description=safeText(input.description,1000),image=safeText(input.previewImage,1000),property=safeText(input.analyticsPropertyId,40);
+      let siteUrl;try{siteUrl=new URL(rawUrl);if(siteUrl.protocol!=="https:")throw new Error();}catch{return json({error:"Enter a valid HTTPS website URL."},400);}
+      if(name.length<2)return json({error:"Enter a website name."},400);
+      const client=await env.DB.prepare("SELECT id FROM client_accounts WHERE id=? AND status='active'").bind(clientId).first();
+      if(!client)return json({error:"Choose an active client account."},400);
+      const sid=id("site"),stamp=now();
+      await env.DB.prepare("INSERT INTO client_sites(id,client_id,name,url,status,description,preview_image,analytics_property_id,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?)").bind(sid,clientId,name,siteUrl.href,status,description,image,property,stamp,stamp).run();
+      await audit(env.DB,staff.email,"client.site.assign","client_sites",sid,"Assigned "+name+" to client "+clientId);
+      return json({ok:true,item:{id:sid,client_id:clientId,name,url:siteUrl.href,status,description,preview_image:image,analytics_property_id:property,created_at:stamp,updated_at:stamp}},201);
+    }
+    const siteMatch=route.match(/^client-admin\\/sites\\/([^/]+)$/);
+    if(siteMatch&&method==="PUT"){
+      const sid=siteMatch[1],input=await request.json().catch(()=>({})),name=safeText(input.name,140),rawUrl=safeText(input.url,500),status=["building","live","paused","maintenance"].includes(input.status)?input.status:"building",description=safeText(input.description,1000),image=safeText(input.previewImage,1000),property=safeText(input.analyticsPropertyId,40);
+      let siteUrl;try{siteUrl=new URL(rawUrl);if(siteUrl.protocol!=="https:")throw new Error();}catch{return json({error:"Enter a valid HTTPS website URL."},400);}
+      const exists=await env.DB.prepare("SELECT id FROM client_sites WHERE id=?").bind(sid).first();if(!exists)return json({error:"Website not found."},404);
+      await env.DB.prepare("UPDATE client_sites SET name=?,url=?,status=?,description=?,preview_image=?,analytics_property_id=?,updated_at=? WHERE id=?").bind(name,siteUrl.href,status,description,image,property,now(),sid).run();
+      await audit(env.DB,staff.email,"client.site.update","client_sites",sid,"Updated "+name);
+      return json({ok:true});
+    }
+    const deleteMatch=route.match(/^client-admin\\/sites\\/([^/]+)$/);
+    if(deleteMatch&&method==="DELETE"){
+      await env.DB.prepare("DELETE FROM client_sites WHERE id=?").bind(deleteMatch[1]).run();
+      await audit(env.DB,staff.email,"client.site.remove","client_sites",deleteMatch[1],"Removed client website assignment");
+      return json({ok:true});
+    }
+    const accountMatch=route.match(/^client-admin\\/accounts\\/([^/]+)\\/status$/);
+    if(accountMatch&&method==="PUT"){
+      const input=await request.json().catch(()=>({})),status=input.status==="suspended"?"suspended":"active";
+      await env.DB.prepare("UPDATE client_accounts SET status=?,updated_at=? WHERE id=?").bind(status,now(),accountMatch[1]).run();
+      await audit(env.DB,staff.email,"client.account.status","client_accounts",accountMatch[1],"Set client account status to "+status);
+      return json({ok:true});
+    }
+    return json({error:"Client management route not found."},404);
   }
   const session=await getSession(request,env);
   if(!session) return json({error:"Authentication required",code:"AUTH_REQUIRED"},401);
