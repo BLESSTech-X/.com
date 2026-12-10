@@ -50,3 +50,10 @@ export async function audit(db,actor,action,collection=null,recordId=null,summar
   await db.prepare("INSERT INTO audit_logs(id,actor,action,collection,record_id,summary,created_at) VALUES(?,?,?,?,?,?,?)")
     .bind(id("aud"),actor,action,collection,recordId,String(summary).slice(0,500),new Date().toISOString()).run();
 }
+
+export async function hashPassword(password) {
+  const salt=crypto.getRandomValues(new Uint8Array(16));
+  const material=await crypto.subtle.importKey("raw",enc.encode(password),"PBKDF2",false,["deriveBits"]);
+  const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt,iterations:310000,hash:"SHA-256"},material,256);
+  return b64u(salt)+"."+b64u(bits);
+}
