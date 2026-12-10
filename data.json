@@ -49,7 +49,7 @@
   },
   "portfolio": [
     {
-      "detail": "full inventory management that now serves customers across all provinces.",
+      "detail": "Built an e-commerce store with product catalogue, inventory management and online ordering. The project gallery shows the supplied store visuals.",
       "title": "joshronica Clothing — E-commerce",
       "tags": [
         "E-commerce",
@@ -60,13 +60,14 @@
       "image": "https://i.ibb.co/ycTbLPMr/IMG-20260527-104413.png",
       "after": "https://i.ibb.co/b54XCgj0/IMG-20260527-104501.png",
       "live_url": "",
-      "description": "Transformed a Lusaka clothing shop into a nationwide online store.",
+      "description": "Online store project for a Lusaka clothing business, with inventory management for customers across Zambia.",
       "category": "ecommerce",
-      "verified_results": true,
-      "before": "https://i.ibb.co/FbsFRR6C/IMG-20260527-105625.png"
+      "verified_results": false,
+      "before": "https://i.ibb.co/FbsFRR6C/IMG-20260527-105625.png",
+      "related_service_id": "ecommerce-store"
     },
     {
-      "detail": "Built a complete ordering platform including menu management.",
+      "detail": "Built a restaurant website with an online ordering experience and menu management. No verified booking-growth figures are published.",
       "title": "Kitwe Restaurant — Website & Ordering",
       "tags": [
         "Website",
@@ -77,10 +78,11 @@
       "image": "https://i.ibb.co/3m82Mtcs/1779872856638.png",
       "after": "https://i.ibb.co/hJfMftf1/1779872789025.png",
       "live_url": "",
-      "description": "Online ordering system that tripled bookings.",
+      "description": "Website and online ordering project for a Kitwe restaurant.",
       "category": "websites",
       "verified_results": false,
-      "before": "https://i.ibb.co/8g8sgwc1/1779872743011.png"
+      "before": "https://i.ibb.co/8g8sgwc1/1779872743011.png",
+      "related_service_id": "ecommerce-store"
     },
     {
       "detail": "Created a branded e-commerce platform including product photography guidance.",
@@ -97,10 +99,11 @@
       "description": "E-commerce store for beauty products with inventory management.",
       "category": "ecommerce",
       "verified_results": false,
-      "before": "https://i.ibb.co/6JwCr93v/1779873905415.png"
+      "before": "https://i.ibb.co/6JwCr93v/1779873905415.png",
+      "related_service_id": "ecommerce-store"
     },
     {
-      "detail": "Built a B2B wholesale portal with bulk order capabilities.",
+      "detail": "Built a wholesale ordering portal with bulk-order capabilities. No independently verified expansion or sales figures are published.",
       "title": "Ndola Agricultural Supplier",
       "tags": [
         "E-commerce",
@@ -111,13 +114,14 @@
       "image": "https://i.ibb.co/DDNbRWXM/1779874546541.png",
       "after": "https://i.ibb.co/DDNbRWXM/1779874546541.png",
       "live_url": "",
-      "description": "Helped a farmer expand from local sales to supplying hotels and supermarkets nationwide.",
+      "description": "B2B wholesale portal concept for an agricultural supplier.",
       "category": "ecommerce",
       "verified_results": false,
-      "before": "https://i.ibb.co/xSGzxGSV/1779874746485.png"
+      "before": "https://i.ibb.co/xSGzxGSV/1779874746485.png",
+      "related_service_id": "ecommerce-store"
     },
     {
-      "detail": "Multi-currency store.",
+      "detail": "Created an online store with multi-currency support for an international-facing catalogue.",
       "title": "Zambian Craft Store — International",
       "tags": [
         "E-commerce",
@@ -128,10 +132,11 @@
       "image": "https://i.ibb.co/5WZTpgKB/Copilot-20260120-122023.png",
       "after": "https://i.ibb.co/nsF4VB5P/Copilot-20260120-112841.png",
       "live_url": "",
-      "description": "Online store for traditional crafts.",
+      "description": "Online store project for traditional Zambian crafts.",
       "category": "ecommerce",
       "verified_results": false,
-      "before": "https://i.ibb.co/Y7PqP4gg/Copilot-20260120-112636.png"
+      "before": "https://i.ibb.co/Y7PqP4gg/Copilot-20260120-112636.png",
+      "related_service_id": "ecommerce-store"
     },
     {
       "detail": "Delivered complete brand identity.",
@@ -148,7 +153,8 @@
       "description": "Logo and brand identity packages for Lusaka-based SMEs across retail, food, and services.",
       "category": "branding",
       "verified_results": false,
-      "before": null
+      "before": null,
+      "related_service_id": "logo-branding"
     },
     {
       "detail": "PhoneYa2 Accessories ZM \nAn Online shopping Store Built By AEmet Systems 🛍️ 🛒 \nFully functional E-commerce Store",
@@ -164,22 +170,24 @@
       "live_url": "",
       "description": "",
       "category": "website",
-      "verified_results": true,
-      "before": null
+      "verified_results": false,
+      "before": null,
+      "related_service_id": "ecommerce-store"
     },
     {
       "id": "client-project-svc_ede106d29d104d68",
       "source_project_id": "svc_ede106d29d104d68",
       "title": "Website / e-commerce",
       "image": "https://aemetsys.pages.dev/uploads/client-work/1000333550-asset_35dd8f84fdd94068.jpg",
-      "description": "A Full Complete e-commerce website",
-      "detail": "A Full Complete e-commerce website",
+      "description": "E-commerce website project showcase.",
+      "detail": "A complete e-commerce website project. Contact AEmet for details about the project scope and implementation.",
       "category": "websites",
       "tags": [
         "websites"
       ],
-      "live_url": "https://aemetsys.pages.dev/",
-      "verified_results": false
+      "live_url": "",
+      "verified_results": false,
+      "related_service_id": "ecommerce-store"
     },
     {
       "detail": "A professional and highly Quality Premium Design for Your brand.\nA Brand Your Customers Recognize You by\nVery Memorable and Accurate to your delivery.",
@@ -193,9 +201,10 @@
       "live_url": "",
       "description": "A professional and highly Quality Premium Design for Your brand.\nA Brand Your Customers Recognize You by\nVery Memorable and Accurate to your delivery.",
       "category": "branding",
-      "verified_results": true,
+      "verified_results": false,
       "before": null,
-      "source_project_id": "svc_13d0484159dd4117"
+      "source_project_id": "svc_13d0484159dd4117",
+      "related_service_id": "logo-branding"
     }
   ],
   "contact_page": {
