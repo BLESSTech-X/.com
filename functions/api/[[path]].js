@@ -351,10 +351,15 @@ async function api(context){
     }
     const projectMatch=route.match(/^client-admin\/service-pages\/([^/]+)$/);
     if(projectMatch&&method==="PUT"){
-      const input=await request.json().catch(()=>({})),status=["waiting_payment","in_production","in_review","completed","on_hold"].includes(input.projectStatus)?input.projectStatus:"in_production";
+      const input=await request.json().catch(()=>({}));
       const exists=await env.DB.prepare("SELECT id FROM client_service_pages WHERE id=?").bind(projectMatch[1]).first();if(!exists)return json({error:"Project not found."},404);
-      await env.DB.prepare("UPDATE client_service_pages SET project_status=?,updated_at=? WHERE id=?").bind(status,now(),projectMatch[1]).run();
-      await audit(env.DB,staff.email,"client.project.status","client_service_pages",projectMatch[1],"Changed project stage to "+status);
+      const updates=[],values=[];
+      if(input.projectStatus!==undefined){const status=["waiting_payment","in_production","in_review","completed","on_hold"].includes(input.projectStatus)?input.projectStatus:"in_production";updates.push("project_status=?");values.push(status);}
+      if(input.paymentStatus!==undefined){const payment=["unpaid","deposit_paid","part_paid","paid","not_applicable"].includes(input.paymentStatus)?input.paymentStatus:"not_applicable";updates.push("payment_status=?");values.push(payment);}
+      if(!updates.length)return json({error:"No project fields to update."},400);
+      updates.push("updated_at=?");values.push(now());values.push(projectMatch[1]);
+      await env.DB.prepare("UPDATE client_service_pages SET "+updates.join(",")+" WHERE id=?").bind(...values).run();
+      await audit(env.DB,staff.email,"client.project.update","client_service_pages",projectMatch[1],"Updated "+updates.join(", "));
       return json({ok:true});
     }
     if(route==="client-admin/deliverables"&&method==="POST"){
