@@ -587,12 +587,15 @@ async function api(context){
         env.DB.prepare("SELECT id,title,data_json,customer_id FROM records WHERE collection='clients' ORDER BY updated_at DESC LIMIT 1000").all(),
         env.DB.prepare("SELECT id,full_name,email,phone,customer_id,status FROM client_accounts ORDER BY created_at DESC LIMIT 1000").all()
       ]);
-      const emailKey=customerEmailKey(email),phoneKey=customerPhoneKey(phone),matches=[];
+      const portalAccountId=safeText(input.portalAccountId,100),emailKey=customerEmailKey(email),phoneKey=customerPhoneKey(phone),matches=[];
+      const selectedPortal=portalAccountId?(accountRows.results||[]).find(a=>a.id===portalAccountId):null;
+      if(portalAccountId&&(!selectedPortal||selectedPortal.customer_id))return json({error:"The selected portal account is unavailable or already linked to a customer room."},409);
       for(const r of customerRows.results||[]){const x=parse(r.data_json),em=!!emailKey&&customerEmailKey(x.email)===emailKey,ph=!!phoneKey&&customerPhoneKey(x.phone)===phoneKey;if(em||ph)matches.push({kind:"customer",id:r.id,name:x.name||r.title,email:x.email||"",phone:x.phone||"",match:em&&ph?"email_and_phone":em?"email":"phone"});}
-      for(const a of accountRows.results||[]){const em=!!emailKey&&customerEmailKey(a.email)===emailKey,ph=!!phoneKey&&customerPhoneKey(a.phone)===phoneKey;if((em||ph)&&!matches.some(x=>x.kind==="customer"&&x.id===a.customer_id))matches.push({kind:"portal_account",id:a.id,name:a.full_name,email:a.email,phone:a.phone,customer_id:a.customer_id||"",match:em&&ph?"email_and_phone":em?"email":"phone"});}
+      for(const a of accountRows.results||[]){const em=!!emailKey&&customerEmailKey(a.email)===emailKey,ph=!!phoneKey&&customerPhoneKey(a.phone)===phoneKey;if((em||ph)&&a.id!==portalAccountId&&!matches.some(x=>x.kind==="customer"&&x.id===a.customer_id))matches.push({kind:"portal_account",id:a.id,name:a.full_name,email:a.email,phone:a.phone,customer_id:a.customer_id||"",match:em&&ph?"email_and_phone":em?"email":"phone"});}
       if(matches.length)return json({error:"A possible existing customer was found. Review the matches before creating another customer room.",code:"CUSTOMER_MATCH_REQUIRED",matches},409);
       const rid=id("cli"),stamp=now(),data={...d,name,business:safeText(d.business,180),email,phone,source:safeText(d.source||"Staff entry",80),notes:safeText(d.notes,3000),created_at:stamp};
       await env.DB.prepare("INSERT INTO records(id,collection,title,status,data_json,customer_id,created_at,updated_at) VALUES(?,'clients',?,?,?,?,?,?)").bind(rid,name,"active",JSON.stringify(data),rid,stamp,stamp).run();
+      if(selectedPortal)await env.DB.prepare("UPDATE client_accounts SET customer_id=?,updated_at=? WHERE id=? AND customer_id=''").bind(rid,stamp,portalAccountId).run();
       await audit(env.DB,staff.email,"customer.create","records",rid,"Created customer room for "+name);
       return json({ok:true,item:{id:rid,customer_id:rid,collection:"clients",title:name,status:"active",data,created_at:stamp,updated_at:stamp}},201);
     }
