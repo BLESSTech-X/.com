@@ -32,6 +32,38 @@
 .conversation-history-item>div{flex:1;min-width:0;width:100%;overflow-wrap:anywhere}
 .conversation-history-item p{max-width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.5}
 .conversation-history-item button{flex:none;max-width:100%}
+/* Client workspace sizing: keep every panel inside the command centre content column. */
+.staff-wrap.client-ops{width:100%;max-width:1120px;min-width:0;margin:0 auto;padding:18px 12px 48px;overflow:hidden}
+.client-ops .client-workspace-tabs{max-width:100%;gap:6px;padding:4px 0 11px;margin-bottom:12px}
+.client-ops .client-workspace-tabs button{padding:8px 11px;font-size:9px;flex:0 0 auto}
+.client-ops .client-workspace-panel{width:100%;max-width:100%;min-width:0}
+.client-ops .staff-panel{min-width:0;padding:15px;border-radius:11px}
+.client-ops .request-inbox-panel{padding:15px!important}
+.client-ops .workspace-help{padding:11px 13px;margin-bottom:11px}
+.client-ops .workspace-help p{font-size:10px;line-height:1.55}
+.client-ops .request-stats{gap:7px;margin:12px 0}
+.client-ops .request-stat{padding:10px 11px}
+.client-ops .request-stat b{font-size:18px}
+.client-ops .request-toolbar{gap:8px;margin:12px 0}
+.client-ops .request-toolbar input{min-width:160px}
+.client-ops .request-card{padding:13px!important}
+.client-ops .client-section-heading{gap:10px;margin-bottom:10px}
+.client-ops .client-section-heading h2{font-size:14px}
+.client-ops .client-section-heading p{font-size:10px;line-height:1.5}
+.client-ops .project-pipeline-card{grid-template-columns:88px minmax(0,1fr) minmax(125px,160px) minmax(130px,160px);gap:9px;padding:11px}
+.client-ops .project-cover-preview{width:88px;height:62px}
+.client-ops .account-profile-card{padding:13px!important}
+.client-ops .account-profile-details{gap:7px;margin:11px 0}
+.client-ops .conversation-history-item{padding:11px}
+.client-ops .request-conversation-panel{padding:13px}
+.client-ops .staff-messages{max-height:360px}
+.client-ops .staff-top h1{font-size:20px}
+.client-ops .staff-top{margin-bottom:15px}
+.client-ops .client-work-grid{display:grid;gap:12px;min-width:0}
+.client-ops .client-work-grid>*{min-width:0;width:100%}
+.client-ops .staff-list{max-height:460px}
+@media(max-width:900px){.staff-wrap.client-ops{padding:14px 8px 38px}.client-ops .project-pipeline-card{grid-template-columns:76px minmax(0,1fr)}.client-ops .project-cover-preview{width:76px;height:56px}.client-ops .project-pipeline-controls,.client-ops .project-portfolio-actions{grid-column:1/-1}}
+@media(max-width:650px){.staff-wrap.client-ops{padding:10px 0 35px}.client-ops .staff-panel{padding:11px}.client-ops .request-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.client-ops .request-toolbar{display:grid;grid-template-columns:1fr}.client-ops .request-toolbar input{min-width:0;width:100%}.client-ops .client-workspace-tabs{padding-bottom:9px}.client-ops .client-workspace-tabs button{padding:8px 10px}.client-ops .account-profile-details{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <link rel="stylesheet" href="/command-center-premium.css?v=1">
 <link rel="stylesheet" href="/command-center-workspace.css?v=1">
