@@ -238,9 +238,9 @@ async function api(context){
     if(!client||client.role!=="client"||!client.id)return json({error:"Please sign in to your client account.",code:"CLIENT_AUTH_REQUIRED"},401);
     if(!env.DB)return json({error:"Client portal database is unavailable."},503);
     if(["POST","PUT","PATCH","DELETE"].includes(method)&&!originOK(request))return json({error:"Invalid request origin."},403);
-    const account=await env.DB.prepare("SELECT id,full_name,email,phone,status,created_at,last_login_at FROM client_accounts WHERE id=?").bind(client.id).first();
+    const account=await env.DB.prepare("SELECT id,full_name,email,phone,avatar_url,status,created_at,last_login_at FROM client_accounts WHERE id=?").bind(client.id).first();
     if(!account||account.status!=="active")return json({error:"This account is not active."},403,{"set-cookie":clearCookie("aemet_client_session")});
-    if(route==="client/me"&&method==="GET")return json({user:{id:account.id,fullName:account.full_name,email:account.email,phone:account.phone,createdAt:account.created_at,lastLoginAt:account.last_login_at}});
+    if(route==="client/me"&&method==="GET")return json({user:{id:account.id,fullName:account.full_name,email:account.email,phone:account.phone,avatarUrl:account.avatar_url||"",createdAt:account.created_at,lastLoginAt:account.last_login_at}});
     if(route==="client/password"&&method==="PUT"){
       const input=await request.json().catch(()=>({})),currentPassword=String(input.currentPassword||""),newPassword=String(input.newPassword||"");
       const stored=await env.DB.prepare("SELECT password_hash FROM client_accounts WHERE id=?").bind(account.id).first();
@@ -251,29 +251,44 @@ async function api(context){
       return json({ok:true,message:"Password updated successfully."});
     }
     if(route==="client/profile"&&method==="PUT"){
-      const input=await request.json().catch(()=>({})),fullName=safeText(input.fullName,100),phone=safeText(input.phone,40);
+      const input=await request.json().catch(()=>({})),fullName=safeText(input.fullName,100),phone=safeText(input.phone,40),avatarUrl=String(input.avatarUrl||"");
       if(fullName.length<2)return json({error:"Please enter your full name."},400);
-      await env.DB.prepare("UPDATE client_accounts SET full_name=?,phone=?,updated_at=? WHERE id=?").bind(fullName,phone,now(),account.id).run();
-      return json({ok:true,user:{id:account.id,fullName,email:account.email,phone}});
+      if(avatarUrl&&(avatarUrl.length>750000||!/^data:image\\/(webp|png|jpeg);base64,[A-Za-z0-9+/]+={0,2}$/.test(avatarUrl)))return json({error:"Choose a valid profile image under 550 KB."},400);
+      await env.DB.prepare("UPDATE client_accounts SET full_name=?,phone=?,avatar_url=?,updated_at=? WHERE id=?").bind(fullName,phone,avatarUrl,now(),account.id).run();
+      return json({ok:true,user:{id:account.id,fullName,email:account.email,phone,avatarUrl}});
+    }
+    if(route==="client/services"&&method==="GET"){
+      try{const content=await contentRead(env);const services=(Array.isArray(content.data.services)?content.data.services:[]).filter(s=>s&&s.published!==false).sort((a,b)=>(a.sort_order||0)-(b.sort_order||0)).map(s=>({id:s.id,title:s.title,description:s.description,price:s.price,image:s.image,badge:s.badge,deliveryTime:s.delivery_time,features:s.features||[]}));return json({items:services,contact:{phone:content.data.site?.phone||"",whatsapp:content.data.site?.whatsapp||"",email:content.data.site?.email||"",location:content.data.site?.location||""},articles:(content.data.articles||[]).slice(0,3)});}catch(e){return json({error:"AEmet services are temporarily unavailable: "+e.message},503);}
     }
     if(route==="client/sites"&&method==="GET"){
       const rows=await env.DB.prepare("SELECT id,name,url,status,description,preview_image,created_at,updated_at,analytics_property_id FROM client_sites WHERE client_id=? ORDER BY updated_at DESC").bind(account.id).all();
       return json({items:rows.results||[]});
     }
     if(route==="client/requests"&&method==="GET"){
-      const rows=await env.DB.prepare("SELECT id,subject,message,request_type,status,created_at,updated_at FROM client_requests WHERE client_id=? ORDER BY created_at DESC LIMIT 100").bind(account.id).all();
-      return json({items:rows.results||[]});
+      const rows=await env.DB.prepare("SELECT id,subject,message,request_type,service_id,service_name,service_image,status,created_at,updated_at FROM client_requests WHERE client_id=? ORDER BY created_at DESC LIMIT 100").bind(account.id).all();
+      const items=rows.results||[];for(const item of items){const last=await env.DB.prepare("SELECT sender_role,message,created_at FROM client_request_messages WHERE request_id=? ORDER BY created_at DESC LIMIT 1").bind(item.id).first();item.last_message=last||null;}
+      return json({items});
     }
     if(route==="client/requests"&&method==="POST"){
-      const input=await request.json().catch(()=>({})),subject=safeText(input.subject,140),message=safeText(input.message,3000),type=["support","update","billing","other"].includes(input.type)?input.type:"support";
+      const input=await request.json().catch(()=>({})),subject=safeText(input.subject,140),message=safeText(input.message,3000),type=["support","update","billing","other","service"].includes(input.type)?input.type:"support";
       if(subject.length<3||message.length<10)return json({error:"Add a subject and a message of at least 10 characters."},400);
+      let serviceId="",serviceName="",serviceImage="";
+      if(type==="service"){serviceId=safeText(input.serviceId,100);try{const content=await contentRead(env),service=(content.data.services||[]).find(s=>s.id===serviceId&&s.published!==false);if(!service)return json({error:"Please choose an available AEmet service."},400);serviceName=safeText(service.title,140);serviceImage=safeText(service.image,1000);}catch{return json({error:"The service catalogue is unavailable. Please try again."},503);}}
       const rid=id("req"),stamp=now();
-      await env.DB.prepare("INSERT INTO client_requests(id,client_id,subject,message,request_type,status,created_at,updated_at) VALUES(?,?,?,?,?,'open',?,?)").bind(rid,account.id,subject,message,type,stamp,stamp).run();
+      await env.DB.prepare("INSERT INTO client_requests(id,client_id,subject,message,request_type,service_id,service_name,service_image,status,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?, 'open',?,?)").bind(rid,account.id,subject,message,type,serviceId,serviceName,serviceImage,stamp,stamp).run();
+      await env.DB.prepare("INSERT INTO client_request_messages(id,request_id,sender_role,sender_name,message,created_at) VALUES(?,?,'client',?,?,?)").bind(id("msg"),rid,account.full_name,message,stamp).run();
       if(env.EMAIL_API_KEY&&env.EMAIL_FROM_ADDRESS){
-        try{await sendBrevoEmail(env,{to:env.LEAD_NOTIFY_EMAIL||env.EMAIL_FROM_ADDRESS,subject:"AEmet client request: "+subject,textContent:["Client: "+account.full_name+" ("+account.email+")","Type: "+type,"",message].join("\n")});}
+        try{await sendBrevoEmail(env,{to:env.LEAD_NOTIFY_EMAIL||env.EMAIL_FROM_ADDRESS,subject:"AEmet "+(type==="service"?"service enquiry":"client request")+": "+subject,textContent:["Client: "+account.full_name+" ("+account.email+")","Phone: "+account.phone,"Type: "+type,serviceName?"Service: "+serviceName:"","",message].join("\n")});}
         catch(e){await audit(env.DB,"system","client.request.notification_failed","client_requests",rid,e.message);}
       }
-      return json({ok:true,item:{id:rid,subject,message,request_type:type,status:"open",created_at:stamp}},201);
+      return json({ok:true,item:{id:rid,subject,message,request_type:type,service_id:serviceId,service_name:serviceName,service_image:serviceImage,status:"open",created_at:stamp}},201);
+    }
+    const clientRequestMatch=route.match(/^client\\/requests\\/([^/]+)\\/messages$/);
+    if(clientRequestMatch){
+      const requestId=clientRequestMatch[1],owned=await env.DB.prepare("SELECT id FROM client_requests WHERE id=? AND client_id=?").bind(requestId,account.id).first();
+      if(!owned)return json({error:"Request not found."},404);
+      if(method==="GET"){const rows=await env.DB.prepare("SELECT id,sender_role,sender_name,message,created_at FROM client_request_messages WHERE request_id=? ORDER BY created_at ASC").bind(requestId).all();return json({items:rows.results||[]});}
+      if(method==="POST"){const input=await request.json().catch(()=>({})),message=safeText(input.message,3000);if(message.length<2)return json({error:"Write a message first."},400);const stamp=now();await env.DB.prepare("INSERT INTO client_request_messages(id,request_id,sender_role,sender_name,message,created_at) VALUES(?,?,'client',?,?,?)").bind(id("msg"),requestId,account.full_name,message,stamp).run();await env.DB.prepare("UPDATE client_requests SET updated_at=? WHERE id=?").bind(stamp,requestId).run();if(env.EMAIL_API_KEY&&env.EMAIL_FROM_ADDRESS){try{await sendBrevoEmail(env,{to:env.LEAD_NOTIFY_EMAIL||env.EMAIL_FROM_ADDRESS,subject:"New client message: "+requestId,textContent:account.full_name+" ("+account.email+") sent a new message:\\n\\n"+message});}catch(e){await audit(env.DB,"system","client.message.notification_failed","client_requests",requestId,e.message);}}return json({ok:true});}
     }
     if(parts.length===4&&parts[1]==="sites"&&parts[3]==="analytics"&&method==="GET"){
       const site=await env.DB.prepare("SELECT id,name,analytics_property_id FROM client_sites WHERE id=? AND client_id=?").bind(parts[2],account.id).first();
@@ -290,8 +305,15 @@ async function api(context){
     if(!staff||staff.role!=="owner")return json({error:"Staff authentication required."},401);
     if(!env.DB)return json({error:"Database binding DB is not configured."},503);
     if(["POST","PUT","PATCH","DELETE"].includes(method)&&!originOK(request))return json({error:"Invalid request origin."},403);
+    const staffMessagesMatch=route.match(/^client-admin\\/requests\\/([^/]+)\\/messages$/);
+    if(staffMessagesMatch){
+      const requestId=staffMessagesMatch[1],row=await env.DB.prepare("SELECT r.id,r.subject,a.full_name,a.email FROM client_requests r JOIN client_accounts a ON a.id=r.client_id WHERE r.id=?").bind(requestId).first();
+      if(!row)return json({error:"Request not found."},404);
+      if(method==="GET"){const rows=await env.DB.prepare("SELECT id,sender_role,sender_name,message,created_at FROM client_request_messages WHERE request_id=? ORDER BY created_at ASC").bind(requestId).all();return json({items:rows.results||[]});}
+      if(method==="POST"){const input=await request.json().catch(()=>({})),message=safeText(input.message,3000);if(message.length<2)return json({error:"Write a reply first."},400);const stamp=now();await env.DB.prepare("INSERT INTO client_request_messages(id,request_id,sender_role,sender_name,message,created_at) VALUES(?,?,'staff',?,?,?)").bind(id("msg"),requestId,staff.email||"AEmet Systems",message,stamp).run();await env.DB.prepare("UPDATE client_requests SET updated_at=?,status=CASE WHEN status='open' THEN 'in_progress' ELSE status END WHERE id=?").bind(stamp,requestId).run();if(env.EMAIL_API_KEY&&env.EMAIL_FROM_ADDRESS){try{await sendBrevoEmail(env,{to:row.email,subject:"AEmet Systems replied to your request",textContent:"Hello "+row.full_name+",\\n\\nAEmet Systems has replied to your request: "+row.subject+"\\n\\n"+message+"\\n\\nSign in to your dashboard to continue the conversation."});}catch(e){await audit(env.DB,"system","client.reply.email_failed","client_requests",requestId,e.message);}}await audit(env.DB,staff.email,"client.request.reply","client_requests",requestId,"Sent a reply to "+row.email);return json({ok:true});}
+    }
     if(route==="client-admin/requests"&&method==="GET"){
-      const rows=await env.DB.prepare("SELECT r.id,r.client_id,r.subject,r.message,r.request_type,r.status,r.created_at,r.updated_at,a.full_name,a.email FROM client_requests r JOIN client_accounts a ON a.id=r.client_id ORDER BY r.created_at DESC LIMIT 500").all();
+      const rows=await env.DB.prepare("SELECT r.id,r.client_id,r.subject,r.message,r.request_type,r.service_id,r.service_name,r.service_image,r.status,r.created_at,r.updated_at,a.full_name,a.email,a.phone FROM client_requests r JOIN client_accounts a ON a.id=r.client_id ORDER BY r.created_at DESC LIMIT 500").all();
       return json({items:rows.results||[]});
     }
     const requestMatch=route.split("/");
