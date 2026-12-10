@@ -227,7 +227,7 @@ async function publishContent(){
  if(!dirty){toast("There are no unpublished content changes.");return;}
  if(!confirm("Publish these website content changes to the live site?"))return;
  $("#publishTop").disabled=true;$("#publishMain").disabled=true;
- try{const result=await api("content",{method:"PUT",body:JSON.stringify({data:draft,sha:sha,message:"Update AEmet website content from Content Studio"})});await loadContent();toast("Website content published successfully.");const notice=$("#publishNotice");if(notice)notice.textContent="Published successfully. Commit: "+String(result.commit||"created").slice(0,10)+". Cloudflare Pages will deploy the update from main.";}
+ try{const result=await api("content",{method:"PUT",body:JSON.stringify({data:draft,sha:sha,message:"Update AEmet website content from Content Studio"})});const linkedProjects=(draft.portfolio||[]).filter(item=>item&&item.source_project_id);for(const item of linkedProjects){await api("client-admin/service-pages/"+encodeURIComponent(item.source_project_id),{method:"PUT",body:JSON.stringify({portfolioPublished:true,portfolioManual:true})});}await loadContent();window.__aemetRefreshClientProjects?.();toast("Website content published successfully.");const notice=$("#publishNotice");if(notice)notice.textContent="Published successfully. Commit: "+String(result.commit||"created").slice(0,10)+". Cloudflare Pages will deploy the update from main.";}
  catch(e){toast("Publish failed: "+e.message);}
  finally{$("#publishTop").disabled=false;$("#publishMain").disabled=false;}
 }
