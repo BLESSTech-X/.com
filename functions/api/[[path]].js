@@ -552,6 +552,35 @@ async function api(context){
       await audit(env.DB,staff.email,"client.deliverable.publish","client_deliverables",did,"Published "+title+" to "+page.title);
       return json({ok:true,item:{id:did,service_page_id:pageId,title,description,link_url:linkUrl,file_url:fileUrl,kind,created_at:stamp,updated_at:stamp}},201);
     }
+    const customerRoomMatch=route.match(/^client-admin\/customers\/([^/]+)\/room$/);
+    if(customerRoomMatch&&method==="GET"){
+      const customerId=customerRoomMatch[1];
+      const customer=await env.DB.prepare("SELECT id,title,status,data_json,customer_id,created_at,updated_at FROM records WHERE id=? AND collection='clients'").bind(customerId).first();
+      if(!customer)return json({error:"Customer room not found."},404);
+      const [records,accounts]=await Promise.all([
+        env.DB.prepare("SELECT id,collection,title,status,data_json,customer_id,created_at,updated_at FROM records WHERE customer_id=? AND collection<>'clients' ORDER BY updated_at DESC LIMIT 1000").bind(customerId).all(),
+        env.DB.prepare("SELECT id,full_name,email,phone,status,avatar_url,created_at,last_login_at FROM client_accounts WHERE customer_id=? ORDER BY created_at DESC").bind(customerId).all()
+      ]);
+      const accountIds=(accounts.results||[]).map(a=>a.id);
+      const requests=accountIds.length?(await env.DB.prepare("SELECT r.id,r.client_id,r.subject,r.message,r.request_type,r.service_name,r.service_image,r.status,r.created_at,r.updated_at FROM client_requests r WHERE r.client_id IN ("+accountIds.map(()=>"?").join(",")+") ORDER BY r.updated_at DESC LIMIT 300").bind(...accountIds).all()).results||[]:[];
+      const sites=accountIds.length?(await env.DB.prepare("SELECT s.id,s.client_id,s.name,s.url,s.status,s.description,s.preview_image,s.created_at,s.updated_at FROM client_sites s WHERE s.client_id IN ("+accountIds.map(()=>"?").join(",")+") ORDER BY s.updated_at DESC").bind(...accountIds).all()).results||[]:[];
+      const projects=accountIds.length?(await env.DB.prepare("SELECT p.id,p.client_id,p.title,p.description,p.status,p.created_at,p.updated_at FROM client_service_pages p WHERE p.client_id IN ("+accountIds.map(()=>"?").join(",")+") ORDER BY p.updated_at DESC").bind(...accountIds).all()).results||[]:[];
+      return json({customer:{...customer,data:parse(customer.data_json)},records:(records.results||[]).map(r=>({...r,data:parse(r.data_json)})),portalAccounts:accounts.results||[],requests,sites,projects});
+    }
+    const customerAttachMatch=route.match(/^client-admin\/customers\/([^/]+)\/attach$/);
+    if(customerAttachMatch&&method==="POST"){
+      const customerId=customerAttachMatch[1],input=await request.json().catch(()=>({})),recordId=safeText(input.recordId,100),collection=safeText(input.collection,40);
+      if(!recordId||!COLLECTIONS.has(collection)||collection==="clients")return json({error:"Choose a valid customer activity record."},400);
+      const customer=await env.DB.prepare("SELECT id FROM records WHERE id=? AND collection='clients'").bind(customerId).first();
+      if(!customer)return json({error:"Customer room not found."},404);
+      const record=await env.DB.prepare("SELECT id,title,data_json,customer_id FROM records WHERE id=? AND collection=?").bind(recordId,collection).first();
+      if(!record)return json({error:"Activity record not found."},404);
+      if(record.customer_id&&record.customer_id!==customerId)return json({error:"This record is already attached to another customer room."},409);
+      const data=parse(record.data_json,{});data.customer_id=customerId;
+      await env.DB.prepare("UPDATE records SET customer_id=?,data_json=?,updated_at=? WHERE id=? AND collection=?").bind(customerId,JSON.stringify(data),now(),recordId,collection).run();
+      await audit(env.DB,staff.email,"customer.activity.attach",collection,recordId,"Attached activity to customer room "+customerId);
+      return json({ok:true,customerId,recordId,collection});
+    }
     if(route==="client-admin/customer-directory"&&method==="GET"){
       const [customerRows,accountRows,leadRows]=await Promise.all([
         env.DB.prepare("SELECT id,title,status,data_json,customer_id,created_at,updated_at FROM records WHERE collection='clients' ORDER BY updated_at DESC LIMIT 1000").all(),
