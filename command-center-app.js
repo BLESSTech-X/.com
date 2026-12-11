@@ -22,8 +22,17 @@ visuals:{title:"Images & backgrounds",keys:["visuals"]}
 };
 const labels={homepage:"Homepage sections",announcement:"Announcement bar",stats:"Website statistics",about_page:"About page",contact_page:"Contact page",services:"Services catalogue",portfolio:"Portfolio projects",testimonials:"Client testimonials",team:"Team profiles",process_steps:"How we work",faqs:"Frequently asked questions",site:"Global site information",visuals:"Homepage section images and backgrounds"};
 const descriptions={homepage:"Control the homepage identity, hero, every section introduction, buttons, links and section imagery. Services and portfolio entries remain in their own managers.",announcement:"A short optional banner shown across the website.",stats:"Only publish accurate figures that you can support.",about_page:"Your company story and about-page sections.",contact_page:"Contact-page introduction and form wording.",services:"Each service can be published or hidden. Update prices and descriptions here.",portfolio:"Add project visuals, descriptions and working links.",testimonials:"Use genuine customer feedback and approved names/photos.",team:"Team member names, roles, photos, skills and biographies.",process_steps:"Explain the steps customers can expect when working with AEmet.",faqs:"Clear answers to questions customers commonly ask.",site:"These details are reused in the website header, footer, contact areas and metadata."};
+const SERVICE_CATEGORIES=[
+ {value:"ecommerce",label:"E-commerce"},
+ {value:"websites",label:"Websites"},
+ {value:"branding",label:"Branding"},
+ {value:"graphics",label:"Graphic Design"},
+ {value:"business",label:"Business Setup"},
+ {value:"marketing",label:"Marketing"}
+];
+const slugifyService=value=>String(value||"").normalize("NFKD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().trim().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,80);
 const templates={
-services:{badge:"",price:"",sort_order:0,featured:false,published:true,best_for:"",gallery:[],delivery_time:"",title:"New service",long_description:"",id:"new-service",image:"",description:"",features:[],demo_links:[],category:"web"},
+services:{badge:"New service",price:"Contact for pricing",sort_order:99,featured:false,published:false,best_for:"",gallery:[],delivery_time:"To be confirmed",title:"",long_description:"",id:"",image:"",description:"",features:[],demo_links:[],category:"",share_caption:"",seo_description:""},
 portfolio:{detail:"",title:"New project",tags:[],id:"new-project",image:"",after:null,live_url:"",description:"",category:"website",verified_results:false,before:null},
 testimonials:{name:"",role:"",avatar:"",rating:5,text:""},
 team:{name:"",role:"",avatar:"",skills:[],bio:"",quote:""},
@@ -83,11 +92,19 @@ function attachMediaPicker(wrap,input,path,previewImage){
 }
 function fieldControl(key,value,path,full=false){
  const wrap=document.createElement("div");wrap.className="field"+(full?" full":"");const label=document.createElement("label");label.textContent=pretty(key);wrap.append(label);
+ if(path[0]==="services"&&path.length===3&&key==="category"){
+  const select=document.createElement("select");select.innerHTML='<option value="">Choose a service category</option>'+SERVICE_CATEGORIES.map(item=>'<option value="'+item.value+'">'+item.label+'</option>').join("");select.value=String(value||"");
+  select.addEventListener("change",()=>{setAt(path,select.value);const item=getAt(path.slice(0,2));if(!item.badge||item.badge==="New service")setAt(path.slice(0,2).concat("badge"),SERVICE_CATEGORIES.find(x=>x.value===select.value)?.label||"New service");});
+  wrap.append(select);const hint=document.createElement("small");hint.textContent="Used by service filters, category labels and related-service navigation.";wrap.append(hint);return wrap;
+ }
  if(typeof value==="boolean"){const row=document.createElement("div");row.className="checkfield";const input=document.createElement("input");input.type="checkbox";input.checked=value;input.addEventListener("change",()=>setAt(path,input.checked));const text=document.createElement("label");text.textContent=value?"Enabled":"Disabled";input.addEventListener("change",()=>text.textContent=input.checked?"Enabled":"Disabled");row.append(input,text);wrap.append(row);return wrap;}
  let control;const multiline=typeof value==="string"&&(value.length>105||/description|body|intro|summary|excerpt|quote|bio|detail|message|text|success|office_hours|tagline|subtitle|heading|address|features/.test(key));
  if(multiline){control=document.createElement("textarea");control.value=value??"";control.rows=Math.max(3,Math.min(7,Math.ceil(String(value).length/85)));}else{control=document.createElement("input");control.type=inputType(key,value);control.value=value??"";}
  let previewImage=null;control.addEventListener("input",()=>{let v=control.value;if(typeof value==="number")v=v===""?0:Number(v);setAt(path,v);if(previewImage){const src=safeImage(control.value);previewImage.src=src;previewImage.hidden=!src;}});
  wrap.append(control);
+ if(path[0]==="services"&&path.length===3&&key==="title"){
+  control.addEventListener("input",()=>{const item=getAt(path.slice(0,2)),next=slugifyService(control.value);if(!item.id||item.id==="new-service"||item._auto_id===true){item.id=next;item._auto_id=true;const idField=$('#itemModalContent [data-service-id-field]');if(idField)idField.value=next;setDirty();}});
+ }
  if(/image|avatar|logo|og_image|gallery|background|banner|cover|thumbnail|photo|^(after|before)$/.test(key)){
   const src=safeImage(value),preview=document.createElement("div");preview.className="field-image-preview";previewImage=document.createElement("img");previewImage.alt="Image preview";previewImage.src=src;previewImage.hidden=!src;previewImage.onerror=()=>{previewImage.hidden=true;};preview.append(previewImage);const hint=document.createElement("small");hint.textContent=src?"Image preview":"No image selected";preview.append(hint);wrap.append(preview);attachMediaPicker(wrap,control,path,previewImage);
  }
@@ -223,8 +240,34 @@ async function loadContent(){
  }
  currentView=selectedView;
 }
+function validateServiceCatalogue(){
+ const seen=new Set(),errors=[];
+ (draft.services||[]).forEach((service,index)=>{
+  if(!service||typeof service!=="object"){errors.push("Service "+(index+1)+" is not a valid record.");return;}
+  service.title=String(service.title||"").trim();service.id=String(service.id||"").trim()||slugifyService(service.title);
+  if(!service.title)errors.push("Service "+(index+1)+" needs a title.");
+  if(!service.id)errors.push((service.title||"Service "+(index+1))+" needs a URL ID.");
+  if(seen.has(service.id))errors.push("Duplicate service URL ID: "+service.id);seen.add(service.id);
+  if(!SERVICE_CATEGORIES.some(category=>category.value===service.category))errors.push((service.title||"Service "+(index+1))+" needs a valid category.");
+  if(service.published!==false){
+   if(!String(service.description||"").trim())errors.push(service.title+" needs a short description before publishing.");
+   if(!String(service.image||"").trim())errors.push(service.title+" needs a main image before publishing.");
+  }
+  service.badge=String(service.badge||"").trim()||SERVICE_CATEGORIES.find(x=>x.value===service.category)?.label||"Digital service";
+  service.price=String(service.price||"").trim()||"Contact for pricing";
+  service.sort_order=Number.isFinite(Number(service.sort_order))?Number(service.sort_order):(index+1)*10;
+  service.gallery=Array.isArray(service.gallery)?service.gallery:[];
+  service.features=Array.isArray(service.features)?service.features:[];
+  service.demo_links=Array.isArray(service.demo_links)?service.demo_links:[];
+  service.share_caption=String(service.share_caption||"").trim();
+  service.seo_description=String(service.seo_description||"").trim();
+  delete service._auto_id;
+ });
+ return errors;
+}
 async function publishContent(){
  if(!draft||!sha){toast("Website content has not loaded yet.");return;}
+ const serviceErrors=validateServiceCatalogue();if(serviceErrors.length){alert("Please fix these service details before publishing:\n\n"+serviceErrors.join("\n"));return;}
  if(!dirty){toast("There are no unpublished content changes.");return;}
  if(!confirm("Publish these website content changes to the live site?"))return;
  $("#publishTop").disabled=true;$("#publishMain").disabled=true;
