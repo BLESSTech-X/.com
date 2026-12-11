@@ -155,7 +155,7 @@ function renderServices(services) {
     const image = safe(s.image || brandLogo);
     const category = safe(s.category || 'all');
     const badge = s.badge ? safe(s.badge) : 'Digital service';
-    const shareUrl = new URL('/share/' + encodeURIComponent(s.id), location.origin).href;
+    const shareUrl = serviceShareUrl(s.id, s);
     const shareOffers = {"ecommerce-store":"Complete E-commerce Store — Launch an online shop with mobile payments and order management. Start from ZMW 650. Get started:","website-creation":"Professional Website — Turn visitors into enquiries with a fast, mobile-friendly website. Start from ZMW 450. Get yours:","ecommerce-add":"Add E-commerce to Existing Site — Accept online orders without rebuilding your website. Start from ZMW 400. Upgrade now:","logo-branding":"Logo & Brand Identity — Build a brand customers recognise and trust. Start from ZMW 150. Make your first impression count:","graphic-design":"Graphic Design — Get standout posters and visuals that make your offer impossible to miss. Enquire today:","business-setup":"Digital Business Setup — Get your brand, website and online presence set up together. Start from ZMW 150. Begin here:","social-media":"Social Media Management — Stop posting without a plan. Turn attention into customer enquiries. From ZMW 350/month. Get started:","seo":"SEO & Google Visibility — Help customers find you on Google when they need your service. Start from ZMW 250. Get visible:"};
      const waMessage = encodeURIComponent((shareOffers[s.id] || (s.title + ' — Get a practical digital solution that helps your business move forward. Enquire today:')) + '\n' + shareUrl);
     return `
@@ -188,11 +188,20 @@ function renderServices(services) {
     </article>`;
   }).join('');
 }
-function serviceShareUrl(id) {
-  return new URL('/share/' + encodeURIComponent(id), location.origin).href;
+function serviceShareVersion(service) {
+  const source = [service?.image || '', ...(Array.isArray(service?.gallery) ? service.gallery : [])].join('|');
+  let hash = 2166136261;
+  for (let i = 0; i < source.length; i++) { hash ^= source.charCodeAt(i); hash = Math.imul(hash, 16777619); }
+  return (hash >>> 0).toString(36);
+}
+function serviceShareUrl(id, service) {
+  const url = new URL('/share/' + encodeURIComponent(id), location.origin);
+  if (service) url.searchParams.set('v', serviceShareVersion(service));
+  return url.href;
 }
 async function copyServiceLink(id) {
-  const url = serviceShareUrl(id);
+  const service = (SITE_DATA?.services || []).find(item => item && item.id === id);
+  const url = serviceShareUrl(id, service);
   let copied = false;
   try {
     if (navigator.clipboard && window.isSecureContext) {
