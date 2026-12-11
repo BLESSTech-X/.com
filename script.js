@@ -295,7 +295,7 @@ function openServiceModal(id, fromHash = false) {
 async function shareService(id) {
   const s = (SITE_DATA?.services || []).find(x => x.id === id);
   if (!s) return;
-  const url = serviceShareUrl(id);
+  const url = serviceShareUrl(id, s);
   const shareOffers = {"ecommerce-store":"Complete E-commerce Store — Launch an online shop with mobile payments and order management. Start from ZMW 650. Get started:","website-creation":"Professional Website — Turn visitors into enquiries with a fast, mobile-friendly website. Start from ZMW 450. Get yours:","ecommerce-add":"Add E-commerce to Existing Site — Accept online orders without rebuilding your website. Start from ZMW 400. Upgrade now:","logo-branding":"Logo & Brand Identity — Build a brand customers recognise and trust. Start from ZMW 150. Make your first impression count:","graphic-design":"Graphic Design — Get standout posters and visuals that make your offer impossible to miss. Enquire today:","business-setup":"Digital Business Setup — Get your brand, website and online presence set up together. Start from ZMW 150. Begin here:","social-media":"Social Media Management — Stop posting without a plan. Turn attention into customer enquiries. From ZMW 350/month. Get started:","seo":"SEO & Google Visibility — Help customers find you on Google when they need your service. Start from ZMW 250. Get visible:"};
   const caption = shareOffers[s.id] || (s.title + ' — Get a practical digital solution that helps your business move forward. Enquire today:');
   const whatsappUrl = 'https://wa.me/?text=' + encodeURIComponent(caption + '\n' + url);
