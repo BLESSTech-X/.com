@@ -588,7 +588,7 @@ async function api(context){
       const requests=accountIds.length?(await env.DB.prepare("SELECT r.id,r.client_id,r.subject,r.message,r.request_type,r.service_name,r.service_image,r.status,r.created_at,r.updated_at FROM client_requests r WHERE r.client_id IN ("+accountIds.map(()=>"?").join(",")+") ORDER BY r.updated_at DESC LIMIT 300").bind(...accountIds).all()).results||[]:[];
       const sites=accountIds.length?(await env.DB.prepare("SELECT s.id,s.client_id,s.name,s.url,s.status,s.description,s.preview_image,s.created_at,s.updated_at FROM client_sites s WHERE s.client_id IN ("+accountIds.map(()=>"?").join(",")+") ORDER BY s.updated_at DESC").bind(...accountIds).all()).results||[]:[];
       const projects=accountIds.length?(await env.DB.prepare("SELECT p.id,p.client_id,p.title,p.description,p.status,p.created_at,p.updated_at FROM client_service_pages p WHERE p.client_id IN ("+accountIds.map(()=>"?").join(",")+") ORDER BY p.updated_at DESC").bind(...accountIds).all()).results||[]:[];
-      return json({customer:{...customer,data:parse(customer.data_json)},records:(records.results||[]).map(r=>({...r,data:parse(r.data_json)})),portalAccounts:accounts.results||[],requests,sites,projects});
+      return json({customer:{...customer,data:parse(customer.data_json)},records:(records.results||[]).map(r=>({...r,data:parse(r.data_json)})),portalAccounts:accounts,requests,sites,projects});
     }
     const customerAttachMatch=route.match(/^client-admin\/customers\/([^/]+)\/attach$/);
     if(customerAttachMatch&&method==="POST"){
@@ -656,7 +656,7 @@ async function api(context){
       if(!customerId||!accountId)return json({error:"Choose both a customer room and a portal account."},400);
       const [customer,account]=await Promise.all([
         env.DB.prepare("SELECT id,title FROM records WHERE id=? AND collection='clients'").bind(customerId).first(),
-        env.DB.prepare("SELECT id,full_name,customer_id FROM client_accounts WHERE id=?").bind(accountId).first()
+        env.DB.prepare("SELECT id,full_name,email,phone,customer_id FROM client_accounts WHERE id=?").bind(accountId).first()
       ]);
       if(!customer||!account)return json({error:"The selected customer room or portal account could not be found."},404);
       const target=await env.DB.prepare("SELECT data_json FROM records WHERE id=? AND collection='clients'").bind(customerId).first();
