@@ -2,18 +2,25 @@ const escapeHtml=value=>String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;"
 const safeImage=(value,base)=>{try{const candidate=new URL(String(value||""),base);return ["https:","http:"].includes(candidate.protocol)?candidate.href:""}catch{return ""}};
 async function loadJson(url,path){const response=await fetch(new URL(path,url.origin),{headers:{"accept":"application/json"}});if(!response.ok)throw new Error("Share content unavailable");return response.json();}
 function responseHtml({title,description,pageUrl,previewUrl,image,alternateImages=[],type="website"}){
- const t=escapeHtml(title),d=escapeHtml(description),p=escapeHtml(pageUrl),u=escapeHtml(previewUrl),i=escapeHtml(image);
- const imageCandidates=[...new Set([image,...alternateImages].filter(Boolean))].map(escapeHtml);
- const imageTags=imageCandidates.map((candidate,index)=>'<meta property="og:image" content="'+candidate+'"><meta property="og:image:secure_url" content="'+candidate+'"><meta property="og:image:alt" content="'+t+'">'+(index===0?'<meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1024"><meta property="og:image:height" content="576">':'')).join("");
+ const t=escapeHtml(title),d=escapeHtml(description),p=escapeHtml(pageUrl),u=escapeHtml(previewUrl);
+ const imageCandidates=[...new Set([image,...alternateImages].filter(Boolean))];
+ const imageTags=imageCandidates.map(candidate=>{const src=escapeHtml(candidate);return '<meta property="og:image" content="'+src+'"><meta property="og:image:secure_url" content="'+src+'"><meta property="og:image:alt" content="'+t+'">';}).join("");
+ const primary=imageCandidates[0]?escapeHtml(imageCandidates[0]):"";
  const html='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+
  '<title>'+t+'</title><meta name="description" content="'+d+'"><link rel="canonical" href="'+p+'">'+
  '<meta property="og:type" content="'+type+'"><meta property="og:site_name" content="AEmet Systems"><meta property="og:title" content="'+t+'"><meta property="og:description" content="'+d+'"><meta property="og:url" content="'+u+'">'+
- (i?'<meta property="og:image:url" content="'+i+'">'+imageTags+'<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="'+i+'"><meta name="twitter:image:alt" content="'+t+'">' : '')+
+ imageTags+(primary?'<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="'+primary+'"><meta name="twitter:image:alt" content="'+t+'">':'')+
  '<meta name="twitter:title" content="'+t+'"><meta name="twitter:description" content="'+d+'"><meta http-equiv="refresh" content="0;url='+p+'"></head><body><p>Opening '+t+'… <a href="'+p+'">Continue to AEmet Systems</a></p><script>location.replace('+JSON.stringify(pageUrl)+')</script></body></html>';
- return new Response(html,{headers:{"content-type":"text/html; charset=utf-8","cache-control":"public, max-age=300","x-content-type-options":"nosniff"}});
+ return new Response(html,{headers:{"content-type":"text/html; charset=utf-8","cache-control":"public, max-age=60, s-maxage=300","x-content-type-options":"nosniff"}});
+}
+function shareVersion(service){
+ const source=[service?.image||"",...(Array.isArray(service?.gallery)?service.gallery:[])].join("|");
+ let hash=2166136261;
+ for(let i=0;i<source.length;i++){hash^=source.charCodeAt(i);hash=Math.imul(hash,16777619);}
+ return (hash>>>0).toString(36);
 }
 export async function onRequest({request,params}){
- if(request.method!=="GET")return new Response("Method not allowed",{status:405});
+ if(request.method!=="GET"&&request.method!=="HEAD")return new Response("Method not allowed",{status:405});
  const raw=params.path,parts=(Array.isArray(raw)?raw:String(raw||"").split("/")).filter(Boolean),url=new URL(request.url);
  if(!parts.length)return new Response("Share page not found",{status:404});
  try{
@@ -22,7 +29,7 @@ export async function onRequest({request,params}){
    const data=await loadJson(url,"/articles.json"),article=(data.articles||[]).find(item=>item&&item.id===id&&item.published!==false);
    if(!article)return new Response("Article not found",{status:404});
    const title=String(article.title||"AEmet Systems Article"),description=String(article.share_caption||article.excerpt||"Read practical insights from AEmet Systems."),pageUrl=new URL("/article.html?id="+encodeURIComponent(id),url.origin).href,image=safeImage(article.image,url.origin);
-   return responseHtml({title,description,pageUrl,previewUrl:url.href,image,type:"article"});
+   return responseHtml({title,description,pageUrl,previewUrl:url.href,image,alternateImages:[],type:"article"});
   }
   const id=parts[0];if(parts.length!==1)return new Response("Service not found",{status:404});
   const data=await loadJson(url,"/data.json"),service=(data.services||[]).find(item=>item&&item.id===id&&item.published!==false);
@@ -37,7 +44,9 @@ export async function onRequest({request,params}){
    "social-media":"Stop posting just to stay visible. Get a planned content strategy, daily branded posts, community management, ad-campaign setup and a monthly performance report across Facebook, Instagram and TikTok. From ZMW 350/month. Let AEmet handle your consistency.",
    "seo":"Be easier to find when customers search Google. Get keyword research, on-page optimisation, Google Business Profile support, local SEO and performance tracking with a monthly report. From ZMW 250. Let's help the right customers find you."
   };
-  const title=String(service.title+" | AEmet Systems"),description=String(service.share_caption||offers[id]||service.seo_description||service.description||"Explore this AEmet Systems service."),pageUrl=new URL("/service.html?id="+encodeURIComponent(id),url.origin).href,image=new URL("/share-images/"+encodeURIComponent(id)+".jpg",url.origin).href,alternateImages=[new URL("/share-image/"+encodeURIComponent(id),url.origin).href];
-  return responseHtml({title,description,pageUrl,previewUrl:url.href,image,alternateImages,type:"website"});
+  const title=String(service.title+" | AEmet Systems"),description=String(service.share_caption||offers[id]||service.seo_description||service.description||"Explore this AEmet Systems service."),pageUrl=new URL("/service.html?id="+encodeURIComponent(id),url.origin).href;
+  const version=shareVersion(service),image=new URL("/share-image/"+encodeURIComponent(id)+"?v="+version,url.origin).href;
+  const fallbacks=[new URL("/share-images/"+encodeURIComponent(id)+".jpg",url.origin).href,safeImage(service.image,url.origin),...(Array.isArray(service.gallery)?service.gallery.map(item=>safeImage(item,url.origin)).filter(Boolean):[])];
+  return responseHtml({title,description,pageUrl,previewUrl:url.href,image,alternateImages:fallbacks,type:"website"});
  }catch{return new Response("Share information is temporarily unavailable.",{status:503,headers:{"cache-control":"no-store"}});}
 }
