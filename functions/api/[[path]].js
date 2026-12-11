@@ -721,14 +721,19 @@ async function api(context){
       const [customerRows,accountRows,activityRows]=await Promise.all([
         env.DB.prepare("SELECT id,title,status,data_json,customer_id,created_at,updated_at FROM records WHERE collection='clients' ORDER BY updated_at DESC").all(),
         env.DB.prepare("SELECT id,full_name,email,phone,customer_id,status,created_at,last_login_at FROM client_accounts ORDER BY created_at DESC").all(),
-        env.DB.prepare("SELECT id,collection,title,status,data_json,customer_id,created_at,updated_at FROM records WHERE collection<>'clients' AND (customer_id<>'' OR collection IN ('leads','documents','income','projects') OR COALESCE(json_extract(CASE WHEN json_valid(data_json) THEN data_json ELSE '{}' END,'$.email'),'')<>'' OR COALESCE(json_extract(CASE WHEN json_valid(data_json) THEN data_json ELSE '{}' END,'$.phone'),'')<>'' OR COALESCE(json_extract(CASE WHEN json_valid(data_json) THEN data_json ELSE '{}' END,'$.mobile'),'')<>'') ORDER BY updated_at DESC").all()
+        env.DB.prepare("SELECT id,collection,title,status,data_json,customer_id,created_at,updated_at FROM records WHERE collection<>'clients' AND (customer_id<>'' OR collection IN ('leads','documents','income','projects') OR COALESCE(json_extract(CASE WHEN json_valid(data_json) THEN data_json ELSE '{}' END,'$.email'),'')<>'' OR COALESCE(json_extract(CASE WHEN json_valid(data_json) THEN data_json ELSE '{}' END,'$.phone'),'')<>'' OR COALESCE(json_extract(CASE WHEN json_valid(data_json) THEN data_json ELSE '{}' END,'$.mobile'),'')<>'' OR COALESCE(json_extract(CASE WHEN json_valid(data_json) THEN data_json ELSE '{}' END,'$.client_email'),'')<>'' OR COALESCE(json_extract(CASE WHEN json_valid(data_json) THEN data_json ELSE '{}' END,'$.customer_email'),'')<>'' OR COALESCE(json_extract(CASE WHEN json_valid(data_json) THEN data_json ELSE '{}' END,'$.contact_email'),'')<>'' OR COALESCE(json_extract(CASE WHEN json_valid(data_json) THEN data_json ELSE '{}' END,'$.client_phone'),'')<>'' OR COALESCE(json_extract(CASE WHEN json_valid(data_json) THEN data_json ELSE '{}' END,'$.customer_phone'),'')<>'' OR COALESCE(json_extract(CASE WHEN json_valid(data_json) THEN data_json ELSE '{}' END,'$.contact_phone'),'')<>'') ORDER BY updated_at DESC").all()
       ]);
       const rooms=customerRows.results||[],accounts=accountRows.results||[],activities=activityRows.results||[];
       const roomData=r=>parse(r.data_json,{}),emailKey=v=>customerEmailKey(v),phoneKey=v=>customerPhoneKey(v);
-      const identityOf=(d)=>({name:safeText(d.name||d.full_name||d.client_name||d.customer_name||d.customer,140),business:safeText(d.business||d.company,180),email:safeText(d.email,180),phone:safeText(d.phone||d.mobile,60)});
+      const identityOf=(d)=>({name:safeText(d.name||d.full_name||d.client_name||d.customer_name||d.customer||d.contact_name||d.billing_name,140),business:safeText(d.business||d.company,180),email:safeText(d.email||d.client_email||d.customer_email||d.contact_email||d.billing_email,180),phone:safeText(d.phone||d.mobile||d.client_phone||d.customer_phone||d.contact_phone||d.billing_phone||d.client_mobile,60)});
       const findRoom=(identity)=>{
         const em=emailKey(identity.email),ph=phoneKey(identity.phone);
-        if(!em&&!ph)return null;
+        if(!em&&!ph){
+          const nk=String(identity.name||"").trim().toLowerCase();
+          if(!nk)return null;
+          const byName=rooms.filter(r=>String(roomData(r).name||r.title||"").trim().toLowerCase()===nk);
+          return byName.length===1?byName[0]:null;
+        }
         const byEmail=em?rooms.filter(r=>emailKey(roomData(r).email)===em):[];
         const byPhone=ph?rooms.filter(r=>phoneKey(roomData(r).phone)===ph):[];
         if(byEmail.length>1||byPhone.length>1)return null;
@@ -758,7 +763,7 @@ async function api(context){
       };
       for(const account of accounts){
         const identity=identityOf({name:account.full_name,email:account.email,phone:account.phone});
-        let room=rooms.find(r=>r.id===account.customer_id&&((!identity.email&&!identity.phone)||findRoom(identity)?.id===r.id));
+        let room=rooms.find(r=>r.id===account.customer_id);
         if(!room)room=findRoom(identity);
         if(!room)room=createRoom(identity,"Portal registration",account.created_at,{portal_account_id:account.id,...(hasAmbiguousMatch(identity)?{identity_review_required:true}:{})});
         if(account.customer_id!==room.id)pending.push(env.DB.prepare("UPDATE client_accounts SET customer_id=?,updated_at=? WHERE id=?").bind(room.id,now(),account.id));
@@ -772,8 +777,8 @@ async function api(context){
           if(emailConflict&&phoneConflict)room=null;
         }
         if(!room)room=findRoom(identity);
-        if(!room&&(identity.name||record.collection==="leads")&&(identity.email||identity.phone||record.collection==="leads")){
-          room=createRoom(identity,d.source|| (record.collection==="leads"?"Website enquiry":record.collection),record.created_at,{source_record_id:record.id,...(d.identity_review_required||hasAmbiguousMatch(identity)?{identity_review_required:true}:{})});
+        if(!room&&(identity.name||record.collection==="leads")&&(identity.email||identity.phone||["leads","documents","income","projects","customer_services","activities"].includes(record.collection))){
+          room=createRoom(identity,d.source|| (record.collection==="leads"?"Website enquiry":record.collection),record.created_at,{source_record_id:record.id,...(d.identity_review_required||hasAmbiguousMatch(identity)||(!identity.email&&!identity.phone)?{identity_review_required:true}:{})});
         }
         if(room)setRecordRoom(record,room);
       }
