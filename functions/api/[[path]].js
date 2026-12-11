@@ -664,13 +664,26 @@ async function api(context){
       }
       for(let i=0;i<pending.length;i+=100)await env.DB.batch(pending.slice(i,i+100));
       const leadRows=activities.filter(r=>r.collection==="leads").map(r=>({...r,data:parse(r.data_json)}));
+      const quotationRows=activities.filter(r=>r.collection==="documents"&&parse(r.data_json,{}).type==="quotation");
+      const paymentRows=activities.filter(r=>r.collection==="income");
+      const paidByQuotation=new Map();
+      for(const payment of paymentRows){const pd=parse(payment.data_json,{}),qid=safeText(pd.quotation_id,100);if(qid)paidByQuotation.set(qid,(paidByQuotation.get(qid)||0)+Math.max(0,Number(pd.amount)||0));}
+      const quoteValue=q=>Math.max(0,Number(parse(q.data_json,{}).total)||0);
+      const quoteStage=q=>safeText(parse(q.data_json,{}).status||q.status||"draft",40).toLowerCase();
+      const totalPaid=paymentRows.reduce((n,p)=>n+Math.max(0,Number(parse(p.data_json,{}).amount)||0),0);
+      const totalValue=quotationRows.filter(q=>quoteStage(q)==="accepted").reduce((n,q)=>n+quoteValue(q),0);
+      const outstanding=quotationRows.filter(q=>["sent","accepted"].includes(quoteStage(q))).reduce((n,q)=>n+Math.max(0,quoteValue(q)-(paidByQuotation.get(q.id)||0)),0);
+      const [requestCount,websiteCount,portalProjectCount]=await Promise.all([
+        env.DB.prepare("SELECT COUNT(*) AS total FROM client_requests").first(),
+        env.DB.prepare("SELECT COUNT(*) AS total FROM client_sites").first(),
+        env.DB.prepare("SELECT COUNT(*) AS total FROM client_service_pages").first()
+      ]);
       const summary={
-        customers:rooms.length,
-        portalAccounts:accounts.length,
-        enquiries:leadRows.length,
-        quotations:activities.filter(r=>r.collection==="documents"&&parse(r.data_json,{}).type==="quotation").length,
-        payments:activities.filter(r=>r.collection==="income").length,
-        projects:activities.filter(r=>r.collection==="projects").length
+        customers:rooms.length,portalAccounts:accounts.length,enquiries:leadRows.length,
+        quotations:quotationRows.length,payments:paymentRows.length,
+        totalValue,totalPaid,outstanding,
+        projects:activities.filter(r=>r.collection==="projects").length+Number(portalProjectCount?.total||0),
+        requests:Number(requestCount?.total||0),websites:Number(websiteCount?.total||0)
       };
       return json({customers:rooms.map(r=>({...r,data:roomData(r)})),portalAccounts:accounts,leads:leadRows,summary});
     }
