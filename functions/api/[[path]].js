@@ -647,7 +647,7 @@ async function api(context){
       const customer=await env.DB.prepare("SELECT id,title,status,data_json,customer_id,created_at,updated_at FROM records WHERE id=? AND collection='clients'").bind(customerId).first();
       if(!customer)return json({error:"Customer room not found."},404);
       const [records,allAccounts]=await Promise.all([
-        env.DB.prepare("SELECT id,collection,title,status,data_json,customer_id,created_at,updated_at FROM records WHERE customer_id=? AND collection<>'clients' ORDER BY updated_at DESC").bind(customerId).all(),
+        env.DB.prepare("SELECT id,collection,title,status,data_json,customer_id,created_at,updated_at FROM records WHERE collection<>'clients' AND (customer_id=? OR (COALESCE(customer_id,'')='' AND COALESCE(json_extract(CASE WHEN json_valid(data_json) THEN data_json ELSE '{}' END,'$.customer_id'),'')=?)) ORDER BY updated_at DESC").bind(customerId,customerId).all(),
         env.DB.prepare("SELECT id,full_name,email,phone,status,avatar_url,created_at,last_login_at,(SELECT COUNT(*) FROM client_requests r WHERE r.client_id=client_accounts.id) AS request_count,(SELECT COUNT(*) FROM client_service_pages p WHERE p.client_id=client_accounts.id) AS project_count FROM client_accounts WHERE customer_id=? ORDER BY created_at DESC").bind(customerId).all()
       ]);
       const customerData=parse(customer.data_json,{}),accounts=allAccounts.results||[];
