@@ -51,7 +51,7 @@ function closeCustomerRoom(){
 async function openCustomerRoom(customerId){
  const customer=clients.find(c=>c.id===customerId);if(!customer)return;
  if(!customerDirectoryState){customerDirectoryState={html:root.innerHTML,scrollY:window.scrollY,search:$("customerSearch")?.value||"",filter:$("customerSourceFilter")?.value||"all"};}
- root.innerHTML='<div class="sales-room-page"><div class="sales-room-loading"><button class="sales-btn alt" data-room-back>← Back to all customers</button><div class="sales-empty">Loading the complete customer workspace…</div></div></div>';
+ root.innerHTML='<div class="sales-room-page"><div id="customerRoomContent"><div class="sales-room-loading"><button class="sales-btn alt" data-room-back>← Back to all customers</button><div class="sales-empty">Loading the complete customer workspace…</div></div></div></div>';
  root.scrollIntoView({block:"start",behavior:"instant"});
  try{
   const room=await api("client-admin/customers/"+encodeURIComponent(customerId)+"/room"),d=room.customer.data||{},records=room.records||[],requests=room.requests||[],sites=room.sites||[],projects=room.projects||[],accounts=room.portalAccounts||[];
