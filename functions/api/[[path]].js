@@ -591,7 +591,7 @@ async function api(context){
       if(pd.service_id)return json({error:"This payment is already allocated to a service."},409);
       if(sd.service_status==="cancelled")return json({error:"Choose an active service. Cancelled services cannot receive allocations."},409);
       const amount=Math.max(0,Number(pd.amount)||0);
-      const updated=await env.DB.prepare("UPDATE records SET data_json=json_set(data_json,'$.service_id',?),updated_at=? WHERE id=? AND collection='income' AND customer_id=? AND COALESCE(json_extract(data_json,'$.service_id'),'')='' AND ? <= (SELECT CAST(COALESCE(json_extract(s.data_json,'$.total'),0) AS REAL)-COALESCE((SELECT SUM(CAST(COALESCE(json_extract(p.data_json,'$.amount'),0) AS REAL)) FROM records p WHERE p.collection='income' AND p.customer_id=? AND json_extract(p.data_json,'$.service_id')=?),0)+0.000001 FROM records s WHERE s.id=? AND s.collection='customer_services' AND s.customer_id=? AND COALESCE(json_extract(s.data_json,'$.service_status'),'active')<>'cancelled')").bind(serviceId,now(),paymentId,customerId,amount,customerId,serviceId,serviceId,customerId).run();
+      const updated=await env.DB.prepare("UPDATE records SET data_json=json_set(data_json,'$.service_id',?),updated_at=? WHERE id=? AND collection='income' AND customer_id=? AND COALESCE(json_extract(data_json,'$.service_id'),'')='' AND ? <= (SELECT CAST(COALESCE(json_extract(s.data_json,'$.total'),0) AS REAL)-COALESCE((SELECT SUM(CAST(COALESCE(json_extract(p.data_json,'$.amount'),0) AS REAL)) FROM records p WHERE p.collection='income' AND p.customer_id=? AND json_extract(p.data_json,'$.service_id')=?),0)+0.000001 FROM records s WHERE s.id=? AND s.collection='customer_services' AND s.customer_id=? AND COALESCE(json_extract(s.data_json,'$.service_status'),'active')='active')").bind(serviceId,now(),paymentId,customerId,amount,customerId,serviceId,serviceId,customerId).run();
       if(Number(updated.meta?.changes||0)!==1)return json({error:"This payment could not be allocated. The service may have changed or the remaining balance is too small."},409);
       await audit(env.DB,staff.email,"customer.service.payment.allocate","income",paymentId,"Allocated existing payment to service "+serviceId);
       return json({ok:true});
@@ -606,7 +606,7 @@ async function api(context){
         env.DB.prepare("SELECT data_json FROM records WHERE collection='income' AND customer_id=?").bind(customerId).all()
       ]);
       if(!customer||!service)return json({error:"Customer or service record not found."},404);
-      const sd=parse(service.data_json,{});if(sd.service_status==="cancelled")return json({error:"A cancelled service cannot receive a payment."},409);
+      const sd=parse(service.data_json,{});if(["cancelled","deleted"].includes(sd.service_status))return json({error:"A cancelled or deleted service cannot receive a payment."},409);
       const paid=(paymentRows.results||[]).reduce((n,r)=>{const d=parse(r.data_json,{});return d.service_id===serviceId?n+Math.max(0,Number(d.amount)||0):n;},0);
       const balance=Math.max(0,Number(sd.total||0)-paid);
       if(amount>balance+0.009)return json({error:"Payment exceeds this service's remaining balance of ZMW "+balance.toFixed(2)+"."},400);
@@ -623,6 +623,7 @@ async function api(context){
       const serviceId=customerServiceMatch[1],input=await request.json().catch(()=>({})),service=await env.DB.prepare("SELECT id,title,status,data_json,customer_id FROM records WHERE id=? AND collection='customer_services'").bind(serviceId).first();
       if(!service)return json({error:"Customer service not found."},404);
       const data=parse(service.data_json,{}),next=input.status==="cancelled"?"cancelled":input.status==="active"?"active":"";
+      if(data.service_status==="deleted")return json({error:"A deleted service cannot be changed."},409);
       if(!next)return json({error:"Choose Active or Cancelled. Paid and unpaid states are calculated from payment transactions."},400);
       data.service_status=next;data.status=next;const stamp=now();
       await env.DB.prepare("UPDATE records SET status=?,data_json=?,updated_at=? WHERE id=? AND collection='customer_services'").bind(next,JSON.stringify(data),stamp,serviceId).run();
