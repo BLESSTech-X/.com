@@ -623,30 +623,32 @@
       "category": "marketing"
     },
     {
-      "badge": "",
-      "price": "",
+      "badge": "30-Day Live Training",
+      "price": "Contact for pricing",
       "sort_order": 99,
       "featured": true,
       "published": true,
-      "best_for": "",
+      "best_for": "Entrepreneurs, small businesses and anyone ready to start selling online",
       "gallery": [
         "https://aemetsys.pages.dev/uploads/1000354372-e4a1c582.jpg",
         "https://aemetsys.pages.dev/uploads/1000354378-345ccbd4.jpg",
         "https://aemetsys.pages.dev/uploads/1000354402-19628bb1.jpg"
       ],
       "delivery_time": "30 Days",
-      "title": "Selling Online Master Class ",
+      "title": "Selling Online Master Class",
       "long_description": " SELL ONLINE. GET PAID. 💻💰\n\n You don't need a shop to start making money.\n You just need a product, a phone, and the right strategy.\n\n> Join the AEmet SYSTEMS Online Selling Master Class  LIVE 30-Day Program.\n\nYou will learn:\n> ✅ How to find a product that sells\n> ✅ How to create your store\n> ✅ How to market online\n> ✅ How to get orders\n> ✅ How to get paid fast\n\nWork From Anywhere. No Shop Needed. Low Startup Cost. Earn Daily.",
       "id": "selling-online-master-class",
       "image": "https://aemetsys.pages.dev/uploads/1000354359-bc00a288.jpg",
-      "description": "AEmet SYSTEMS Online Selling Master Class teaches you to sell online and get paid fast with just your phone. SELL ONLINE.GET PAID",
+      "description": "A practical 30-day live programme that teaches you how to choose products, set up your online selling presence, attract customers, manage orders and receive payments using your phone.",
       "features": [
         "SELL ONLINE",
         "NATION WIDE",
         "MAKE MONEY"
       ],
       "demo_links": [],
-      "category": "web"
+      "category": "marketing",
+      "share_caption": "Turn your phone into a selling tool. Learn how to choose products, set up your online presence, attract customers, manage orders and get paid in this practical 30-day live programme.",
+      "seo_description": "Learn how to sell online in Zambia with AEmet Systems' practical 30-day live online selling master class."
     }
   ],
   "stats": [
