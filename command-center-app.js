@@ -98,7 +98,7 @@ function fieldControl(key,value,path,full=false){
   amount.type="number";amount.min="0";amount.step=".01";amount.placeholder="e.g. 500";amount.value=amountMatch?amountMatch[0].replace(/,/g,""):"";
   const period=document.createElement("select"),periods=[["once","One-time / fixed price"],["hour","Per hour"],["day","Per day"],["week","Per week"],["month","Per month"],["year","Per year"]];
   period.innerHTML=periods.map(([v,t])=>'<option value="'+v+'">'+t+'</option>').join("");
-  const detected=raw.match(/per\\s+(hour|day|week|month|year)/i);period.value=detected?detected[1].toLowerCase():"once";
+  const detected=raw.match(/per\s+(hour|day|week|month|year)/i);period.value=detected?detected[1].toLowerCase():"once";
   const hint=document.createElement("small");hint.textContent="Set the amount and choose how often it is charged. Leave the amount empty for Contact for pricing.";
   const update=()=>{const n=Number(amount.value),unit=period.value;item.price=amount.value!==""&&Number.isFinite(n)&&n>=0?"ZMW "+n.toLocaleString("en-US",{maximumFractionDigits:2})+(unit==="once"?"":" / "+unit):"Contact for pricing";setDirty();};
   amount.addEventListener("input",update);period.addEventListener("change",update);
