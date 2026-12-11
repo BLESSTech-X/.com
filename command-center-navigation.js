@@ -25,7 +25,7 @@
  function openView(id){
   const panel=$("#view-"+id);
   if(!panel)return false;
-  try{localStorage.setItem("aemet-command-centre-view",id);}catch(e){}
+  try{localStorage.setItem("aemet-command-centre-view",id);}catch(e){}if(id!=="clients"){try{localStorage.removeItem("aemet-customer-room-state");}catch(e){}}
   try{if(typeof window.__aemetShowView==="function")window.__aemetShowView(id);}catch(error){console.warn("Command Centre view renderer fallback:",error);}
   $$(".view").forEach(node=>node.classList.toggle("active",node===panel));
   $$("[data-view]").forEach(node=>node.classList.toggle("active",node.dataset.view===id));
