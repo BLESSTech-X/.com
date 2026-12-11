@@ -786,7 +786,7 @@ async function api(context){
       const canonicalId="cli_ca6d12aed405418b",duplicateId="cli_3790eb1f52fe46ea";
       const canonical=rooms.find(r=>r.id===canonicalId),duplicate=rooms.find(r=>r.id===duplicateId);
       if(canonical&&duplicate&&!roomData(duplicate).merged_into){
-        for(const record of activities.filter(r=>r.customer_id===duplicateId)){
+        for(const record of activities.filter(r=>r.customer_id===duplicateId||(!r.customer_id&&parse(r.data_json,{}).customer_id===duplicateId))){
           const data=parse(record.data_json,{});data.customer_id=canonicalId;
           record.customer_id=canonicalId;record.data_json=JSON.stringify(data);
           pending.push(env.DB.prepare("UPDATE records SET customer_id=?,data_json=?,updated_at=? WHERE id=? AND collection=?").bind(canonicalId,record.data_json,now(),record.id,record.collection));
