@@ -146,6 +146,8 @@ Apply the customer portal schema to the existing remote D1 database before using
 ```bash
 npx wrangler d1 execute aemet-command-centre --remote --file=migrations/0002_client_portal.sql
 npx wrangler d1 execute aemet-command-centre --remote --file=migrations/0003_client_workspace_enhancements.sql
+npx wrangler d1 execute aemet-command-centre --remote --file=migrations/0004_client_service_workspaces.sql
+npx wrangler d1 execute aemet-command-centre --remote --file=migrations/0006_client_notifications.sql
 ```
 
 No additional Cloudflare secrets are required beyond the existing `AUTH_SECRET` and D1 binding `DB`. Email notifications for client requests and newly assigned websites can be enabled by configuring the existing Brevo settings documented above. Client workspace enhancements add profile photos, service enquiries with service-image previews, and two-way request conversations. Staff can reply in Client Management or contact customers by WhatsApp/email. Customer email ownership verification and self-service password reset are not enabled in this first release; customers can change their password after signing in, or contact AEmet for account recovery.
@@ -168,7 +170,7 @@ Before relying on automatic follow-up tasks in production, confirm that the sche
 
 ## 13. Unified customer identity and customer rooms
 
-The customer directory uses one canonical CRM customer ID for each customer room. The `clients` collection remains the customer profile source; quotations, payments, leads and other records can reference the same `customer_id`. A portal login remains a separate authentication account, but `client_accounts.customer_id` links it to the matching customer room after staff verification.
+The customer directory uses one canonical CRM customer ID for each customer room. The `clients` collection remains the customer profile source; quotations, payments, leads and other records reference the same `customer_id`. A portal login remains a separate authentication account, but `client_accounts.customer_id` links it to the matching customer room after staff verification. Open a customer card in Sales & Leads → Customers to see its quotations, payments, enquiries, client requests, assigned projects and websites. New quotations and payments started inside that room inherit its customer ID. New public enquiries create or reuse a room when there is one unambiguous exact email/normalized-phone match; ambiguous matches remain flagged for staff review. Older unlinked records appear in the Unassigned activity review list and must be attached manually.
 
 Apply the new identity migration to the same remote D1 database after the existing Command Centre and client portal migrations:
 
