@@ -38,6 +38,16 @@ body{background:#f5f8fc;color:#152a42;font-family:'DM Sans',sans-serif}.service-
 body.service-lightbox-open{overflow:hidden}
 @media(max-width:850px){.service-hero-image{min-height:0;max-height:none;aspect-ratio:16/9}.service-hero-image img{max-height:none}}
 @media(max-width:560px){.service-lightbox{padding:58px 12px 32px}.service-lightbox-prev{left:8px}.service-lightbox-next{right:8px}.service-lightbox figure img{max-height:calc(100vh - 125px)}.service-gallery-item{padding:5px}.service-gallery-item span{font-size:.6rem;padding:5px 7px}}
+
+/* Keep the gallery neatly inside its content panel at every screen size. */
+.service-columns>*,
+.service-panel-modern,
+.service-gallery-modern{min-width:0;max-width:100%;box-sizing:border-box}
+.service-gallery-modern{width:100%;grid-template-columns:repeat(3,minmax(0,1fr));justify-content:center;justify-items:stretch;gap:14px;margin-inline:auto}
+.service-gallery-item{width:100%;max-width:100%;min-width:0;min-height:0;aspect-ratio:1/1;box-sizing:border-box}
+.service-gallery-item img{min-width:0;max-width:100%}
+@media(max-width:560px){.service-gallery-modern{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+
 </style></head><body>
 <main class="service-shell"><div id="servicePageContent"><div class="service-loading"><i class="fa-solid fa-spinner fa-spin"></i> Loading AEmet services…</div></div><footer style="padding:25px 2px 12px;border-top:1px solid #e2eaf2;color:#8291a2;font-size:.77rem;margin-top:22px">© <span id="serviceYear"></span> AEmet Systems · Digital solutions for businesses and entrepreneurs.</footer></main>
 <script src="/service-page.js?v=20261210-3"></script><script src="/site-navigation.js?v=20261210-4" defer></script></body></html>
