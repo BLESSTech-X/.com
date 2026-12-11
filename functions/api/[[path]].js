@@ -579,11 +579,12 @@ async function api(context){
       const customerId=customerRoomMatch[1];
       const customer=await env.DB.prepare("SELECT id,title,status,data_json,customer_id,created_at,updated_at FROM records WHERE id=? AND collection='clients'").bind(customerId).first();
       if(!customer)return json({error:"Customer room not found."},404);
-      const [records,accounts]=await Promise.all([
+      const [records,allAccounts]=await Promise.all([
         env.DB.prepare("SELECT id,collection,title,status,data_json,customer_id,created_at,updated_at FROM records WHERE customer_id=? AND collection<>'clients' ORDER BY updated_at DESC LIMIT 1000").bind(customerId).all(),
         env.DB.prepare("SELECT id,full_name,email,phone,status,avatar_url,created_at,last_login_at FROM client_accounts WHERE customer_id=? ORDER BY created_at DESC").bind(customerId).all()
       ]);
-      const accountIds=(accounts.results||[]).map(a=>a.id);
+      const customerData=parse(customer.data_json,{}),accounts=(allAccounts.results||[]).filter(a=>(!!customerEmailKey(a.email)&&customerEmailKey(a.email)===customerEmailKey(customerData.email))||(!!customerPhoneKey(a.phone)&&customerPhoneKey(a.phone)===customerPhoneKey(customerData.phone)));
+      const accountIds=accounts.map(a=>a.id);
       const requests=accountIds.length?(await env.DB.prepare("SELECT r.id,r.client_id,r.subject,r.message,r.request_type,r.service_name,r.service_image,r.status,r.created_at,r.updated_at FROM client_requests r WHERE r.client_id IN ("+accountIds.map(()=>"?").join(",")+") ORDER BY r.updated_at DESC LIMIT 300").bind(...accountIds).all()).results||[]:[];
       const sites=accountIds.length?(await env.DB.prepare("SELECT s.id,s.client_id,s.name,s.url,s.status,s.description,s.preview_image,s.created_at,s.updated_at FROM client_sites s WHERE s.client_id IN ("+accountIds.map(()=>"?").join(",")+") ORDER BY s.updated_at DESC").bind(...accountIds).all()).results||[]:[];
       const projects=accountIds.length?(await env.DB.prepare("SELECT p.id,p.client_id,p.title,p.description,p.status,p.created_at,p.updated_at FROM client_service_pages p WHERE p.client_id IN ("+accountIds.map(()=>"?").join(",")+") ORDER BY p.updated_at DESC").bind(...accountIds).all()).results||[]:[];
@@ -658,7 +659,9 @@ async function api(context){
         env.DB.prepare("SELECT id,full_name,customer_id FROM client_accounts WHERE id=?").bind(accountId).first()
       ]);
       if(!customer||!account)return json({error:"The selected customer room or portal account could not be found."},404);
-      if(account.customer_id&&account.customer_id!==customerId)return json({error:"This portal account is already linked to another customer room. Resolve that link before changing it."},409);
+      const target=await env.DB.prepare("SELECT data_json FROM records WHERE id=? AND collection='clients'").bind(customerId).first();
+      const targetData=parse(target?.data_json,{}),emailMatch=!!customerEmailKey(account.email)&&customerEmailKey(account.email)===customerEmailKey(targetData.email),phoneMatch=!!customerPhoneKey(account.phone)&&customerPhoneKey(account.phone)===customerPhoneKey(targetData.phone);
+      if(!emailMatch&&!phoneMatch)return json({error:"This portal account does not match the selected customer email or phone. Keep it as a separate customer identity."},409);
       await env.DB.prepare("UPDATE client_accounts SET customer_id=?,updated_at=? WHERE id=?").bind(customerId,now(),accountId).run();
       await audit(env.DB,staff.email,"customer.portal_link","client_accounts",accountId,"Linked portal account to customer room "+customerId);
       return json({ok:true,customerId,portalAccountId:accountId});
