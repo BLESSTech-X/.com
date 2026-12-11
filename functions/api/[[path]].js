@@ -1,7 +1,7 @@
 import { signSession,verifySession,hashPassword,verifyPassword,json,cookie,clearCookie,id,audit } from "../_lib/security.js";
 
 const ADMIN_EMAIL="singbless89@gmail.com";
-const COLLECTIONS=new Set(["leads","clients","projects","documents","tasks","campaigns","expenses","income","automations","social_posts","notes","activities","reviews"]);
+const COLLECTIONS=new Set(["leads","clients","projects","documents","tasks","campaigns","expenses","income","automations","social_posts","notes","activities","reviews","customer_services"]);
 const now=()=>new Date().toISOString();
 const safeText=(v,max=500)=>String(v??"").trim().slice(0,max);
 const customerEmailKey=v=>String(v||"").trim().toLowerCase();
@@ -578,6 +578,50 @@ async function api(context){
       await audit(env.DB,staff.email,"client.deliverable.publish","client_deliverables",did,"Published "+title+" to "+page.title);
       return json({ok:true,item:{id:did,service_page_id:pageId,title,description,link_url:linkUrl,file_url:fileUrl,kind,created_at:stamp,updated_at:stamp}},201);
     }
+    const servicePaymentMatch=route.match(/^client-admin\/customers\/([^/]+)\/service-payments$/);
+    if(servicePaymentMatch&&method==="POST"){
+      const customerId=servicePaymentMatch[1],input=await request.json().catch(()=>({})),serviceId=safeText(input.serviceId,140),amount=Number(input.amount);
+      if(!serviceId||!Number.isFinite(amount)||amount<=0)return json({error:"Choose a service and enter a payment amount greater than zero."},400);
+      const [customer,service,paymentRows]=await Promise.all([
+        env.DB.prepare("SELECT id,title,data_json FROM records WHERE id=? AND collection='clients'").bind(customerId).first(),
+        env.DB.prepare("SELECT id,title,status,data_json FROM records WHERE id=? AND collection='customer_services' AND customer_id=?").bind(serviceId,customerId).first(),
+        env.DB.prepare("SELECT data_json FROM records WHERE collection='income' AND customer_id=?").bind(customerId).all()
+      ]);
+      if(!customer||!service)return json({error:"Customer or service record not found."},404);
+      const sd=parse(service.data_json,{});if(sd.service_status==="cancelled")return json({error:"A cancelled service cannot receive a payment."},409);
+      const paid=(paymentRows.results||[]).reduce((n,r)=>{const d=parse(r.data_json,{});return d.service_id===serviceId?n+Math.max(0,Number(d.amount)||0):n;},0);
+      const balance=Math.max(0,Number(sd.total||0)-paid);
+      if(amount>balance+0.009)return json({error:"Payment exceeds this service's remaining balance of ZMW "+balance.toFixed(2)+"."},400);
+      const cd=parse(customer.data_json,{}),pid=id("inc"),stamp=now(),paymentData={type:"payment",customer_id:customerId,service_id:serviceId,quotation_id:sd.quotation_id||"",quotation_number:sd.quotation_number||"",client_name:cd.name||customer.title,email:cd.email||"",phone:cd.phone||"",service_name:sd.service_name||service.title,amount,currency:"ZMW",payment_date:safeText(input.paymentDate,30)||stamp.slice(0,10),method:safeText(input.method,60)||"Other",reference:safeText(input.reference,140),notes:safeText(input.notes,2000)};
+      const title="Payment · "+paymentData.client_name;
+      await env.DB.batch([
+        env.DB.prepare("INSERT INTO records(id,collection,title,status,data_json,customer_id,created_at,updated_at) VALUES(?,'income',?,'recorded',?,?,?,?)").bind(pid,title,JSON.stringify(paymentData),customerId,stamp,stamp),
+        env.DB.prepare("UPDATE records SET updated_at=? WHERE id=? AND collection='customer_services' AND customer_id=?").bind(stamp,serviceId,customerId)
+      ]);
+      await audit(env.DB,staff.email,"customer.service.payment","income",pid,"Recorded ZMW "+amount.toFixed(2)+" for "+paymentData.service_name);
+      return json({ok:true,item:{id:pid,collection:"income",title,status:"recorded",data:paymentData,customer_id:customerId,created_at:stamp,updated_at:stamp}},201);
+    }
+    const customerServiceMatch=route.match(/^client-admin\/customer-services\/([^/]+)$/);
+    if(customerServiceMatch&&method==="PUT"){
+      const serviceId=customerServiceMatch[1],input=await request.json().catch(()=>({})),service=await env.DB.prepare("SELECT id,title,status,data_json,customer_id FROM records WHERE id=? AND collection='customer_services'").bind(serviceId).first();
+      if(!service)return json({error:"Customer service not found."},404);
+      const data=parse(service.data_json,{}),next=input.status==="cancelled"?"cancelled":input.status==="active"?"active":"";
+      if(!next)return json({error:"Choose Active or Cancelled. Paid and unpaid states are calculated from payment transactions."},400);
+      data.service_status=next;data.status=next;const stamp=now();
+      await env.DB.prepare("UPDATE records SET status=?,data_json=?,updated_at=? WHERE id=? AND collection='customer_services'").bind(next,JSON.stringify(data),stamp,serviceId).run();
+      await audit(env.DB,staff.email,"customer.service.status","customer_services",serviceId,"Set service status to "+next);
+      return json({ok:true});
+    }
+    if(customerServiceMatch&&method==="DELETE"){
+      const serviceId=customerServiceMatch[1],service=await env.DB.prepare("SELECT id,title,customer_id,data_json FROM records WHERE id=? AND collection='customer_services'").bind(serviceId).first();
+      if(!service)return json({error:"Customer service not found."},404);
+      const paymentRows=await env.DB.prepare("SELECT data_json FROM records WHERE collection='income' AND customer_id=?").bind(service.customer_id).all();
+      const hasPayments=(paymentRows.results||[]).some(r=>parse(r.data_json,{}).service_id===serviceId);
+      if(hasPayments)return json({error:"This service has payment history. Cancel it instead so the financial history is preserved."},409);
+      await env.DB.prepare("DELETE FROM records WHERE id=? AND collection='customer_services'").bind(serviceId).run();
+      await audit(env.DB,staff.email,"customer.service.delete","customer_services",serviceId,"Deleted unpaid service "+service.title);
+      return json({ok:true});
+    }
     const customerRoomMatch=route.match(/^client-admin\/customers\/([^/]+)\/room$/);
     if(customerRoomMatch&&method==="GET"){
       const customerId=customerRoomMatch[1];
@@ -588,11 +632,56 @@ async function api(context){
         env.DB.prepare("SELECT id,full_name,email,phone,status,avatar_url,created_at,last_login_at FROM client_accounts WHERE customer_id=? ORDER BY created_at DESC").bind(customerId).all()
       ]);
       const customerData=parse(customer.data_json,{}),accounts=allAccounts.results||[];
+      let recordRows=records.results||[];
+      const quoteRows=recordRows.filter(r=>r.collection==="documents"&&parse(r.data_json,{}).type==="quotation");
+      const pendingServiceWrites=[];
+      for(const quote of quoteRows){
+        const qd=parse(quote.data_json,{}),items=Array.isArray(qd.items)?qd.items:[];
+        let lineIdsChanged=false;
+        for(let i=0;i<items.length;i++){
+          if(!items[i].line_id){
+            const token=safeText(items[i].service_id||items[i].service_name||("line-"+i),70).toLowerCase().replace(/[^a-z0-9_-]+/g,"-").replace(/^-|-$/g,"")||("line-"+i);
+            items[i].line_id="line_"+i+"_"+token;lineIdsChanged=true;
+          }
+        }
+        if(lineIdsChanged){
+          qd.items=items;quote.data_json=JSON.stringify(qd);
+          pendingServiceWrites.push(env.DB.prepare("UPDATE records SET data_json=?,updated_at=? WHERE id=? AND collection='documents'").bind(quote.data_json,now(),quote.id));
+        }
+        const quoteStatus=safeText(qd.status||quote.status||"draft",40).toLowerCase();
+        for(let i=0;i<items.length;i++){
+          const line=items[i],lineId=safeText(line.line_id,100),serviceId="svc_"+quote.id+"_"+lineId;
+          let existing=recordRows.find(r=>r.collection==="customer_services"&&parse(r.data_json,{}).quotation_id===quote.id&&parse(r.data_json,{}).line_id===lineId);
+          const oldData=existing?parse(existing.data_json,{}):{};
+          const serviceStatus=oldData.service_status==="cancelled"?"cancelled":(["rejected","cancelled"].includes(quoteStatus)?"cancelled":"active");
+          const serviceData={...oldData,customer_id:customerId,quotation_id:quote.id,quotation_number:safeText(qd.number,80),line_id:lineId,service_id:safeText(line.service_id,100),service_name:safeText(line.service_name||line.title||"Service",180),description:safeText(line.description,3000),quantity:Math.max(0,Number(line.quantity)||0),unit_price:Math.max(0,Number(line.unit_price)||0),total:Math.max(0,(Number(line.quantity)||0)*(Number(line.unit_price)||0)),currency:"ZMW",quote_status:quoteStatus,service_status:serviceStatus,created_at:oldData.created_at||quote.created_at};
+          const stamp=now();
+          if(!existing){
+            const title=serviceData.service_name;
+            const row={id:serviceId,collection:"customer_services",title,status:serviceStatus,data_json:JSON.stringify(serviceData),customer_id:customerId,created_at:stamp,updated_at:stamp};
+            recordRows.push(row);
+            pendingServiceWrites.push(env.DB.prepare("INSERT OR IGNORE INTO records(id,collection,title,status,data_json,customer_id,created_at,updated_at) VALUES(?,'customer_services',?,?,?,?,?,?)").bind(serviceId,title,serviceStatus,row.data_json,customerId,stamp,stamp));
+          }else{
+            existing.title=serviceData.service_name;existing.status=serviceStatus;existing.data_json=JSON.stringify(serviceData);
+            pendingServiceWrites.push(env.DB.prepare("UPDATE records SET title=?,status=?,data_json=?,updated_at=? WHERE id=? AND collection='customer_services'").bind(existing.title,serviceStatus,existing.data_json,stamp,existing.id));
+          }
+        }
+      }
+      const quoteLineCounts=new Map(quoteRows.map(q=>[q.id,(Array.isArray(parse(q.data_json,{}).items)?parse(q.data_json,{}).items:[]).length]));
+      for(const payment of recordRows.filter(r=>r.collection==="income")){
+        const pd=parse(payment.data_json,{}),qid=safeText(pd.quotation_id,100);
+        if(qid&&!pd.service_id&&quoteLineCounts.get(qid)===1){
+          const service=recordRows.find(r=>r.collection==="customer_services"&&parse(r.data_json,{}).quotation_id===qid);
+          if(service){pd.service_id=service.id;payment.data_json=JSON.stringify(pd);pendingServiceWrites.push(env.DB.prepare("UPDATE records SET data_json=?,updated_at=? WHERE id=? AND collection='income'").bind(payment.data_json,now(),payment.id));}
+        }
+      }
+      for(let i=0;i<pendingServiceWrites.length;i+=100)await env.DB.batch(pendingServiceWrites.slice(i,i+100));
+      if(pendingServiceWrites.length)recordRows=(await env.DB.prepare("SELECT id,collection,title,status,data_json,customer_id,created_at,updated_at FROM records WHERE customer_id=? AND collection<>'clients' ORDER BY updated_at DESC").bind(customerId).all()).results||[];
       const accountIds=accounts.map(a=>a.id);
       const requests=accountIds.length?(await env.DB.prepare("SELECT r.id,r.client_id,r.subject,r.message,r.request_type,r.service_name,r.service_image,r.status,r.created_at,r.updated_at FROM client_requests r WHERE r.client_id IN ("+accountIds.map(()=>"?").join(",")+") ORDER BY r.updated_at DESC LIMIT 300").bind(...accountIds).all()).results||[]:[];
       const sites=accountIds.length?(await env.DB.prepare("SELECT s.id,s.client_id,s.name,s.url,s.status,s.description,s.preview_image,s.created_at,s.updated_at FROM client_sites s WHERE s.client_id IN ("+accountIds.map(()=>"?").join(",")+") ORDER BY s.updated_at DESC").bind(...accountIds).all()).results||[]:[];
       const projects=accountIds.length?(await env.DB.prepare("SELECT p.id,p.client_id,p.title,p.description,p.status,p.created_at,p.updated_at FROM client_service_pages p WHERE p.client_id IN ("+accountIds.map(()=>"?").join(",")+") ORDER BY p.updated_at DESC").bind(...accountIds).all()).results||[]:[];
-      return json({customer:{...customer,data:parse(customer.data_json)},records:(records.results||[]).map(r=>({...r,data:parse(r.data_json)})),portalAccounts:accounts,requests,sites,projects});
+      return json({customer:{...customer,data:parse(customer.data_json)},records:recordRows.map(r=>({...r,data:parse(r.data_json)})),portalAccounts:accounts,requests,sites,projects});
     }
     const customerAttachMatch=route.match(/^client-admin\/customers\/([^/]+)\/attach$/);
     if(customerAttachMatch&&method==="POST"){
