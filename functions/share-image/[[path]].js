@@ -43,7 +43,13 @@ export async function onRequest({request,params}){
    }catch{
     try{upstream=await fetch(candidate,{headers:{"accept":"image/jpeg,image/png,image/webp,image/avif,image/*;q=0.8"},redirect:"follow"});}catch{continue;}
    }
-   const type=upstream.headers.get("content-type")||"";
+   let type=upstream.headers.get("content-type")||"";
+   // If Cloudflare cannot transform this origin or format, retry the exact
+   // original source. A resize failure must never block a valid source image.
+   if(!upstream.ok||!type.toLowerCase().startsWith("image/")){
+    try{await upstream.body?.cancel();}catch{}
+    try{upstream=await fetch(candidate,{headers:{"accept":"image/jpeg,image/png,image/webp,image/avif,image/*;q=0.8"},redirect:"follow"});type=upstream.headers.get("content-type")||"";}catch{continue;}
+   }
    let finalHost="";try{finalHost=new URL(upstream.url||candidate).hostname;}catch{}
    if(!upstream.ok||!type.toLowerCase().startsWith("image/")||!isPublicHostname(finalHost)){try{await upstream.body?.cancel();}catch{}continue;}
    const headers=new Headers({"content-type":type.split(";")[0],"cache-control":"public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400","x-content-type-options":"nosniff","access-control-allow-origin":"*"});
