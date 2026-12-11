@@ -584,10 +584,10 @@ async function api(context){
       const customer=await env.DB.prepare("SELECT id,title,status,data_json,customer_id,created_at,updated_at FROM records WHERE id=? AND collection='clients'").bind(customerId).first();
       if(!customer)return json({error:"Customer room not found."},404);
       const [records,allAccounts]=await Promise.all([
-        env.DB.prepare("SELECT id,collection,title,status,data_json,customer_id,created_at,updated_at FROM records WHERE customer_id=? AND collection<>'clients' ORDER BY updated_at DESC LIMIT 1000").bind(customerId).all(),
+        env.DB.prepare("SELECT id,collection,title,status,data_json,customer_id,created_at,updated_at FROM records WHERE customer_id=? AND collection<>'clients' ORDER BY updated_at DESC").bind(customerId).all(),
         env.DB.prepare("SELECT id,full_name,email,phone,status,avatar_url,created_at,last_login_at FROM client_accounts WHERE customer_id=? ORDER BY created_at DESC").bind(customerId).all()
       ]);
-      const customerData=parse(customer.data_json,{}),accounts=(allAccounts.results||[]).filter(a=>(!!customerEmailKey(a.email)&&customerEmailKey(a.email)===customerEmailKey(customerData.email))||(!!customerPhoneKey(a.phone)&&customerPhoneKey(a.phone)===customerPhoneKey(customerData.phone)));
+      const customerData=parse(customer.data_json,{}),accounts=allAccounts.results||[];
       const accountIds=accounts.map(a=>a.id);
       const requests=accountIds.length?(await env.DB.prepare("SELECT r.id,r.client_id,r.subject,r.message,r.request_type,r.service_name,r.service_image,r.status,r.created_at,r.updated_at FROM client_requests r WHERE r.client_id IN ("+accountIds.map(()=>"?").join(",")+") ORDER BY r.updated_at DESC LIMIT 300").bind(...accountIds).all()).results||[]:[];
       const sites=accountIds.length?(await env.DB.prepare("SELECT s.id,s.client_id,s.name,s.url,s.status,s.description,s.preview_image,s.created_at,s.updated_at FROM client_sites s WHERE s.client_id IN ("+accountIds.map(()=>"?").join(",")+") ORDER BY s.updated_at DESC").bind(...accountIds).all()).results||[]:[];
@@ -609,27 +609,70 @@ async function api(context){
       return json({ok:true,customerId,recordId,collection});
     }
     if(route==="client-admin/customer-directory"&&method==="GET"){
-      const [customerRows,accountRows,leadRows]=await Promise.all([
-        env.DB.prepare("SELECT id,title,status,data_json,customer_id,created_at,updated_at FROM records WHERE collection='clients' ORDER BY updated_at DESC LIMIT 1000").all(),
-        env.DB.prepare("SELECT id,full_name,email,phone,customer_id,status,created_at,last_login_at FROM client_accounts ORDER BY created_at DESC LIMIT 1000").all(),
-        env.DB.prepare("SELECT id,title,status,data_json,customer_id,created_at,updated_at FROM records WHERE collection='leads' ORDER BY updated_at DESC LIMIT 1000").all()
+      const [customerRows,accountRows,activityRows]=await Promise.all([
+        env.DB.prepare("SELECT id,title,status,data_json,customer_id,created_at,updated_at FROM records WHERE collection='clients' ORDER BY updated_at DESC").all(),
+        env.DB.prepare("SELECT id,full_name,email,phone,customer_id,status,created_at,last_login_at FROM client_accounts ORDER BY created_at DESC").all(),
+        env.DB.prepare("SELECT id,collection,title,status,data_json,customer_id,created_at,updated_at FROM records WHERE collection<>'clients' AND (customer_id<>'' OR collection IN ('leads','documents','income','projects')) ORDER BY updated_at DESC").all()
       ]);
-      const rooms=customerRows.results||[],accounts=accountRows.results||[],roomData=r=>parse(r.data_json,{}),matches=(a,r)=>{const d=roomData(r),em=!!customerEmailKey(a.email)&&customerEmailKey(a.email)===customerEmailKey(d.email),ph=!!customerPhoneKey(a.phone)&&customerPhoneKey(a.phone)===customerPhoneKey(d.phone);return em||ph;};
+      const rooms=customerRows.results||[],accounts=accountRows.results||[],activities=activityRows.results||[];
+      const roomData=r=>parse(r.data_json,{}),emailKey=v=>customerEmailKey(v),phoneKey=v=>customerPhoneKey(v);
+      const identityOf=(d)=>({name:safeText(d.name||d.full_name||d.client_name||d.customer_name||d.customer,140),business:safeText(d.business||d.company,180),email:safeText(d.email,180),phone:safeText(d.phone||d.mobile,60)});
+      const findRoom=(identity)=>{
+        const em=emailKey(identity.email),ph=phoneKey(identity.phone);
+        if(!em&&!ph)return null;
+        const byEmail=em?rooms.filter(r=>emailKey(roomData(r).email)===em):[];
+        const byPhone=ph?rooms.filter(r=>phoneKey(roomData(r).phone)===ph):[];
+        if(byEmail.length>1||byPhone.length>1)return null;
+        if(byEmail.length&&byPhone.length)return byEmail[0].id===byPhone[0].id?byEmail[0]:null;
+        return byEmail[0]||byPhone[0]||null;
+      };
+      const pending=[];
+      const createRoom=(identity,source,createdAt,extra={})=>{
+        const stamp=now(),roomId=id("cli"),name=identity.name||"New customer";
+        const data={name,business:identity.business||"",email:identity.email||"",phone:identity.phone||"",source:safeText(source||"Customer record",80),created_at:createdAt||stamp,...extra};
+        const room={id:roomId,title:name,status:"active",data_json:JSON.stringify(data),customer_id:roomId,created_at:createdAt||stamp,updated_at:stamp};
+        rooms.unshift(room);
+        pending.push(env.DB.prepare("INSERT INTO records(id,collection,title,status,data_json,customer_id,created_at,updated_at) VALUES(?,'clients',?,'active',?,?,?,?)").bind(roomId,name,room.data_json,roomId,room.created_at,stamp));
+        return room;
+      };
+      const setRecordRoom=(record,room)=>{
+        if(!room||record.customer_id===room.id)return;
+        const d=parse(record.data_json,{});d.customer_id=room.id;
+        record.customer_id=room.id;record.data_json=JSON.stringify(d);
+        pending.push(env.DB.prepare("UPDATE records SET customer_id=?,data_json=?,updated_at=? WHERE id=? AND collection=?").bind(room.id,record.data_json,now(),record.id,record.collection));
+      };
       for(const account of accounts){
-        let room=rooms.find(r=>r.id===account.customer_id&&matches(account,r));
-        if(!room){
-          const found=rooms.filter(r=>matches(account,r));
-          room=found.length===1?found[0]:null;
-        }
-        if(!room){
-          const stamp=now(),roomId=id("cli"),data={name:account.full_name,email:account.email,phone:account.phone||"",business:"",source:"Portal registration",portal_account_id:account.id,created_at:account.created_at||stamp};
-          await env.DB.prepare("INSERT INTO records(id,collection,title,status,data_json,customer_id,created_at,updated_at) VALUES(?,'clients',?,'active',?,?,?,?)").bind(roomId,account.full_name,JSON.stringify(data),roomId,stamp,stamp).run();
-          room={id:roomId,title:account.full_name,status:"active",data_json:JSON.stringify(data),customer_id:roomId,created_at:stamp,updated_at:stamp};
-          rooms.unshift(room);
-        }
-        if(account.customer_id!==room.id)await env.DB.prepare("UPDATE client_accounts SET customer_id=?,updated_at=? WHERE id=?").bind(room.id,now(),account.id).run();
+        const identity=identityOf({name:account.full_name,email:account.email,phone:account.phone});
+        let room=rooms.find(r=>r.id===account.customer_id&&((!identity.email&&!identity.phone)||findRoom(identity)?.id===r.id));
+        if(!room)room=findRoom(identity);
+        if(!room)room=createRoom(identity,"Portal registration",account.created_at,{portal_account_id:account.id});
+        if(account.customer_id!==room.id)pending.push(env.DB.prepare("UPDATE client_accounts SET customer_id=?,updated_at=? WHERE id=?").bind(room.id,now(),account.id));
+        account.customer_id=room.id;
       }
-      return json({customers:rooms.map(r=>({...r,data:roomData(r)})),portalAccounts:accounts.map(a=>({...a,customer_id:(rooms.find(r=>r.id===a.customer_id)||rooms.find(r=>matches(a,r)))?.id||a.customer_id||""})),leads:(leadRows.results||[]).map(r=>({...r,data:parse(r.data_json)}))});
+      for(const record of activities){
+        const d=parse(record.data_json,{}),identity=identityOf(d);
+        let room=rooms.find(r=>r.id===record.customer_id);
+        if(room){
+          const rd=roomData(room),emailConflict=identity.email&&rd.email&&emailKey(identity.email)!==emailKey(rd.email),phoneConflict=identity.phone&&rd.phone&&phoneKey(identity.phone)!==phoneKey(rd.phone);
+          if(emailConflict&&phoneConflict)room=null;
+        }
+        if(!room)room=findRoom(identity);
+        if(!room&&(identity.name||record.collection==="leads")&&(identity.email||identity.phone||record.collection==="leads")){
+          room=createRoom(identity,d.source|| (record.collection==="leads"?"Website enquiry":record.collection),record.created_at,{source_record_id:record.id});
+        }
+        if(room)setRecordRoom(record,room);
+      }
+      for(let i=0;i<pending.length;i+=100)await env.DB.batch(pending.slice(i,i+100));
+      const leadRows=activities.filter(r=>r.collection==="leads").map(r=>({...r,data:parse(r.data_json)}));
+      const summary={
+        customers:rooms.length,
+        portalAccounts:accounts.length,
+        enquiries:leadRows.length,
+        quotations:activities.filter(r=>r.collection==="documents"&&parse(r.data_json,{}).type==="quotation").length,
+        payments:activities.filter(r=>r.collection==="income").length,
+        projects:activities.filter(r=>r.collection==="projects").length
+      };
+      return json({customers:rooms.map(r=>({...r,data:roomData(r)})),portalAccounts:accounts,leads:leadRows,summary});
     }
     if(route==="client-admin/customers/match"&&method==="POST"){
       const input=await request.json().catch(()=>({})),email=customerEmailKey(input.email),phone=customerPhoneKey(input.phone);
