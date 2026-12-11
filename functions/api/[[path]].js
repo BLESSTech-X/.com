@@ -699,9 +699,11 @@ async function api(context){
       if(pendingServiceWrites.length)recordRows=(await env.DB.prepare("SELECT id,collection,title,status,data_json,customer_id,created_at,updated_at FROM records WHERE customer_id=? AND collection<>'clients' ORDER BY updated_at DESC").bind(customerId).all()).results||[];
       const accountIds=accounts.map(a=>a.id);
       const requests=accountIds.length?(await env.DB.prepare("SELECT r.id,r.client_id,r.subject,r.message,r.request_type,r.service_name,r.service_image,r.status,r.created_at,r.updated_at FROM client_requests r WHERE r.client_id IN ("+accountIds.map(()=>"?").join(",")+") ORDER BY r.updated_at DESC LIMIT 300").bind(...accountIds).all()).results||[]:[];
+      const requestIds=requests.map(r=>r.id);
+      const requestMessages=requestIds.length?(await env.DB.prepare("SELECT id,request_id,sender_role,sender_name,message,created_at FROM client_request_messages WHERE request_id IN ("+requestIds.map(()=>"?").join(",")+") ORDER BY created_at ASC").bind(...requestIds).all()).results||[]:[];
       const sites=accountIds.length?(await env.DB.prepare("SELECT s.id,s.client_id,s.name,s.url,s.status,s.description,s.preview_image,s.created_at,s.updated_at FROM client_sites s WHERE s.client_id IN ("+accountIds.map(()=>"?").join(",")+") ORDER BY s.updated_at DESC").bind(...accountIds).all()).results||[]:[];
       const projects=accountIds.length?(await env.DB.prepare("SELECT p.id,p.client_id,p.title,p.description,p.status,p.created_at,p.updated_at FROM client_service_pages p WHERE p.client_id IN ("+accountIds.map(()=>"?").join(",")+") ORDER BY p.updated_at DESC").bind(...accountIds).all()).results||[]:[];
-      return json({customer:{...customer,data:parse(customer.data_json)},records:recordRows.map(r=>({...r,data:parse(r.data_json)})),portalAccounts:accounts,requests,sites,projects});
+      return json({customer:{...customer,data:parse(customer.data_json)},records:recordRows.map(r=>({...r,data:parse(r.data_json)})),portalAccounts:accounts,requests,requestMessages,sites,projects});
     }
     const customerAttachMatch=route.match(/^client-admin\/customers\/([^/]+)\/attach$/);
     if(customerAttachMatch&&method==="POST"){
