@@ -735,6 +735,12 @@ async function api(context){
         if(byEmail.length&&byPhone.length)return byEmail[0].id===byPhone[0].id?byEmail[0]:null;
         return byEmail[0]||byPhone[0]||null;
       };
+      const hasAmbiguousMatch=(identity)=>{
+        const em=emailKey(identity.email),ph=phoneKey(identity.phone);
+        const byEmail=em?rooms.filter(r=>emailKey(roomData(r).email)===em):[];
+        const byPhone=ph?rooms.filter(r=>phoneKey(roomData(r).phone)===ph):[];
+        return byEmail.length>1||byPhone.length>1||(byEmail.length===1&&byPhone.length===1&&byEmail[0].id!==byPhone[0].id);
+      };
       const pending=[];
       const createRoom=(identity,source,createdAt,extra={})=>{
         const stamp=now(),roomId=id("cli"),name=identity.name||"New customer";
@@ -754,7 +760,7 @@ async function api(context){
         const identity=identityOf({name:account.full_name,email:account.email,phone:account.phone});
         let room=rooms.find(r=>r.id===account.customer_id&&((!identity.email&&!identity.phone)||findRoom(identity)?.id===r.id));
         if(!room)room=findRoom(identity);
-        if(!room)room=createRoom(identity,"Portal registration",account.created_at,{portal_account_id:account.id});
+        if(!room)room=createRoom(identity,"Portal registration",account.created_at,{portal_account_id:account.id,...(hasAmbiguousMatch(identity)?{identity_review_required:true}:{})});
         if(account.customer_id!==room.id)pending.push(env.DB.prepare("UPDATE client_accounts SET customer_id=?,updated_at=? WHERE id=?").bind(room.id,now(),account.id));
         account.customer_id=room.id;
       }
@@ -767,7 +773,7 @@ async function api(context){
         }
         if(!room)room=findRoom(identity);
         if(!room&&(identity.name||record.collection==="leads")&&(identity.email||identity.phone||record.collection==="leads")){
-          room=createRoom(identity,d.source|| (record.collection==="leads"?"Website enquiry":record.collection),record.created_at,{source_record_id:record.id});
+          room=createRoom(identity,d.source|| (record.collection==="leads"?"Website enquiry":record.collection),record.created_at,{source_record_id:record.id,...(d.identity_review_required||hasAmbiguousMatch(identity)?{identity_review_required:true}:{})});
         }
         if(room)setRecordRoom(record,room);
       }
