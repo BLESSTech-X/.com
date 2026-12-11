@@ -774,12 +774,24 @@ async function api(context){
         record.customer_id=room.id;record.data_json=JSON.stringify(d);
         pending.push(env.DB.prepare("UPDATE records SET customer_id=?,data_json=?,updated_at=? WHERE id=? AND collection=?").bind(room.id,record.data_json,now(),record.id,record.collection));
       };
+      const flagIdentityReview=room=>{
+        if(!room)return;
+        const d=roomData(room);
+        if(d.identity_review_required)return;
+        d.identity_review_required=true;room.data_json=JSON.stringify(d);
+        pending.push(env.DB.prepare("UPDATE records SET data_json=?,updated_at=? WHERE id=? AND collection='clients'").bind(room.data_json,now(),room.id));
+      };
       for(const account of accounts){
         const identity=identityOf({name:account.full_name,email:account.email,phone:account.phone});
+        const candidates=identityCandidates(identity),ambiguous=hasAmbiguousMatch(identity);
         let room=rooms.find(r=>r.id===account.customer_id);
         if(room&&!accountMatchesRoom(identity,room))room=null;
-        if(!room)room=findRoom(identity);
-        if(!room)room=createRoom(identity,"Portal registration",account.created_at,{portal_account_id:account.id,...(hasAmbiguousMatch(identity)?{identity_review_required:true}:{})});
+        if(!room&&!ambiguous)room=findRoom(identity);
+        if(!room)room=createRoom(identity,"Portal registration",account.created_at,{portal_account_id:account.id,...(ambiguous?{identity_review_required:true}:{})});
+        if(ambiguous){
+          for(const candidate of [...new Map([...candidates.byEmail,...candidates.byPhone].map(r=>[r.id,r])).values()])flagIdentityReview(candidate);
+          flagIdentityReview(room);
+        }
         if(account.customer_id!==room.id)pending.push(env.DB.prepare("UPDATE client_accounts SET customer_id=?,updated_at=? WHERE id=?").bind(room.id,now(),account.id));
         account.customer_id=room.id;
       }
