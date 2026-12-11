@@ -163,10 +163,23 @@ async function api(context){
       entry_point:safeText(input.entry_point,100)||"contact_form"
     };
     const serviceImage=safeText(input.service_image,1000),servicePrice=safeText(input.service_price,160),serviceDescription=safeText(input.service_description,5000),serviceFeatures=Array.isArray(input.service_features)?input.service_features.slice(0,12).map(x=>safeText(x,240)).filter(Boolean):[],serviceGallery=Array.isArray(input.service_gallery)?input.service_gallery.slice(0,6).map(x=>safeText(x,1000)).filter(x=>/^https:\/\//i.test(x)):[];
-    const data={name,email,phone,business,service,service_id:safeText(input.service_id,120),service_image:/^https:\/\//i.test(serviceImage)?serviceImage:"",service_price:servicePrice,service_description:serviceDescription,service_features:serviceFeatures,service_gallery:serviceGallery,message,status:"new",assigned_to:"",next_follow_up:"",source,submitted_at:stamp};
+    let data={name,email,phone,business,service,service_id:safeText(input.service_id,120),service_image:/^https:\/\//i.test(serviceImage)?serviceImage:"",service_price:servicePrice,service_description:serviceDescription,service_features:serviceFeatures,service_gallery:serviceGallery,message,status:"new",assigned_to:"",next_follow_up:"",source,submitted_at:stamp};
+    let customerId="",identityReview=false;
+    if(email||phone){
+      const existing=await env.DB.prepare("SELECT id,data_json FROM records WHERE collection='clients' ORDER BY updated_at DESC LIMIT 1000").all();
+      const matches=new Map();
+      for(const row of existing.results||[]){const customer=parse(row.data_json,{}),emailMatch=!!email&&customerEmailKey(customer.email)===customerEmailKey(email),phoneMatch=!!phone&&customerPhoneKey(customer.phone)===customerPhoneKey(phone);if(emailMatch||phoneMatch)matches.set(row.id,row);}
+      if(matches.size===1)customerId=[...matches.keys()][0];
+      else if(matches.size===0){
+        customerId=id("cli");
+        const customerData={name,business,email,phone,source:source.source||"Website",lead_id:leadId,service,created_at:stamp};
+        await env.DB.prepare("INSERT INTO records(id,collection,title,status,data_json,customer_id,created_at,updated_at) VALUES(?,'clients',?,'active',?,?,?,?,?)").bind(customerId,name,JSON.stringify(customerData),customerId,stamp,stamp).run();
+      }else identityReview=true;
+    }
+    data={...data,customer_id:customerId,identity_review_required:identityReview};
     const title=safeText(name+" — "+service,180);
-    await env.DB.prepare("INSERT INTO records(id,collection,title,status,data_json,created_at,updated_at) VALUES(?,'leads',?,'new',?,?,?)")
-      .bind(leadId,title,JSON.stringify(data),stamp,stamp).run();
+    await env.DB.prepare("INSERT INTO records(id,collection,title,status,data_json,customer_id,created_at,updated_at) VALUES(?,'leads',?,'new',?,?,?,?)")
+      .bind(leadId,title,JSON.stringify(data),customerId,stamp,stamp).run();
     await audit(env.DB,"public","lead.created","leads",leadId,title);
     // Notifications are supplementary; a missing optional notifications table must not lose the lead.
     try{await env.DB.prepare("INSERT INTO client_notifications(id,audience,recipient_id,request_id,title,body,href,created_at) VALUES(?,'staff','','',?,?,?,?)")
