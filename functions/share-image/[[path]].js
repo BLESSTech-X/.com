@@ -31,7 +31,18 @@ export async function onRequest({request,params}){
    .map(value=>safeCandidate(value,origin,baseHost)).filter((value,index,list)=>value&&list.indexOf(value)===index);
   for(const candidate of candidates){
    let upstream;
-   try{upstream=await fetch(candidate,{headers:{"accept":"image/jpeg,image/png,image/webp,image/avif,image/*;q=0.8"},redirect:"follow"});}catch{continue;}
+   // Ask Cloudflare Image Resizing to create a crawler-friendly landscape rendition
+   // on demand. "contain" preserves the complete source image (no destructive crop).
+   // If image resizing is unavailable for this zone or source, retry the original.
+   try{
+    upstream=await fetch(candidate,{
+     headers:{"accept":"image/jpeg,image/png,image/webp,image/avif,image/*;q=0.8"},
+     redirect:"follow",
+     cf:{image:{width:1200,height:630,fit:"contain",format:"jpeg",quality:85}}
+    });
+   }catch{
+    try{upstream=await fetch(candidate,{headers:{"accept":"image/jpeg,image/png,image/webp,image/avif,image/*;q=0.8"},redirect:"follow"});}catch{continue;}
+   }
    const type=upstream.headers.get("content-type")||"";
    let finalHost="";try{finalHost=new URL(upstream.url||candidate).hostname;}catch{}
    if(!upstream.ok||!type.toLowerCase().startsWith("image/")||!isPublicHostname(finalHost)){try{await upstream.body?.cancel();}catch{}continue;}
