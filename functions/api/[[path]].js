@@ -264,8 +264,12 @@ async function api(context){
     const existing=await env.DB.prepare("SELECT id FROM client_accounts WHERE email=?").bind(email).first();
     if(existing)return json({error:"An account with this email already exists. Sign in instead."},409);
     const stamp=now(),accountId=id("client"),passwordHash=await hashPassword(password);
+    const roomId=id("cli"),roomData={name:fullName,email,phone,business:"",source:"Portal registration",portal_account_id:accountId,created_at:stamp};
     try{
-      await env.DB.prepare("INSERT INTO client_accounts(id,full_name,email,phone,password_hash,status,created_at,updated_at) VALUES(?,?,?,?,?,'active',?,?)").bind(accountId,fullName,email,phone,passwordHash,stamp,stamp).run();
+      await env.DB.batch([
+        env.DB.prepare("INSERT INTO records(id,collection,title,status,data_json,customer_id,created_at,updated_at) VALUES(?,'clients',?,'active',?,?,?,?)").bind(roomId,fullName,JSON.stringify(roomData),roomId,stamp,stamp),
+        env.DB.prepare("INSERT INTO client_accounts(id,full_name,email,phone,password_hash,status,customer_id,created_at,updated_at) VALUES(?,?,?,?,?,'active',?,?,?)").bind(accountId,fullName,email,phone,passwordHash,roomId,stamp,stamp)
+      ]);
     }catch(e){if(/unique|constraint/i.test(e.message))return json({error:"An account with this email already exists. Sign in instead."},409);throw e;}
     const token=await signSession({id:accountId,email,role:"client",exp:Date.now()+30*24*60*60*1000},env.AUTH_SECRET);
     return json({ok:true,user:{id:accountId,fullName,email,phone,role:"client"}},201,{"set-cookie":cookie("aemet_client_session",token,2592000)});
@@ -610,7 +614,22 @@ async function api(context){
         env.DB.prepare("SELECT id,full_name,email,phone,customer_id,status,created_at,last_login_at FROM client_accounts ORDER BY created_at DESC LIMIT 1000").all(),
         env.DB.prepare("SELECT id,title,status,data_json,customer_id,created_at,updated_at FROM records WHERE collection='leads' ORDER BY updated_at DESC LIMIT 1000").all()
       ]);
-      return json({customers:(customerRows.results||[]).map(r=>({...r,data:parse(r.data_json)})),portalAccounts:accountRows.results||[],leads:(leadRows.results||[]).map(r=>({...r,data:parse(r.data_json)}))});
+      const rooms=customerRows.results||[],accounts=accountRows.results||[],roomData=r=>parse(r.data_json,{}),matches=(a,r)=>{const d=roomData(r),em=!!customerEmailKey(a.email)&&customerEmailKey(a.email)===customerEmailKey(d.email),ph=!!customerPhoneKey(a.phone)&&customerPhoneKey(a.phone)===customerPhoneKey(d.phone);return em||ph;};
+      for(const account of accounts){
+        let room=rooms.find(r=>r.id===account.customer_id&&matches(account,r));
+        if(!room){
+          const found=rooms.filter(r=>matches(account,r));
+          room=found.length===1?found[0]:null;
+        }
+        if(!room){
+          const stamp=now(),roomId=id("cli"),data={name:account.full_name,email:account.email,phone:account.phone||"",business:"",source:"Portal registration",portal_account_id:account.id,created_at:account.created_at||stamp};
+          await env.DB.prepare("INSERT INTO records(id,collection,title,status,data_json,customer_id,created_at,updated_at) VALUES(?,'clients',?,'active',?,?,?,?)").bind(roomId,account.full_name,JSON.stringify(data),roomId,stamp,stamp).run();
+          room={id:roomId,title:account.full_name,status:"active",data_json:JSON.stringify(data),customer_id:roomId,created_at:stamp,updated_at:stamp};
+          rooms.unshift(room);
+        }
+        if(account.customer_id!==room.id)await env.DB.prepare("UPDATE client_accounts SET customer_id=?,updated_at=? WHERE id=?").bind(room.id,now(),account.id).run();
+      }
+      return json({customers:rooms.map(r=>({...r,data:roomData(r)})),portalAccounts:accounts.map(a=>({...a,customer_id:(rooms.find(r=>r.id===a.customer_id)||rooms.find(r=>matches(a,r)))?.id||a.customer_id||""})),leads:(leadRows.results||[]).map(r=>({...r,data:parse(r.data_json)}))});
     }
     if(route==="client-admin/customers/match"&&method==="POST"){
       const input=await request.json().catch(()=>({})),email=customerEmailKey(input.email),phone=customerPhoneKey(input.phone);
