@@ -797,12 +797,17 @@ async function api(context){
       }
       for(const record of activities){
         const d=parse(record.data_json,{}),identity=identityOf(d);
-        let room=rooms.find(r=>r.id===record.customer_id);
-        if(room){
-          const rd=roomData(room),emailConflict=identity.email&&rd.email&&emailKey(identity.email)!==emailKey(rd.email),phoneConflict=identity.phone&&rd.phone&&phoneKey(identity.phone)!==phoneKey(rd.phone);
-          if(emailConflict&&phoneConflict)room=null;
+        // Preserve established ownership. Identity matches must never transfer history
+        // from one existing customer room to another during a directory read.
+        if(record.customer_id){
+          const owner=rooms.find(r=>r.id===record.customer_id);
+          if(owner){
+            const rd=roomData(owner),emailConflict=identity.email&&rd.email&&emailKey(identity.email)!==emailKey(rd.email),phoneConflict=identity.phone&&rd.phone&&phoneKey(identity.phone)!==phoneKey(rd.phone);
+            if(emailConflict||phoneConflict)flagIdentityReview(owner);
+          }
+          continue;
         }
-        if(!room)room=findRoom(identity);
+        let room=findRoom(identity);
         if(!room&&(identity.name||record.collection==="leads")&&(identity.email||identity.phone||["leads","documents","income","projects","customer_services","activities"].includes(record.collection))){
           room=createRoom(identity,d.source|| (record.collection==="leads"?"Website enquiry":record.collection),record.created_at,{source_record_id:record.id,...(d.identity_review_required||hasAmbiguousMatch(identity)||(!identity.email&&!identity.phone)?{identity_review_required:true}:{})});
         }
