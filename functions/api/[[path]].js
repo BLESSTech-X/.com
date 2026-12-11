@@ -173,7 +173,7 @@ async function api(context){
       else if(matches.size===0){
         customerId=id("cli");
         const customerData={name,business,email,phone,source:source.source||"Website",lead_id:leadId,service,created_at:stamp};
-        await env.DB.prepare("INSERT INTO records(id,collection,title,status,data_json,customer_id,created_at,updated_at) VALUES(?,'clients',?,'active',?,?,?,?,?)").bind(customerId,name,JSON.stringify(customerData),customerId,stamp,stamp).run();
+        await env.DB.prepare("INSERT INTO records(id,collection,title,status,data_json,customer_id,created_at,updated_at) VALUES(?,'clients',?,'active',?,?,?,?)").bind(customerId,name,JSON.stringify(customerData),customerId,stamp,stamp).run();
       }else identityReview=true;
     }
     data={...data,customer_id:customerId,identity_review_required:identityReview};
@@ -222,7 +222,7 @@ async function api(context){
     if(!env.DB||!env.AUTH_SECRET)return json({error:"Workspace activation is temporarily unavailable."},503);
     const input=await request.json().catch(()=>({})),token=String(input.token||""),claims=await verifySession(token,env.AUTH_SECRET);
     if(!claims||claims.role!=="client_activation"||!claims.clientId||!claims.leadId||!claims.email)return json({error:"This activation link is invalid or has expired. Please submit your enquiry again or contact AEmet."},400);
-    const account=await env.DB.prepare("SELECT id,full_name,email,phone,status FROM client_accounts WHERE id=? AND email=?").bind(claims.clientId,claims.email).first();
+    const account=await env.DB.prepare("SELECT id,full_name,email,phone,status,customer_id FROM client_accounts WHERE id=? AND email=?").bind(claims.clientId,claims.email).first();
     if(!account||!["active","pending"].includes(account.status))return json({error:"This customer account is unavailable. Please contact AEmet Systems."},404);
     if(account.status==="pending"){
       const password=String(input.password||"");
@@ -230,16 +230,19 @@ async function api(context){
       const passwordHash=await hashPassword(password);
       await env.DB.prepare("UPDATE client_accounts SET password_hash=?,status='active',updated_at=? WHERE id=? AND status='pending'").bind(passwordHash,now(),account.id).run();
     }
-    const lead=await env.DB.prepare("SELECT id,data_json FROM records WHERE id=? AND collection='leads'").bind(claims.leadId).first();
+    const lead=await env.DB.prepare("SELECT id,data_json,customer_id FROM records WHERE id=? AND collection='leads'").bind(claims.leadId).first();
     if(!lead)return json({error:"Your enquiry could not be found. Please contact AEmet Systems."},404);
     const data=parse(lead.data_json,{});
     if(String(data.email||"").toLowerCase()!==account.email.toLowerCase())return json({error:"The activation link does not match this enquiry."},403);
+    if(lead.customer_id&&!account.customer_id)await env.DB.prepare("UPDATE client_accounts SET customer_id=?,updated_at=? WHERE id=? AND customer_id=''").bind(lead.customer_id,now(),account.id).run();
+    if(lead.customer_id&&account.customer_id&&lead.customer_id!==account.customer_id)data.identity_review_required=true;
+    data.customer_id=lead.customer_id||account.customer_id||data.customer_id||"";
     if(data.client_id!==account.id){
       const requestId=id("req"),stamp=now(),subject="Quotation enquiry: "+safeText(data.service,140);
       await env.DB.prepare("INSERT INTO client_requests(id,client_id,subject,message,request_type,service_id,service_name,service_image,status,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?, 'open',?,?)").bind(requestId,account.id,subject,safeText(data.message,3000),"service",safeText(data.service_id,100),safeText(data.service,140),safeText(data.service_image,1000),stamp,stamp).run();
       await env.DB.prepare("INSERT INTO client_request_messages(id,request_id,sender_role,sender_name,message,created_at) VALUES(?,?,'client',?,?,?)").bind(id("msg"),requestId,account.full_name,safeText(data.message,3000),stamp).run();
       data.client_id=account.id;data.client_request_id=requestId;data.account_linked_at=stamp;
-      await env.DB.prepare("UPDATE records SET data_json=?,updated_at=? WHERE id=? AND collection='leads'").bind(JSON.stringify(data),stamp,lead.id).run();
+      await env.DB.prepare("UPDATE records SET data_json=?,customer_id=CASE WHEN customer_id='' THEN ? ELSE customer_id END,updated_at=? WHERE id=? AND collection='leads'").bind(JSON.stringify(data),data.customer_id||"",stamp,lead.id).run();
       try{await env.DB.prepare("INSERT INTO client_notifications(id,audience,recipient_id,request_id,title,body,href,created_at) VALUES(?,'staff','',?,?,?,?,?)").bind(id("ntf"),requestId,"New verified quotation request",account.full_name+" · "+subject,"/command-center.html#clients",stamp).run();}catch{}
     }
     const tokenSession=await signSession({id:account.id,email:account.email,role:"client",exp:Date.now()+30*24*60*60*1000},env.AUTH_SECRET);
