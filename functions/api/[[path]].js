@@ -730,25 +730,34 @@ async function api(context){
       const rooms=customerRows.results||[],accounts=accountRows.results||[],activities=activityRows.results||[];
       const roomData=r=>parse(r.data_json,{}),emailKey=v=>customerEmailKey(v),phoneKey=v=>customerPhoneKey(v);
       const identityOf=(d)=>({name:safeText(d.name||d.full_name||d.client_name||d.customer_name||d.customer||d.contact_name||d.billing_name,140),business:safeText(d.business||d.company,180),email:safeText(d.email||d.client_email||d.customer_email||d.contact_email||d.billing_email,180),phone:safeText(d.phone||d.mobile||d.client_phone||d.customer_phone||d.contact_phone||d.billing_phone||d.client_mobile,60)});
-      const findRoom=(identity)=>{
+      const identityCandidates=(identity)=>{
         const em=emailKey(identity.email),ph=phoneKey(identity.phone);
-        if(!em&&!ph){
-          const nk=String(identity.name||"").trim().toLowerCase();
-          if(!nk)return null;
-          const byName=rooms.filter(r=>String(roomData(r).name||r.title||"").trim().toLowerCase()===nk);
-          return byName.length===1?byName[0]:null;
-        }
-        const byEmail=em?rooms.filter(r=>emailKey(roomData(r).email)===em):[];
-        const byPhone=ph?rooms.filter(r=>phoneKey(roomData(r).phone)===ph):[];
-        if(byEmail.length>1||byPhone.length>1)return null;
-        if(byEmail.length&&byPhone.length)return byEmail[0].id===byPhone[0].id?byEmail[0]:null;
-        return byEmail[0]||byPhone[0]||null;
+        return {byEmail:em?rooms.filter(r=>emailKey(roomData(r).email)===em):[],byPhone:ph?rooms.filter(r=>phoneKey(roomData(r).phone)===ph):[],hasEmail:!!em,hasPhone:!!ph};
+      };
+      const findRoom=(identity)=>{
+        const {byEmail,byPhone,hasEmail,hasPhone}=identityCandidates(identity);
+        if(hasEmail&&hasPhone)return byEmail.length===1&&byPhone.length===1&&byEmail[0].id===byPhone[0].id?byEmail[0]:null;
+        if(hasEmail)return byEmail.length===1?byEmail[0]:null;
+        if(hasPhone)return byPhone.length===1?byPhone[0]:null;
+        const nk=String(identity.name||"").trim().toLowerCase();
+        if(!nk)return null;
+        const byName=rooms.filter(r=>String(roomData(r).name||r.title||"").trim().toLowerCase()===nk);
+        return byName.length===1?byName[0]:null;
       };
       const hasAmbiguousMatch=(identity)=>{
-        const em=emailKey(identity.email),ph=phoneKey(identity.phone);
-        const byEmail=em?rooms.filter(r=>emailKey(roomData(r).email)===em):[];
-        const byPhone=ph?rooms.filter(r=>phoneKey(roomData(r).phone)===ph):[];
-        return byEmail.length>1||byPhone.length>1||(byEmail.length===1&&byPhone.length===1&&byEmail[0].id!==byPhone[0].id);
+        const {byEmail,byPhone,hasEmail,hasPhone}=identityCandidates(identity);
+        if(byEmail.length>1||byPhone.length>1)return true;
+        if(hasEmail&&hasPhone){
+          if(byEmail.length!==byPhone.length)return byEmail.length>0||byPhone.length>0;
+          if(byEmail.length===1&&byPhone.length===1)return byEmail[0].id!==byPhone[0].id;
+        }
+        return false;
+      };
+      const accountMatchesRoom=(identity,room)=>{
+        const d=roomData(room),em=emailKey(identity.email),ph=phoneKey(identity.phone);
+        if(em&&(!emailKey(d.email)||emailKey(d.email)!==em))return false;
+        if(ph&&(!phoneKey(d.phone)||phoneKey(d.phone)!==ph))return false;
+        return !!(em||ph);
       };
       const pending=[];
       const createRoom=(identity,source,createdAt,extra={})=>{
@@ -768,6 +777,7 @@ async function api(context){
       for(const account of accounts){
         const identity=identityOf({name:account.full_name,email:account.email,phone:account.phone});
         let room=rooms.find(r=>r.id===account.customer_id);
+        if(room&&!accountMatchesRoom(identity,room))room=null;
         if(!room)room=findRoom(identity);
         if(!room)room=createRoom(identity,"Portal registration",account.created_at,{portal_account_id:account.id,...(hasAmbiguousMatch(identity)?{identity_review_required:true}:{})});
         if(account.customer_id!==room.id)pending.push(env.DB.prepare("UPDATE client_accounts SET customer_id=?,updated_at=? WHERE id=?").bind(room.id,now(),account.id));
@@ -848,8 +858,8 @@ async function api(context){
       ]);
       if(!customer||!account)return json({error:"The selected customer room or portal account could not be found."},404);
       const target=await env.DB.prepare("SELECT data_json FROM records WHERE id=? AND collection='clients'").bind(customerId).first();
-      const targetData=parse(target?.data_json,{}),emailMatch=!!customerEmailKey(account.email)&&customerEmailKey(account.email)===customerEmailKey(targetData.email),phoneMatch=!!customerPhoneKey(account.phone)&&customerPhoneKey(account.phone)===customerPhoneKey(targetData.phone);
-      if(!emailMatch&&!phoneMatch)return json({error:"This portal account does not match the selected customer email or phone. Keep it as a separate customer identity."},409);
+      const targetData=parse(target?.data_json,{}),accountEmail=customerEmailKey(account.email),accountPhone=customerPhoneKey(account.phone),emailMatch=!accountEmail||!!customerEmailKey(targetData.email)&&accountEmail===customerEmailKey(targetData.email),phoneMatch=!accountPhone||!!customerPhoneKey(targetData.phone)&&accountPhone===customerPhoneKey(targetData.phone);
+      if((!accountEmail&&!accountPhone)||!emailMatch||!phoneMatch)return json({error:"The portal account's supplied email and phone must both match the selected customer. Conflicting or incomplete identities must be reviewed before linking."},409);
       await env.DB.prepare("UPDATE client_accounts SET customer_id=?,updated_at=? WHERE id=?").bind(customerId,now(),accountId).run();
       await audit(env.DB,staff.email,"customer.portal_link","client_accounts",accountId,"Linked portal account to customer room "+customerId);
       return json({ok:true,customerId,portalAccountId:accountId});
