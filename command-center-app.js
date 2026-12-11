@@ -92,6 +92,18 @@ function attachMediaPicker(wrap,input,path,previewImage){
 }
 function fieldControl(key,value,path,full=false){
  const wrap=document.createElement("div");wrap.className="field"+(full?" full":"");const label=document.createElement("label");label.textContent=pretty(key);wrap.append(label);
+ if(path[0]==="services"&&path.length===3&&key==="price"){
+  const item=getAt(path.slice(0,2)),raw=String(value||"");
+  const amountMatch=raw.match(/[0-9]+(?:[,.][0-9]+)*/),amount=document.createElement("input");
+  amount.type="number";amount.min="0";amount.step=".01";amount.placeholder="e.g. 500";amount.value=amountMatch?amountMatch[0].replace(/,/g,""):"";
+  const period=document.createElement("select"),periods=[["once","One-time / fixed price"],["hour","Per hour"],["day","Per day"],["week","Per week"],["month","Per month"],["year","Per year"]];
+  period.innerHTML=periods.map(([v,t])=>'<option value="'+v+'">'+t+'</option>').join("");
+  const detected=raw.match(/per\\s+(hour|day|week|month|year)/i);period.value=detected?detected[1].toLowerCase():"once";
+  const hint=document.createElement("small");hint.textContent="Set the amount and choose how often it is charged. Leave the amount empty for Contact for pricing.";
+  const update=()=>{const n=Number(amount.value),unit=period.value;item.price=amount.value!==""&&Number.isFinite(n)&&n>=0?"ZMW "+n.toLocaleString("en-US",{maximumFractionDigits:2})+(unit==="once"?"":" / "+unit):"Contact for pricing";setDirty();};
+  amount.addEventListener("input",update);period.addEventListener("change",update);
+  const grid=document.createElement("div");grid.className="field-grid";const amountWrap=document.createElement("div");amountWrap.className="field";const amountLabel=document.createElement("label");amountLabel.textContent="Amount (ZMW)";amountWrap.append(amountLabel,amount);const periodWrap=document.createElement("div");periodWrap.className="field";const periodLabel=document.createElement("label");periodLabel.textContent="Charging period";periodWrap.append(periodLabel,period);grid.append(amountWrap,periodWrap);wrap.append(grid,hint);return wrap;
+ }
  if(path[0]==="services"&&path.length===3&&key==="category"){
   const select=document.createElement("select");select.innerHTML='<option value="">Choose a service category</option>'+SERVICE_CATEGORIES.map(item=>'<option value="'+item.value+'">'+item.label+'</option>').join("");select.value=String(value||"");
   select.addEventListener("change",()=>{setAt(path,select.value);const item=getAt(path.slice(0,2));if(!item.badge||item.badge==="New service")setAt(path.slice(0,2).concat("badge"),SERVICE_CATEGORIES.find(x=>x.value===select.value)?.label||"New service");});
