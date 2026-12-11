@@ -45,8 +45,13 @@ export async function onRequest({request,params}){
    "seo":"Be easier to find when customers search Google. Get keyword research, on-page optimisation, Google Business Profile support, local SEO and performance tracking with a monthly report. From ZMW 250. Let's help the right customers find you."
   };
   const title=String(service.title+" | AEmet Systems"),description=String(service.share_caption||offers[id]||service.seo_description||service.description||"Explore this AEmet Systems service."),pageUrl=new URL("/service.html?id="+encodeURIComponent(id),url.origin).href;
-  const version=shareVersion(service),image=new URL("/share-image/"+encodeURIComponent(id)+"?v="+version,url.origin).href;
-  const fallbacks=[new URL("/share-images/"+encodeURIComponent(id)+".jpg",url.origin).href,safeImage(service.image,url.origin),...(Array.isArray(service.gallery)?service.gallery.map(item=>safeImage(item,url.origin)).filter(Boolean):[])];
+  const version=shareVersion(service);
+  // Publish the original service image first. Some social crawlers reject same-site
+  // image-proxy responses even when the browser can open them; direct image URLs
+  // are more reliably fetched and decoded by WhatsApp/Facebook.
+  const directImage=safeImage(service.image,url.origin);
+  const image=directImage?directImage+(directImage.includes("?")?"&":"?")+"v="+version:new URL("/share-image/"+encodeURIComponent(id)+"?v="+version,url.origin).href;
+  const fallbacks=[new URL("/share-image/"+encodeURIComponent(id)+"?v="+version,url.origin).href,new URL("/share-images/"+encodeURIComponent(id)+".jpg",url.origin).href,...(Array.isArray(service.gallery)?service.gallery.map(item=>safeImage(item,url.origin)).filter(Boolean):[])];
   return responseHtml({title,description,pageUrl,previewUrl:url.href,image,alternateImages:fallbacks,type:"website"});
  }catch{return new Response("Share information is temporarily unavailable.",{status:503,headers:{"cache-control":"no-store"}});}
 }
