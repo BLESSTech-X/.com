@@ -1,8 +1,18 @@
-const allowedHosts=new Set(["i.ibb.co","images.unsplash.com","aemetsys.pages.dev"]);
+function isPublicHostname(host){
+ const h=String(host||"").toLowerCase().replace(/\\.$/,"");
+ if(!h||h==="localhost"||h.endsWith(".localhost")||h.endsWith(".local")||h.endsWith(".internal")||h.includes(":"))return false;
+ const parts=h.split(".");
+ if(parts.length===4&&parts.every(part=>/^\\d+$/.test(part))){
+  const n=parts.map(Number),[a,b]=n;
+  if(n.some(v=>v<0||v>255)||a===0||a===10||a===127||a>=224||(a===169&&b===254)||(a===172&&b>=16&&b<=31)||(a===192&&b===168)||(a===100&&b>=64&&b<=127)||(a===198&&(b===18||b===19)))return false;
+  return true;
+ }
+ return h.includes(".")&&!h.startsWith(".")&&!h.endsWith(".");
+}
 function safeCandidate(value,base,baseHost){
  try{
   const u=new URL(String(value||""),base);
-  if(u.protocol!=="https:"||(!allowedHosts.has(u.hostname)&&u.hostname!==baseHost))return "";
+  if(u.protocol!=="https:"||!isPublicHostname(u.hostname))return "";
   if(u.hostname===baseHost&&/^\/(share|share-image)\//.test(u.pathname))return "";
   return u.href;
  }catch{return "";}
@@ -22,9 +32,9 @@ export async function onRequest({request,params}){
   for(const candidate of candidates){
    let upstream;
    try{upstream=await fetch(candidate,{headers:{"accept":"image/jpeg,image/png,image/webp,image/avif,image/*;q=0.8"},redirect:"follow"});}catch{continue;}
-   const type=upstream.headers.get("content-type")||"",length=Number(upstream.headers.get("content-length")||0);
+   const type=upstream.headers.get("content-type")||"";
    let finalHost="";try{finalHost=new URL(upstream.url||candidate).hostname;}catch{}
-   if(!upstream.ok||!type.toLowerCase().startsWith("image/")||length>12*1024*1024||(!allowedHosts.has(finalHost)&&finalHost!==baseHost)){try{await upstream.body?.cancel();}catch{}continue;}
+   if(!upstream.ok||!type.toLowerCase().startsWith("image/")||!isPublicHostname(finalHost)){try{await upstream.body?.cancel();}catch{}continue;}
    const headers=new Headers({"content-type":type.split(";")[0],"cache-control":"public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400","x-content-type-options":"nosniff","access-control-allow-origin":"*"});
    const etag=upstream.headers.get("etag");if(etag)headers.set("etag",etag);
    return new Response(request.method==="HEAD"?null:upstream.body,{status:200,headers});
