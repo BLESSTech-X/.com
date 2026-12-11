@@ -425,10 +425,12 @@
         "Sales Analytics"
       ],
       "demo_links": [],
-      "category": "ecommerce"
+      "category": "ecommerce",
+      "share_caption": "",
+      "seo_description": ""
     },
     {
-      "badge": null,
+      "badge": "Websites",
       "price": "ZMW 450",
       "sort_order": 20,
       "featured": true,
@@ -454,7 +456,9 @@
         "E-commerce Ready Architecture"
       ],
       "demo_links": [],
-      "category": "websites"
+      "category": "websites",
+      "share_caption": "",
+      "seo_description": ""
     },
     {
       "badge": "🛒 E-commerce",
@@ -481,10 +485,12 @@
         "Inventory Management"
       ],
       "demo_links": [],
-      "category": "ecommerce"
+      "category": "ecommerce",
+      "share_caption": "",
+      "seo_description": ""
     },
     {
-      "badge": null,
+      "badge": "Branding",
       "price": "ZMW 150",
       "sort_order": 40,
       "featured": true,
@@ -510,10 +516,12 @@
         "Social Media Profile Assets"
       ],
       "demo_links": [],
-      "category": "branding"
+      "category": "branding",
+      "share_caption": "",
+      "seo_description": ""
     },
     {
-      "badge": null,
+      "badge": "Graphic Design",
       "price": "ZMW K200",
       "sort_order": 50,
       "featured": true,
@@ -538,10 +546,12 @@
         "Digital Ad Creatives"
       ],
       "demo_links": [],
-      "category": "graphics"
+      "category": "graphics",
+      "share_caption": "",
+      "seo_description": ""
     },
     {
-      "badge": null,
+      "badge": "Business Setup",
       "price": "ZMW 150",
       "sort_order": 60,
       "featured": true,
@@ -566,10 +576,12 @@
         "Basic SEO Implementation"
       ],
       "demo_links": [],
-      "category": "business"
+      "category": "business",
+      "share_caption": "",
+      "seo_description": ""
     },
     {
-      "badge": null,
+      "badge": "Marketing",
       "price": "ZMW 350/month",
       "sort_order": 70,
       "featured": true,
@@ -593,10 +605,12 @@
         "Monthly Report"
       ],
       "demo_links": [],
-      "category": "marketing"
+      "category": "marketing",
+      "share_caption": "",
+      "seo_description": ""
     },
     {
-      "badge": null,
+      "badge": "Marketing",
       "price": "ZMW 250",
       "sort_order": 80,
       "featured": true,
@@ -620,11 +634,13 @@
         "Monthly Ranking Report"
       ],
       "demo_links": [],
-      "category": "marketing"
+      "category": "marketing",
+      "share_caption": "",
+      "seo_description": ""
     },
     {
       "badge": "30-Day Live Training",
-      "price": "Contact for pricing",
+      "price": "K50/Day",
       "sort_order": 99,
       "featured": true,
       "published": true,
