@@ -151,4 +151,128 @@
 <script src="/site-visual-editor.js" defer></script>
 <script src="/command-center-navigation.js?v=20261210-5"></script>
 <script src="/client-management.js?v=20261211-project-layout2" defer></script>
-<script src="/sales-operations.js?v=20261211-2" defer></script></body></html>
+<script src="/sales-operations.js?v=20261211-2" defer></script>
+<style id="aemet-layout-hardening">
+/* AEmet Command Centre — desktop and laptop layout hardening */
+#view-dashboard,#view-clients,.view,.main,.maincol,.staff-wrap,.client-ops,
+.staff-panel,.panel,.editor-section,.blog-layout,.blog-list,.blog-editor,
+.client-work-grid,.client-workspace-panel,.client-workspace-panel.active,
+.request-inbox-panel,.request-inbox-grid,.project-pipeline,.project-editor,
+#adminServicePages,#projectEditor,#staffConversation,#staffMessages,
+#dashboardWorkspace,#dashboardClientProjects,#staffNotifications,
+#salesLeadList,#staffRequestList,#accountList,#conversationRequestList,
+#editor-home,#editor-services,#editor-portfolio,#editor-visuals,
+#cmsSettingsPanel,#reviewsManager,#mediaGrid {
+  min-width:0;
+  max-width:100%;
+}
+.view.active,.client-workspace-panel.active {width:100%;}
+.view *, .client-ops * {min-width:0;}
+.view img,.client-ops img {max-width:100%;height:auto;}
+.view h1,.view h2,.view h3,.view p,.view small,.view label,
+.client-ops h1,.client-ops h2,.client-ops h3,.client-ops p,
+.client-ops small,.client-ops label {
+  overflow-wrap:anywhere;
+}
+.view button,.view a.btn,.client-ops button,.client-ops a.btn {
+  max-width:100%;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  line-height:1.35;
+}
+.view input,.view select,.view textarea,
+.client-ops input,.client-ops select,.client-ops textarea {
+  min-width:0;
+  max-width:100%;
+}
+.layout {grid-template-columns:248px minmax(0,1fr);}
+.maincol,.main {min-width:0;width:100%;}
+.main {overflow-x:clip;}
+.topbar {min-width:0;gap:12px;}
+.topbar>.crumb {min-width:0;overflow-wrap:anywhere;}
+.top-actions {min-width:0;max-width:65%;flex-wrap:wrap;justify-content:flex-end;}
+.content-grid {grid-template-columns:minmax(0,1.45fr) minmax(0,.8fr);}
+.blog-layout {grid-template-columns:minmax(0,.85fr) minmax(0,1.35fr);}
+.field-grid,.project-editor-grid,.project-dynamic-fields,
+.staff-form-grid {grid-template-columns:repeat(2,minmax(0,1fr));}
+.field,.project-dynamic-fields .project-field {min-width:0;}
+.media-grid {grid-template-columns:repeat(auto-fit,minmax(180px,1fr));}
+.client-work-grid {display:grid;grid-template-columns:minmax(0,1fr);gap:14px;}
+.client-section-heading,.pagehead,.editor-head,.staff-top {
+  min-width:0;flex-wrap:wrap;align-items:flex-start;
+}
+.client-section-heading>div,.pagehead>div,.editor-head>div,.staff-top>div {min-width:0;flex:1 1 240px;}
+.client-section-heading>button,.client-section-heading>.btn,
+.pagehead>.btn,.editor-head>.btn {flex:0 1 auto;}
+.client-workspace-tabs {max-width:100%;overflow-x:auto;flex-wrap:nowrap;}
+.client-workspace-tabs button {flex:0 0 auto;white-space:nowrap;}
+.request-toolbar {display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,220px);gap:9px;}
+.request-toolbar>* {width:100%;min-width:0;}
+.staff-grid {grid-template-columns:repeat(2,minmax(0,1fr));}
+.staff-account,.staff-site,.staff-deliverable,.conversation-history-item {
+  min-width:0;max-width:100%;overflow-wrap:anywhere;
+}
+.staff-account>*,.staff-site>*,.staff-deliverable>* {min-width:0;}
+.staff-list {min-width:0;max-width:100%;}
+.project-pipeline-card {min-width:0;max-width:100%;}
+.project-pipeline-card>* {min-width:0;}
+.project-pipeline-controls,.project-portfolio-actions {min-width:0;max-width:100%;}
+.project-pipeline-controls select {width:100%;min-width:0;}
+.project-card-actions {min-width:0;max-width:100%;flex-wrap:wrap;}
+.project-card-actions button {flex:1 1 125px;min-width:0;}
+.account-profile-details {grid-template-columns:repeat(3,minmax(0,1fr));}
+.conversation-history-item p {max-width:100%;white-space:normal;overflow-wrap:anywhere;}
+/* Data tables stay inside their own scroll region rather than widening the page. */
+.view table {max-width:100%;}
+.view :where(.table-wrap,.table-responsive,.data-table-wrap,.overflow-x-auto) {
+  max-width:100%;min-width:0;overflow-x:auto;overscroll-behavior-inline:contain;
+}
+.view table {border-collapse:collapse;}
+/* Keep popovers, dialogs and overlays usable within the viewport. */
+.view :where(.modal,.dialog,.drawer,.popover,.dropdown-menu) {max-width:min(96vw,100%);}
+@media (max-width:1200px) {
+  .layout {grid-template-columns:210px minmax(0,1fr);}
+  .main {padding-left:clamp(16px,2.2vw,28px);padding-right:clamp(16px,2.2vw,28px);}
+  .stats,.dashboard-metrics {grid-template-columns:repeat(2,minmax(0,1fr));}
+  .media-grid {grid-template-columns:repeat(auto-fit,minmax(160px,1fr));}
+  .account-profile-details {grid-template-columns:repeat(2,minmax(0,1fr));}
+}
+@media (max-width:980px) {
+  .layout {grid-template-columns:190px minmax(0,1fr);}
+  .content-grid,.blog-layout {grid-template-columns:minmax(0,1fr);}
+  .staff-grid {grid-template-columns:minmax(0,1fr);}
+  .topbar {height:auto;min-height:66px;padding-top:10px;padding-bottom:10px;align-items:flex-start;}
+  .top-actions {max-width:60%;}
+  .request-toolbar {grid-template-columns:minmax(0,1fr) minmax(130px,190px);}
+}
+@media (max-width:800px) {
+  .layout {grid-template-columns:170px minmax(0,1fr);}
+  .topbar {position:relative;}
+  .top-actions {max-width:58%;}
+  .pagehead {gap:12px;}
+  .client-section-heading {gap:10px;}
+  .request-toolbar {grid-template-columns:minmax(0,1fr);}
+  .field-grid,.project-editor-grid,.project-dynamic-fields,.staff-form-grid {
+    grid-template-columns:minmax(0,1fr);
+  }
+  .field.full,.project-editor-grid .wide,.project-dynamic-fields .project-field.wide,
+  .staff-form-grid .wide {grid-column:auto;}
+}
+@media (max-width:720px) {
+  .layout {display:block;}
+  .topbar {position:sticky;top:0;z-index:15;display:flex;flex-wrap:wrap;}
+  .top-actions {max-width:100%;width:auto;}
+  .client-work-grid {grid-template-columns:minmax(0,1fr);}
+  .account-profile-details {grid-template-columns:repeat(2,minmax(0,1fr));}
+}
+@media (max-width:480px) {
+  .topbar {gap:7px;}
+  .top-actions {width:100%;justify-content:flex-start;}
+  .top-actions .btn {flex:1 1 auto;}
+  .stats,.dashboard-metrics,.quick-grid,.media-grid {grid-template-columns:repeat(2,minmax(0,1fr));}
+  .account-profile-details {grid-template-columns:minmax(0,1fr);}
+  .staff-account,.staff-site,.staff-deliverable {align-items:flex-start;flex-direction:column;}
+  .review-admin-summary>div {min-width:0;flex:1 1 120px;}
+}
+</style>
+</body></html>
