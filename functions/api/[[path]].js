@@ -594,10 +594,9 @@ async function api(context){
       if(amount>balance+0.009)return json({error:"Payment exceeds this service's remaining balance of ZMW "+balance.toFixed(2)+"."},400);
       const cd=parse(customer.data_json,{}),pid=id("inc"),stamp=now(),paymentData={type:"payment",customer_id:customerId,service_id:serviceId,quotation_id:sd.quotation_id||"",quotation_number:sd.quotation_number||"",client_name:cd.name||customer.title,email:cd.email||"",phone:cd.phone||"",service_name:sd.service_name||service.title,amount,currency:"ZMW",payment_date:safeText(input.paymentDate,30)||stamp.slice(0,10),method:safeText(input.method,60)||"Other",reference:safeText(input.reference,140),notes:safeText(input.notes,2000)};
       const title="Payment · "+paymentData.client_name;
-      await env.DB.batch([
-        env.DB.prepare("INSERT INTO records(id,collection,title,status,data_json,customer_id,created_at,updated_at) VALUES(?,'income',?,'recorded',?,?,?,?)").bind(pid,title,JSON.stringify(paymentData),customerId,stamp,stamp),
-        env.DB.prepare("UPDATE records SET updated_at=? WHERE id=? AND collection='customer_services' AND customer_id=?").bind(stamp,serviceId,customerId)
-      ]);
+      const inserted=await env.DB.prepare("INSERT INTO records(id,collection,title,status,data_json,customer_id,created_at,updated_at) SELECT ?,'income',?,'recorded',?,?,?,? WHERE EXISTS (SELECT 1 FROM records s WHERE s.id=? AND s.collection='customer_services' AND s.customer_id=? AND COALESCE(json_extract(s.data_json,'$.service_status'),'active')<>'cancelled' AND ? <= CAST(COALESCE(json_extract(s.data_json,'$.total'),0) AS REAL)-COALESCE((SELECT SUM(CAST(COALESCE(json_extract(p.data_json,'$.amount'),0) AS REAL)) FROM records p WHERE p.collection='income' AND p.customer_id=? AND json_extract(p.data_json,'$.service_id')=?),0)+0.000001)").bind(pid,title,JSON.stringify(paymentData),customerId,stamp,stamp,serviceId,customerId,amount,customerId,serviceId).run();
+      if(Number(inserted.meta?.changes||0)!==1)return json({error:"The service balance changed while saving. Refresh the customer workspace and try again."},409);
+      await env.DB.prepare("UPDATE records SET updated_at=? WHERE id=? AND collection='customer_services' AND customer_id=?").bind(stamp,serviceId,customerId).run();
       await audit(env.DB,staff.email,"customer.service.payment","income",pid,"Recorded ZMW "+amount.toFixed(2)+" for "+paymentData.service_name);
       return json({ok:true,item:{id:pid,collection:"income",title,status:"recorded",data:paymentData,customer_id:customerId,created_at:stamp,updated_at:stamp}},201);
     }
