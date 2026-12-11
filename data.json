@@ -205,6 +205,22 @@
       "before": null,
       "source_project_id": "svc_13d0484159dd4117",
       "related_service_id": "logo-branding"
+    },
+    {
+      "detail": "High end proffessional website",
+      "title": "Website / e-commerce",
+      "tags": [
+        "websites"
+      ],
+      "id": "client-project-svc_f94825dd4ebf4b7a",
+      "image": "https://aemetsys.pages.dev/uploads/client-work/Screenshot-44-asset_b2664b4abdd34c3c.webp",
+      "after": "https://aemetsys.pages.dev/uploads/screenshot-45-14372989.png",
+      "live_url": "https://wellness-a3c.pages.dev",
+      "description": "High end proffessional website",
+      "category": "websites",
+      "verified_results": true,
+      "before": null,
+      "source_project_id": "svc_f94825dd4ebf4b7a"
     }
   ],
   "contact_page": {
