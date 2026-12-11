@@ -12,6 +12,32 @@ body{background:#f5f8fc;color:#152a42;font-family:'DM Sans',sans-serif}.service-
 @media(max-width:850px){.service-hero-modern{grid-template-columns:1fr}.service-hero-modern img{order:-1;min-height:0;max-height:none;aspect-ratio:16/9}.service-columns{grid-template-columns:1fr}.service-side-modern{position:static}.service-index-grid,.service-related-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.service-shell{width:calc(100% - 24px);padding-top:18px}.service-hero-modern{padding:16px;border-radius:18px}.service-hero-modern h1{font-size:2rem}.service-feature-grid,.service-gallery-modern{grid-template-columns:repeat(2,minmax(0,1fr))}.service-index-grid,.service-related-grid{grid-template-columns:1fr}.service-panel-modern{padding:17px}.service-actions-modern a,.service-actions-modern button{flex:1}}
  .service-actions-modern button{font-family:inherit;cursor:pointer;border:0;appearance:none;-webkit-appearance:none}.service-actions-modern button:disabled{opacity:.7;cursor:wait}
+
+/* Service imagery: show complete artwork instead of cropping it. */
+.service-index-image{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:16/10;padding:10px;background:#f4f7fb}
+.service-index-image img{width:100%;height:100%;object-fit:contain;object-position:center}
+.service-hero-image{display:flex;align-items:center;justify-content:center;width:100%;min-height:310px;max-height:470px;aspect-ratio:4/3;padding:12px;background:#f4f7fb;border-radius:18px;overflow:hidden}
+.service-hero-image img{display:block;width:100%;height:100%;max-height:440px;object-fit:contain;object-position:center;border-radius:10px}
+.service-gallery-modern{align-items:stretch}
+.service-gallery-item{position:relative;display:flex;align-items:center;justify-content:center;min-width:0;aspect-ratio:4/3;padding:8px;overflow:hidden;border:1px solid #e5ebf2;border-radius:12px;background:#f4f7fb;cursor:zoom-in}
+.service-gallery-item img{display:block;width:100%;height:100%;object-fit:contain;object-position:center;transition:transform .2s}
+.service-gallery-item:hover img{transform:scale(1.025)}
+.service-gallery-item span{position:absolute;right:8px;bottom:8px;padding:6px 9px;border-radius:8px;background:#102b49e8;color:#fff;font-size:.68rem;font-weight:800}
+.service-gallery-hint{margin:-5px 0 13px;color:#71849a;font-size:.78rem}
+.service-related-card>img{display:block;width:100%;aspect-ratio:16/10;object-fit:contain;object-position:center;padding:9px;background:#f4f7fb}
+.service-lightbox{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:64px 76px 48px;background:rgba(5,15,28,.96)}
+.service-lightbox.is-open{display:flex}
+.service-lightbox figure{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;width:100%;height:100%;margin:0}
+.service-lightbox figure img{display:block;max-width:100%;max-height:calc(100vh - 135px);width:auto;height:auto;object-fit:contain}
+.service-lightbox figcaption{color:#fff;font-size:.82rem;text-align:center}
+.service-lightbox button{position:absolute;display:flex;align-items:center;justify-content:center;width:44px;height:44px;border:1px solid #ffffff40;border-radius:50%;background:#ffffff16;color:#fff;font-size:1.1rem;cursor:pointer}
+.service-lightbox button:disabled{opacity:.35;cursor:default}
+.service-lightbox-close{top:18px;right:20px}
+.service-lightbox-prev{left:18px;top:50%;transform:translateY(-50%)}
+.service-lightbox-next{right:18px;top:50%;transform:translateY(-50%)}
+body.service-lightbox-open{overflow:hidden}
+@media(max-width:850px){.service-hero-image{min-height:0;max-height:none;aspect-ratio:16/9}.service-hero-image img{max-height:none}}
+@media(max-width:560px){.service-lightbox{padding:58px 12px 32px}.service-lightbox-prev{left:8px}.service-lightbox-next{right:8px}.service-lightbox figure img{max-height:calc(100vh - 125px)}.service-gallery-item{padding:5px}.service-gallery-item span{font-size:.6rem;padding:5px 7px}}
 </style></head><body>
 <main class="service-shell"><div id="servicePageContent"><div class="service-loading"><i class="fa-solid fa-spinner fa-spin"></i> Loading AEmet services…</div></div><footer style="padding:25px 2px 12px;border-top:1px solid #e2eaf2;color:#8291a2;font-size:.77rem;margin-top:22px">© <span id="serviceYear"></span> AEmet Systems · Digital solutions for businesses and entrepreneurs.</footer></main>
 <script src="/service-page.js?v=20261210-3"></script><script src="/site-navigation.js?v=20261210-4" defer></script></body></html>
