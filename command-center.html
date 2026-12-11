@@ -68,6 +68,14 @@
 <link rel="stylesheet" href="/command-center-premium.css?v=1">
 <link rel="stylesheet" href="/command-center-workspace.css?v=1">
 <link rel="stylesheet" href="/command-center-redesign.css?v=20261210-3">
+<style id="customer-room-tab-visibility-fix">
+/* Customer room sections use grid/flex layouts; enforce the native hidden state
+   so inactive panels cannot be exposed by a display rule after tabs move. */
+.client-ops .sales-room-tab-panel[hidden],
+.client-ops [data-room-tab-panel][hidden]{display:none!important}
+.client-ops .sales-room-tab-panel:not([hidden]),
+.client-ops [data-room-tab-panel]:not([hidden]){display:block}
+</style>
 </head>
 <body>
 <div class="layout">
