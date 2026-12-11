@@ -29,7 +29,8 @@
     "/article.html",
     "/client-login.html",
     "/client-dashboard.html",
-    "/client-management.html"
+    "/client-management.html",
+    "/share-image/*"
   ],
   "exclude": []
 }
