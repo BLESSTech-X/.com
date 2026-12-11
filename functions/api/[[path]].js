@@ -721,7 +721,7 @@ async function api(context){
       const [customerRows,accountRows,activityRows]=await Promise.all([
         env.DB.prepare("SELECT id,title,status,data_json,customer_id,created_at,updated_at FROM records WHERE collection='clients' ORDER BY updated_at DESC").all(),
         env.DB.prepare("SELECT id,full_name,email,phone,customer_id,status,created_at,last_login_at FROM client_accounts ORDER BY created_at DESC").all(),
-        env.DB.prepare("SELECT id,collection,title,status,data_json,customer_id,created_at,updated_at FROM records WHERE collection<>'clients' AND (customer_id<>'' OR collection IN ('leads','documents','income','projects') OR COALESCE(json_extract(data_json,'$.email'),'')<>'' OR COALESCE(json_extract(data_json,'$.phone'),'')<>'' OR COALESCE(json_extract(data_json,'$.mobile'),'')<>'') ORDER BY updated_at DESC").all()
+        env.DB.prepare("SELECT id,collection,title,status,data_json,customer_id,created_at,updated_at FROM records WHERE collection<>'clients' AND (customer_id<>'' OR collection IN ('leads','documents','income','projects') OR COALESCE(json_extract(CASE WHEN json_valid(data_json) THEN data_json ELSE '{}' END,'$.email'),'')<>'' OR COALESCE(json_extract(CASE WHEN json_valid(data_json) THEN data_json ELSE '{}' END,'$.phone'),'')<>'' OR COALESCE(json_extract(CASE WHEN json_valid(data_json) THEN data_json ELSE '{}' END,'$.mobile'),'')<>'') ORDER BY updated_at DESC").all()
       ]);
       const rooms=customerRows.results||[],accounts=accountRows.results||[],activities=activityRows.results||[];
       const roomData=r=>parse(r.data_json,{}),emailKey=v=>customerEmailKey(v),phoneKey=v=>customerPhoneKey(v);
