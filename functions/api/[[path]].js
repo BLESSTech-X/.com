@@ -635,8 +635,9 @@ async function api(context){
       const paymentRows=await env.DB.prepare("SELECT data_json FROM records WHERE collection='income' AND customer_id=?").bind(service.customer_id).all();
       const hasPayments=(paymentRows.results||[]).some(r=>parse(r.data_json,{}).service_id===serviceId);
       if(hasPayments)return json({error:"This service has payment history. Cancel it instead so the financial history is preserved."},409);
-      await env.DB.prepare("DELETE FROM records WHERE id=? AND collection='customer_services'").bind(serviceId).run();
-      await audit(env.DB,staff.email,"customer.service.delete","customer_services",serviceId,"Deleted unpaid service "+service.title);
+      const data=parse(service.data_json,{}),stamp=now();data.service_status="deleted";data.deleted_at=stamp;
+      await env.DB.prepare("UPDATE records SET status='deleted',data_json=?,updated_at=? WHERE id=? AND collection='customer_services'").bind(JSON.stringify(data),stamp,serviceId).run();
+      await audit(env.DB,staff.email,"customer.service.delete","customer_services",serviceId,"Archived unpaid service "+service.title);
       return json({ok:true});
     }
     const customerRoomMatch=route.match(/^client-admin\/customers\/([^/]+)\/room$/);
@@ -670,6 +671,7 @@ async function api(context){
           const line=items[i],lineId=safeText(line.line_id,100),serviceId="svc_"+quote.id+"_"+lineId;
           let existing=recordRows.find(r=>r.collection==="customer_services"&&parse(r.data_json,{}).quotation_id===quote.id&&parse(r.data_json,{}).line_id===lineId);
           const oldData=existing?parse(existing.data_json,{}):{};
+          if(existing&&oldData.service_status==="deleted")continue;
           const serviceStatus=oldData.service_status==="cancelled"?"cancelled":(["rejected","cancelled"].includes(quoteStatus)?"cancelled":"active");
           const serviceData={...oldData,customer_id:customerId,quotation_id:quote.id,quotation_number:safeText(qd.number,80),line_id:lineId,service_id:safeText(line.service_id,100),service_name:safeText(line.service_name||line.title||"Service",180),description:safeText(line.description,3000),quantity:Math.max(0,Number(line.quantity)||0),unit_price:Math.max(0,Number(line.unit_price)||0),total:Math.max(0,(Number(line.quantity)||0)*(Number(line.unit_price)||0)),currency:"ZMW",quote_status:quoteStatus,service_status:serviceStatus,created_at:oldData.created_at||quote.created_at};
           const stamp=now();
