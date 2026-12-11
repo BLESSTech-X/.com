@@ -431,6 +431,12 @@ async function api(context){
     if(!staff||staff.role!=="owner")return json({error:"Staff authentication required."},401);
     if(!env.DB)return json({error:"Database binding DB is not configured."},503);
     if(["POST","PUT","PATCH","DELETE"].includes(method)&&!originOK(request))return json({error:"Invalid request origin."},403);
+    if(route==="client-admin/customer-identity-status"&&method==="GET"){
+      const [recordInfo,accountInfo]=await Promise.all([env.DB.prepare("PRAGMA table_info(records)").all(),env.DB.prepare("PRAGMA table_info(client_accounts)").all()]);
+      const recordColumns=(recordInfo.results||[]).map(x=>x.name),accountColumns=(accountInfo.results||[]).map(x=>x.name);
+      const missing=[...(!recordColumns.includes("customer_id")?["records.customer_id"]:[]),...(!accountColumns.includes("customer_id")?["client_accounts.customer_id"]:[])];
+      return json({ready:missing.length===0,missing,recordCustomerId:recordColumns.includes("customer_id"),accountCustomerId:accountColumns.includes("customer_id")});
+    }
     if(route==="client-admin/services"&&method==="GET"){try{const content=await contentRead(env);const items=(Array.isArray(content.data.services)?content.data.services:[]).filter(s=>s&&s.published!==false).sort((x,y)=>(x.sort_order||0)-(y.sort_order||0)).map(s=>({id:s.id,title:s.title,price:s.price,description:s.description||"",image:s.image||s.image_url||s.cover_image||(Array.isArray(s.gallery)?s.gallery[0]:"")||""}));return json({items});}catch(e){return json({error:"Service catalogue unavailable: "+e.message},503);}}
     if(route==="client-admin/notifications"&&method==="GET"){const rows=await env.DB.prepare("SELECT id,request_id,title,body,href,created_at,read_at FROM client_notifications WHERE audience='staff' AND recipient_id='' ORDER BY created_at DESC LIMIT 40").all();const count=await env.DB.prepare("SELECT COUNT(*) AS total FROM client_notifications WHERE audience='staff' AND recipient_id='' AND read_at=''").first();return json({items:rows.results||[],unreadCount:Number(count?.total||0)});}
     if(route==="client-admin/notifications/read"&&method==="POST"){const input=await request.json().catch(()=>({})),nid=safeText(input.id,100),stamp=now();if(nid)await env.DB.prepare("UPDATE client_notifications SET read_at=? WHERE id=? AND audience='staff' AND recipient_id='' AND read_at=''").bind(stamp,nid).run();else await env.DB.prepare("UPDATE client_notifications SET read_at=? WHERE audience='staff' AND recipient_id='' AND read_at=''").bind(stamp).run();return json({ok:true});}
