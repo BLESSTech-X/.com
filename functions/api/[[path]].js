@@ -784,16 +784,18 @@ async function api(context){
       for(const account of accounts){
         const identity=identityOf({name:account.full_name,email:account.email,phone:account.phone});
         const candidates=identityCandidates(identity),ambiguous=hasAmbiguousMatch(identity);
-        let room=rooms.find(r=>r.id===account.customer_id);
-        if(room&&!accountMatchesRoom(identity,room))room=null;
-        if(!room&&!ambiguous)room=findRoom(identity);
-        if(!room)room=createRoom(identity,"Portal registration",account.created_at,{portal_account_id:account.id,...(ambiguous?{identity_review_required:true}:{})});
+        // A portal account's established customer_id is also an ownership link.
+        // Never redirect it to another room merely because profile details differ.
+        let room=account.customer_id?rooms.find(r=>r.id===account.customer_id):null;
+        if(room&&!accountMatchesRoom(identity,room))flagIdentityReview(room);
+        if(!room&&!account.customer_id&&!ambiguous)room=findRoom(identity);
+        if(!room&&!account.customer_id)room=createRoom(identity,"Portal registration",account.created_at,{portal_account_id:account.id,...(ambiguous?{identity_review_required:true}:{})});
         if(ambiguous){
           for(const candidate of [...new Map([...candidates.byEmail,...candidates.byPhone].map(r=>[r.id,r])).values()])flagIdentityReview(candidate);
-          flagIdentityReview(room);
+          if(room)flagIdentityReview(room);
         }
-        if(account.customer_id!==room.id)pending.push(env.DB.prepare("UPDATE client_accounts SET customer_id=?,updated_at=? WHERE id=?").bind(room.id,now(),account.id));
-        account.customer_id=room.id;
+        if(room&&account.customer_id!==room.id)pending.push(env.DB.prepare("UPDATE client_accounts SET customer_id=?,updated_at=? WHERE id=?").bind(room.id,now(),account.id));
+        if(room)account.customer_id=room.id;
       }
       for(const record of activities){
         const d=parse(record.data_json,{}),identity=identityOf(d);
