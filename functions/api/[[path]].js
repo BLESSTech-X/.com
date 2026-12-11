@@ -696,7 +696,7 @@ async function api(context){
         }
       }
       for(let i=0;i<pendingServiceWrites.length;i+=100)await env.DB.batch(pendingServiceWrites.slice(i,i+100));
-      if(pendingServiceWrites.length)recordRows=(await env.DB.prepare("SELECT id,collection,title,status,data_json,customer_id,created_at,updated_at FROM records WHERE customer_id=? AND collection<>'clients' ORDER BY updated_at DESC").bind(customerId).all()).results||[];
+      if(pendingServiceWrites.length)recordRows=(await env.DB.prepare("SELECT id,collection,title,status,data_json,customer_id,created_at,updated_at FROM records WHERE collection<>'clients' AND (customer_id=? OR (COALESCE(customer_id,'')='' AND COALESCE(json_extract(CASE WHEN json_valid(data_json) THEN data_json ELSE '{}' END,'$.customer_id'),'')=?)) ORDER BY updated_at DESC").bind(customerId,customerId).all()).results||[];
       const accountIds=accounts.map(a=>a.id);
       const requests=accountIds.length?(await env.DB.prepare("SELECT r.id,r.client_id,r.subject,r.message,r.request_type,r.service_name,r.service_image,r.status,r.created_at,r.updated_at FROM client_requests r WHERE r.client_id IN ("+accountIds.map(()=>"?").join(",")+") ORDER BY r.updated_at DESC LIMIT 300").bind(...accountIds).all()).results||[]:[];
       const requestIds=requests.map(r=>r.id);
