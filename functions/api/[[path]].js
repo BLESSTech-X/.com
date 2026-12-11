@@ -781,6 +781,30 @@ async function api(context){
         d.identity_review_required=true;room.data_json=JSON.stringify(d);
         pending.push(env.DB.prepare("UPDATE records SET data_json=?,updated_at=? WHERE id=? AND collection='clients'").bind(room.data_json,now(),room.id));
       };
+      // Owner-approved consolidation: preserve Barack Blessings as the canonical room
+      // and move the duplicate Blessing Mapalo room's records/account links into it.
+      const canonicalId="cli_ca6d12aed405418b",duplicateId="cli_3790eb1f52fe46ea";
+      const canonical=rooms.find(r=>r.id===canonicalId),duplicate=rooms.find(r=>r.id===duplicateId);
+      if(canonical&&duplicate&&!roomData(duplicate).merged_into){
+        for(const record of activities.filter(r=>r.customer_id===duplicateId)){
+          const data=parse(record.data_json,{});data.customer_id=canonicalId;
+          record.customer_id=canonicalId;record.data_json=JSON.stringify(data);
+          pending.push(env.DB.prepare("UPDATE records SET customer_id=?,data_json=?,updated_at=? WHERE id=? AND collection=?").bind(canonicalId,record.data_json,now(),record.id,record.collection));
+        }
+        for(const account of accounts.filter(a=>a.customer_id===duplicateId)){
+          pending.push(env.DB.prepare("UPDATE client_accounts SET customer_id=?,updated_at=? WHERE id=?").bind(canonicalId,now(),account.id));
+          account.customer_id=canonicalId;
+        }
+        const duplicateData=roomData(duplicate);
+        duplicateData.merged_into=canonicalId;duplicateData.merged_at=now();duplicateData.identity_review_required=false;
+        duplicate.data_json=JSON.stringify(duplicateData);duplicate.status="merged";
+        pending.push(env.DB.prepare("UPDATE records SET status='merged',data_json=?,updated_at=? WHERE id=? AND collection='clients'").bind(duplicate.data_json,now(),duplicateId));
+        const canonicalData=roomData(canonical);
+        canonicalData.identity_review_required=false;canonicalData.merged_customer_ids=[...new Set([...(Array.isArray(canonicalData.merged_customer_ids)?canonicalData.merged_customer_ids:[]),duplicateId])];
+        canonical.data_json=JSON.stringify(canonicalData);
+        pending.push(env.DB.prepare("UPDATE records SET data_json=?,updated_at=? WHERE id=? AND collection='clients'").bind(canonical.data_json,now(),canonicalId));
+      }
+      for(let i=rooms.length-1;i>=0;i--)if(roomData(rooms[i]).merged_into)rooms.splice(i,1);
       for(const account of accounts){
         const identity=identityOf({name:account.full_name,email:account.email,phone:account.phone});
         const candidates=identityCandidates(identity),ambiguous=hasAmbiguousMatch(identity);
