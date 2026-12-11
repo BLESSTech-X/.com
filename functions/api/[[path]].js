@@ -578,6 +578,24 @@ async function api(context){
       await audit(env.DB,staff.email,"client.deliverable.publish","client_deliverables",did,"Published "+title+" to "+page.title);
       return json({ok:true,item:{id:did,service_page_id:pageId,title,description,link_url:linkUrl,file_url:fileUrl,kind,created_at:stamp,updated_at:stamp}},201);
     }
+    const servicePaymentAllocationMatch=route.match(/^client-admin\/customers\/([^/]+)\/service-payments\/([^/]+)\/allocate$/);
+    if(servicePaymentAllocationMatch&&method==="POST"){
+      const customerId=servicePaymentAllocationMatch[1],paymentId=servicePaymentAllocationMatch[2],input=await request.json().catch(()=>({})),serviceId=safeText(input.serviceId,140);
+      if(!serviceId)return json({error:"Choose the service this existing payment belongs to."},400);
+      const [service,payment]=await Promise.all([
+        env.DB.prepare("SELECT id,data_json,status FROM records WHERE id=? AND collection='customer_services' AND customer_id=?").bind(serviceId,customerId).first(),
+        env.DB.prepare("SELECT id,data_json FROM records WHERE id=? AND collection='income' AND customer_id=?").bind(paymentId,customerId).first()
+      ]);
+      if(!service||!payment)return json({error:"The service or payment record could not be found for this customer."},404);
+      const sd=parse(service.data_json,{}),pd=parse(payment.data_json,{});
+      if(pd.service_id)return json({error:"This payment is already allocated to a service."},409);
+      if(sd.service_status==="cancelled")return json({error:"Choose an active service. Cancelled services cannot receive allocations."},409);
+      const amount=Math.max(0,Number(pd.amount)||0);
+      const updated=await env.DB.prepare("UPDATE records SET data_json=json_set(data_json,'$.service_id',?),updated_at=? WHERE id=? AND collection='income' AND customer_id=? AND COALESCE(json_extract(data_json,'$.service_id'),'')='' AND ? <= (SELECT CAST(COALESCE(json_extract(s.data_json,'$.total'),0) AS REAL)-COALESCE((SELECT SUM(CAST(COALESCE(json_extract(p.data_json,'$.amount'),0) AS REAL)) FROM records p WHERE p.collection='income' AND p.customer_id=? AND json_extract(p.data_json,'$.service_id')=?),0)+0.000001 FROM records s WHERE s.id=? AND s.collection='customer_services' AND s.customer_id=? AND COALESCE(json_extract(s.data_json,'$.service_status'),'active')<>'cancelled')").bind(serviceId,now(),paymentId,customerId,amount,customerId,serviceId,serviceId,customerId).run();
+      if(Number(updated.meta?.changes||0)!==1)return json({error:"This payment could not be allocated. The service may have changed or the remaining balance is too small."},409);
+      await audit(env.DB,staff.email,"customer.service.payment.allocate","income",paymentId,"Allocated existing payment to service "+serviceId);
+      return json({ok:true});
+    }
     const servicePaymentMatch=route.match(/^client-admin\/customers\/([^/]+)\/service-payments$/);
     if(servicePaymentMatch&&method==="POST"){
       const customerId=servicePaymentMatch[1],input=await request.json().catch(()=>({})),serviceId=safeText(input.serviceId,140),amount=Number(input.amount);
