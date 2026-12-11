@@ -30,7 +30,7 @@ const SERVICE_CATEGORIES=[
  {value:"business",label:"Business Setup"},
  {value:"marketing",label:"Marketing"}
 ];
-const slugifyService=value=>String(value||"").normalize("NFKD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().trim().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,80);
+const slugifyService=value=>String(value||"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,80);
 const templates={
 services:{badge:"New service",price:"Contact for pricing",sort_order:99,featured:false,published:false,best_for:"",gallery:[],delivery_time:"To be confirmed",title:"",long_description:"",id:"",image:"",description:"",features:[],demo_links:[],category:"",share_caption:"",seo_description:""},
 portfolio:{detail:"",title:"New project",tags:[],id:"new-project",image:"",after:null,live_url:"",description:"",category:"website",verified_results:false,before:null},
@@ -102,8 +102,11 @@ function fieldControl(key,value,path,full=false){
  if(multiline){control=document.createElement("textarea");control.value=value??"";control.rows=Math.max(3,Math.min(7,Math.ceil(String(value).length/85)));}else{control=document.createElement("input");control.type=inputType(key,value);control.value=value??"";}
  let previewImage=null;control.addEventListener("input",()=>{let v=control.value;if(typeof value==="number")v=v===""?0:Number(v);setAt(path,v);if(previewImage){const src=safeImage(control.value);previewImage.src=src;previewImage.hidden=!src;}});
  wrap.append(control);
+ if(path[0]==="services"&&path.length===3&&key==="id"){
+  control.dataset.serviceIdField="true";control.addEventListener("input",()=>{const item=getAt(path.slice(0,2));item._auto_id=false;});
+ }
  if(path[0]==="services"&&path.length===3&&key==="title"){
-  control.addEventListener("input",()=>{const item=getAt(path.slice(0,2)),next=slugifyService(control.value);if(!item.id||item.id==="new-service"||item._auto_id===true){item.id=next;item._auto_id=true;const idField=$('#itemModalContent [data-service-id-field]');if(idField)idField.value=next;setDirty();}});
+  control.addEventListener("input",()=>{const item=getAt(path.slice(0,2)),next=slugifyService(control.value);if(!item.id||item._auto_id===true){item.id=next;item._auto_id=true;const idField=$("#itemModalContent [data-service-id-field]");if(idField)idField.value=next;setDirty();}});
  }
  if(/image|avatar|logo|og_image|gallery|background|banner|cover|thumbnail|photo|^(after|before)$/.test(key)){
   const src=safeImage(value),preview=document.createElement("div");preview.className="field-image-preview";previewImage=document.createElement("img");previewImage.alt="Image preview";previewImage.src=src;previewImage.hidden=!src;previewImage.onerror=()=>{previewImage.hidden=true;};preview.append(previewImage);const hint=document.createElement("small");hint.textContent=src?"Image preview":"No image selected";preview.append(hint);wrap.append(preview);attachMediaPicker(wrap,control,path,previewImage);
