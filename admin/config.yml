@@ -139,9 +139,6 @@ collections:
                   label: "Gallery Image"
                   name: image
                   widget: image
-              - label: "After"
-                name: after
-                widget: string
               - label: "Live Url"
                 name: live_url
                 widget: string
@@ -154,9 +151,6 @@ collections:
               - label: "Verified Results"
                 name: verified_results
                 widget: boolean
-              - label: "Before"
-                name: before
-                widget: string
           - label: "Contact Page"
             name: contact_page
             widget: object
