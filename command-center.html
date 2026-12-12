@@ -534,4 +534,30 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .cc-compact-expanded>*{max-width:100%;min-width:0}
 @media(max-width:650px){.visual-content-disclosure>.visual-card-summary{min-height:68px!important;padding:8px 43px 8px 9px!important;gap:9px!important}.visual-content-disclosure>.visual-card-summary .visual-card-summary-media{width:56px!important;height:48px!important;flex-basis:56px!important}.cc-compact-summary{min-height:59px!important;padding:8px 42px 8px 9px!important;gap:8px!important}.cc-compact-summary>img{width:48px!important;height:42px!important;flex-basis:48px!important}.cc-compact-expanded{padding:9px!important}}
 </style>
+
+<style id="aemet-command-centre-stretch-v3">
+/* Let the content editor and every expandable record use the full workspace width. */
+.layout{grid-template-columns:248px minmax(0,1fr)!important;width:100%!important;max-width:none!important}
+.maincol{min-width:0!important;width:100%!important}
+.main{width:100%!important;max-width:none!important;margin:0!important;min-width:0!important}
+.view,.view.active{width:100%!important;max-width:none!important;min-width:0!important}
+.view>*{max-width:none!important;min-width:0!important}
+.view .section-stack,.view .editor-section,.view .object-fields,.view .homepage-field-group,
+.view .content-library,.view .visual-content-grid,.view .visual-content-disclosure,
+.view .cc-compact-item{width:100%!important;max-width:none!important;min-width:0!important}
+.view .section-stack{display:grid!important;grid-template-columns:minmax(0,1fr)!important}
+.view .visual-content-grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:9px!important}
+.view .visual-content-disclosure>.visual-card-summary{width:100%!important;min-width:0!important}
+.view .visual-content-disclosure[open]>.visual-card-media,
+.view .visual-content-disclosure[open]>.visual-card-body{width:100%!important;max-width:none!important}
+.view .cc-compact-item{display:block!important}
+.view .cc-compact-expanded{width:100%!important;max-width:none!important}
+@media(max-width:720px){
+ .layout{display:block!important;width:100%!important}
+ .main{width:100%!important;padding-left:12px!important;padding-right:12px!important}
+ .view,.view.active{width:100%!important}
+ .view .editor-section,.view .object-fields,.view .homepage-field-group{padding-left:12px!important;padding-right:12px!important}
+}
+</style>
+
 </body></html>
