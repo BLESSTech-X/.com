@@ -4,6 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#ffffff">
+  <link rel="preconnect" href="https://i.ibb.co" crossorigin>
+  <link rel="preload" as="image" href="https://i.ibb.co/q3tBYPWT/IMG-20261127-WA2531.jpg" fetchpriority="high">
   <title>AEmet Systems</title>
   <style>
     *{box-sizing:border-box}
@@ -44,7 +46,7 @@
 <body>
   <div class="ambient-grid" aria-hidden="true"></div>
   <main class="splash-container" role="status" aria-live="polite">
-    <div class="brand-mark"><img alt="AEmet Systems" class="logo" hidden></div>
+    <div class="brand-mark"><img alt="AEmet Systems" class="logo" src="https://i.ibb.co/q3tBYPWT/IMG-20261127-WA2531.jpg" fetchpriority="high" decoding="async"></div>
     <h1 class="brand-name">AEmet Systems</h1>
     <p class="tagline">Technology that moves ideas forward.</p>
     <div class="loading-area">
@@ -72,8 +74,11 @@
       document.body.style.background=safeColor(config.splash_background,'#ffffff');
       document.body.style.color=safeColor(config.splash_text_color,'#14213d');
       const configuredLogo=String(config.splash_logo||'').trim();
-      if(configuredLogo){logo.src=configuredLogo;logo.hidden=false;logo.onerror=()=>{logo.hidden=true;console.error('The configured App Experience logo could not be loaded:',configuredLogo);};}
-      else{logo.removeAttribute('src');logo.hidden=true;}
+      if(configuredLogo){
+        logo.onerror=()=>{logo.hidden=true;console.error('The configured App Experience logo could not be loaded:',configuredLogo);};
+        if(logo.getAttribute('src')!==configuredLogo){logo.src=configuredLogo;}
+        logo.hidden=false;
+      }else{logo.removeAttribute('src');logo.hidden=true;}
       title.textContent=config.splash_title||'AEmet Systems';
       subtitle.textContent=config.splash_subtitle||'Technology that moves ideas forward.';
       const style=['dots','spinner','bar'].includes(config.loader_style)?config.loader_style:'spinner';
