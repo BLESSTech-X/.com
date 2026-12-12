@@ -8,7 +8,7 @@ const SELECTORS=[
  {selector:".client-ops .staff-site",kind:"site",summary:"b"},
  {selector:".client-ops .staff-deliverable",kind:"deliverable",summary:"b"},
  {selector:".review-admin-grid .review-admin-card",kind:"review",summary:".review-admin-head"},
- {selector:".media-grid .media-card",kind:"media",summary:".media-thumb"},
+ {selector:".media-grid .media-card",kind:"media",summary:".media-thumb,.media-meta"},
  {selector:".staff-list .staff-account:not(.account-profile-card)",kind:"staff",summary:"b"}
 ];
 function makeCompact(card,rule){
