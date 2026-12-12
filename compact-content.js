@@ -37,7 +37,9 @@ function compactServices(){const grid=$("#servicesGrid");if(!grid||grid.dataset.
  if(head)body.append(head);if(copy){const long=card.querySelector(".service-long-description");if(long)body.append(long.cloneNode(true));}
  if(offer){const line=document.createElement("p");line.innerHTML="<strong>Starting price: </strong>"+(offer.querySelector(".service-price")?.textContent||"Contact us");body.append(line);}
  if(actions)body.append(actions);if(cta)body.append(cta);const link=document.createElement("a");link.className="btn btn-outline btn-sm";link.href=card.querySelector(".service-post-details")?.href||"#services";link.textContent="Full service details";body.append(link);d.append(body);card.replaceWith(d);
- });}
+ });
+ const pills=$("#portfolioPills");if(pills&&!pills.dataset.compactBound){pills.dataset.compactBound="true";pills.addEventListener("click",e=>{const p=e.target.closest(".pill");if(!p||!p.dataset.pf)return;const cat=p.dataset.pf;grid.querySelectorAll(".portfolio-compact-row").forEach(card=>card.hidden=!(cat==="all"||card.dataset.category===cat));});}
+}
 function compactPortfolio(){const grid=$("#portfolioGrid");if(!grid||grid.dataset.compactDone)return;grid.dataset.compactDone="1";grid.classList.add("aemet-compact-list");$$(".portfolio-card",grid).forEach(card=>{
  const img=card.querySelector(".portfolio-card-media img"),content=card.querySelector(".portfolio-card-body"),h=content?.querySelector("h3"),p=content?.querySelector("p"),tags=content?.querySelector(".tag-row"),footer=content?.querySelector(".portfolio-card-footer");
  const d=document.createElement("details");d.className="aemet-compact-row portfolio-compact-row";d.dataset.category=card.dataset.category||"";d.dataset.projectId=card.dataset.projectId||"";
@@ -59,8 +61,12 @@ function compactTeam(){const grid=$("#teamGrid");if(!grid||grid.dataset.compactD
 function compactFaq(){const list=$("#faqList");if(!list||list.dataset.compactDone)return;list.dataset.compactDone="1";list.classList.add("aemet-compact-list");$$(".faq-item",list).forEach(item=>{
  const btn=item.querySelector(".faq-q"),answer=item.querySelector(".faq-a");if(!btn||!answer)return;const d=document.createElement("details");d.className="aemet-compact-row faq-compact-row";const s=document.createElement("summary");s.style.gridTemplateColumns="minmax(0,1fr) auto";const c=document.createElement("span");c.className="compact-copy";const h=document.createElement("h3");h.textContent=btn.textContent.trim();c.append(h);const plus=document.createElement("span");plus.className="compact-plus";plus.textContent="＋";plus.setAttribute("aria-hidden","true");s.append(c,plus);d.append(s);const body=document.createElement("div");body.className="compact-expanded";body.textContent=answer.textContent;d.append(body);item.replaceWith(d);
  });}
-function run(){addStyles();compactServices();compactPortfolio();compactTestimonials();compactProcess();compactTeam();compactFaq();}
+function compactAboutTeam(){const grid=$("#teamGrid");if(!grid||grid.dataset.aboutCompactDone)return;const cards=$(".team-member-card",grid);if(!cards.length)return;grid.dataset.aboutCompactDone="1";grid.classList.add("aemet-compact-list");cards.forEach(card=>{
+ const top=card.querySelector(".team-member-top"),body=card.querySelector(".team-member-body"),img=top?.querySelector("img"),name=top?.querySelector("h2"),role=top?.querySelector(".team-member-role"),bio=body?.querySelector(".team-member-bio"),skills=body?.querySelector(".team-member-skills"),quote=body?.querySelector(".team-member-quote");
+ const d=document.createElement("details");d.className="aemet-compact-row about-team-compact-row";const s=document.createElement("summary");const thumb=img?.cloneNode(true)||document.createElement("span");thumb.className="compact-thumb";const copy=document.createElement("span");copy.className="compact-copy";if(name)copy.append(name.cloneNode(true));if(role)copy.append(role.cloneNode(true));if(bio)copy.append(bio.cloneNode(true));const plus=document.createElement("span");plus.className="compact-plus";plus.textContent="＋";plus.setAttribute("aria-hidden","true");s.append(thumb,copy,plus);d.append(s);const expanded=document.createElement("div");expanded.className="compact-expanded";if(bio)expanded.append(bio.cloneNode(true));if(skills)expanded.append(skills.cloneNode(true));if(quote)expanded.append(quote.cloneNode(true));d.append(expanded);card.replaceWith(d);
+ });}
+function run(){addStyles();compactServices();compactPortfolio();compactTestimonials();compactProcess();compactTeam();compactAboutTeam();compactFaq();}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",run,{once:true});else run();
-const observer=new MutationObserver(()=>{if($("#teamGrid")&&!$("#teamGrid").dataset.compactDone)compactTeam();});
+const observer=new MutationObserver(()=>{if($("#teamGrid")&&!$("#teamGrid").dataset.compactDone)compactTeam();compactAboutTeam();});
 observer.observe(document.documentElement,{childList:true,subtree:true});
 })();
