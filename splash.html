@@ -33,7 +33,7 @@
 </head>
 <body>
   <main class="splash-container" role="status" aria-live="polite">
-    <img src="/icon-225.jpg" alt="AEmet Systems" class="logo">
+    <img alt="AEmet Systems" class="logo" hidden>
     <div class="brand-name">AEmet Systems</div>
     <div class="tagline">Websites &amp; E-commerce for Zambia</div>
     <div class="loader" aria-hidden="true"></div>
@@ -52,14 +52,15 @@
       const safeColor=(v,fallback)=>/^#[0-9a-f]{6}$/i.test(String(v||''))?v:fallback;
       let config={};
       try{
-        const response=await fetch('/data.json',{cache:'no-store'});
+        const response=await fetch('/data.json?app_experience='+Date.now(),{cache:'no-store'});
         if(response.ok){const data=await response.json();config=data.app_experience||{};}
       }catch(error){console.warn('Using default splash appearance:',error);}
       if(config.splash_enabled===false){location.replace('/');return;}
       document.body.style.background=safeColor(config.splash_background,'#07152d');
       document.body.style.color=safeColor(config.splash_text_color,'#ffffff');
-      logo.src=config.splash_logo||'/icon-225.jpg';
-      logo.hidden=!logo.src;
+      const configuredLogo=String(config.splash_logo||'').trim();
+      if(configuredLogo){logo.src=configuredLogo;logo.hidden=false;logo.onerror=()=>{logo.hidden=true;console.error('The configured App Experience logo could not be loaded:',configuredLogo);};}
+      else{logo.removeAttribute('src');logo.hidden=true;}
       title.textContent=config.splash_title||'AEmet Systems';
       subtitle.textContent=config.splash_subtitle||'Websites & E-commerce for Zambia';
       const style=['dots','spinner','bar'].includes(config.loader_style)?config.loader_style:'spinner';
