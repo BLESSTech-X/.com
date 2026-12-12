@@ -1,46 +1,36 @@
 (function(){
 "use strict";
-const SELECTORS=[
- {selector:".client-ops .account-profile-card",kind:"account",summary:".account-profile-head"},
- {selector:".client-ops .staff-request-card",kind:"request",summary:".request-card-top"},
- {selector:".client-ops .project-pipeline-card",kind:"project",summary:".project-cover-preview,.project-pipeline-main"},
- {selector:".client-ops .conversation-history-item",kind:"conversation",summary:"div"},
- {selector:".client-ops .staff-site",kind:"site",summary:"b"},
- {selector:".client-ops .staff-deliverable",kind:"deliverable",summary:"b"},
- {selector:".review-admin-grid .review-admin-card",kind:"review",summary:".review-admin-head"},
- {selector:".media-grid .media-card",kind:"media",summary:".media-thumb,.media-meta"},
- {selector:".staff-list .staff-account:not(.account-profile-card)",kind:"staff",summary:"b"}
+const rules=[
+{selector:"#staffRequestList .request-card",kind:"request",title:"h3,b",sub:"small,p",image:"img",status:".request-status-pill"},
+{selector:"#conversationRequestList .conversation-history-item",kind:"conversation",title:"b",sub:"small,p",image:"img"},
+{selector:"#adminServicePages .project-pipeline-card",kind:"project",title:"h3,b",sub:"small,p",image:"img",status:".project-portfolio-state"},
+{selector:"#accountList .account-profile-card",kind:"account",title:"b",sub:"small",image:".account-profile-avatar",status:".account-state"},
+{selector:".sales-room-page .room-record:not(.room-site-card):not(.room-record-collapsible)",kind:"room-record",title:"b",sub:"small",image:".sales-room-media img"},
+{selector:".review-admin-grid .review-admin-card",kind:"review",title:".review-admin-head b",sub:".review-admin-head small",image:".review-admin-avatar",status:".review-admin-status"},
+{selector:".media-grid .media-card",kind:"media",title:".media-meta b",sub:".media-meta small",image:".media-thumb img"}
 ];
-function makeCompact(card,rule){
- if(!card||card.classList.contains("cc-compact-item")||card.closest(".cc-compact-item"))return;
+function compact(card,rule){
+ if(card.dataset.ccCompactDone==="1"||card.classList.contains("cc-compact-card")||card.classList.contains("room-record-collapsible")||card.tagName==="DETAILS")return;
  const details=document.createElement("details");details.className="cc-compact-item cc-compact-"+rule.kind;
- Array.from(card.attributes||[]).forEach(a=>{if(a.name!=="class")details.setAttribute(a.name,a.value);});
  const summary=document.createElement("summary");summary.className="cc-compact-summary";
- const selectors=rule.summary.split(",");
- selectors.forEach(sel=>{
-  const node=card.querySelector(sel.trim());
-  if(node&&!summary.contains(node)){const clone=node.cloneNode(true);clone.querySelectorAll("button,input,select,textarea,a").forEach(x=>x.remove());summary.append(clone);}
- });
- if(!summary.childElementCount){const title=card.querySelector("b,h3,strong");if(title)summary.textContent=title.textContent;}
- const marker=document.createElement("span");marker.className="cc-compact-marker";marker.setAttribute("aria-hidden","true");summary.append(marker);
+ const img=card.querySelector(rule.image||"img");if(img){const im=img.cloneNode(true);im.removeAttribute("id");summary.append(im);}
+ const copy=document.createElement("span");copy.className="cc-compact-copy";
+ const title=card.querySelector(rule.title||"h3,b,strong");if(title){const t=document.createElement("b");t.textContent=title.textContent.trim();copy.append(t);}
+ const sub=card.querySelector(rule.sub||"small,p");if(sub){const p=document.createElement("small");p.textContent=sub.textContent.trim();copy.append(p);}
+ const status=card.querySelector(rule.status||".status,.badge");if(status){const st=status.cloneNode(true);st.querySelectorAll("button,input").forEach(x=>x.remove());copy.append(st);}
+ summary.append(copy);const plus=document.createElement("span");plus.className="cc-compact-marker";summary.append(plus);
  const expanded=document.createElement("div");expanded.className="cc-compact-expanded";
  while(card.firstChild)expanded.append(card.firstChild);
- details.append(summary,expanded);card.replaceWith(details);
+ details.append(summary,expanded);card.dataset.ccCompactDone="1";card.replaceWith(details);
 }
-function compact(scope){
- if(!scope||scope.nodeType!==1&&scope!==document)return;
- SELECTORS.forEach(rule=>{
-  const found=[];
-  if(scope.matches&&scope.matches(rule.selector))found.push(scope);
-  if(scope.querySelectorAll)found.push(...scope.querySelectorAll(rule.selector));
-  found.forEach(card=>makeCompact(card,rule));
+function run(scope){
+ const root=scope&&scope.querySelectorAll?scope:document;
+ rules.forEach(rule=>{
+  const list=[];if(scope&&scope.nodeType===1&&scope.matches(rule.selector))list.push(scope);
+  list.push(...root.querySelectorAll(rule.selector));
+  list.forEach(card=>compact(card,rule));
  });
 }
-function run(){compact(document);}
-if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",run,{once:true});else run();
-const observer=new MutationObserver(records=>{
- for(const record of records)for(const node of record.addedNodes)if(node.nodeType===1)compact(node);
-});
-observer.observe(document.documentElement,{childList:true,subtree:true});
-window.__aemetCompactManagement={refresh:run};
+function start(){run(document);const observer=new MutationObserver(records=>records.forEach(r=>r.addedNodes.forEach(n=>{if(n.nodeType===1)run(n);})));observer.observe(document.body,{childList:true,subtree:true});window.__aemetCompactManagement={refresh:()=>run(document)};}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
 })();
