@@ -16,44 +16,6 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 
-function createAppExperienceShell() {
-  const shell = document.createElement('div');
-  shell.id = 'aemet-app-experience';
-  shell.setAttribute('role','status');
-  shell.setAttribute('aria-live','polite');
-  shell.innerHTML = '<div class="aemet-app-experience-card"><img class="aemet-app-experience-logo" alt=""><strong class="aemet-app-experience-title">AEmet Systems</strong><span class="aemet-app-experience-subtitle">Loading your experience…</span><div class="aemet-app-loader aemet-loader-dots"><i></i><i></i><i></i></div></div>';
-  const style = document.createElement('style');
-  style.textContent = '#aemet-app-experience{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:#07152d;color:#fff;opacity:1;visibility:visible;transition:opacity .35s ease,visibility .35s ease;font-family:inherit}#aemet-app-experience.is-hidden{opacity:0;visibility:hidden;pointer-events:none}#aemet-app-experience .aemet-app-experience-card{display:flex;align-items:center;flex-direction:column;gap:13px;text-align:center;padding:28px}#aemet-app-experience .aemet-app-experience-logo{width:76px;height:76px;object-fit:contain;border-radius:18px}#aemet-app-experience .aemet-app-experience-title{font-size:22px;letter-spacing:.02em}#aemet-app-experience .aemet-app-experience-subtitle{font-size:13px;opacity:.76}#aemet-app-experience .aemet-app-loader{margin-top:12px;color:#3b82f6}#aemet-app-experience .aemet-loader-dots{display:flex;gap:6px}#aemet-app-experience .aemet-loader-dots i{width:7px;height:7px;border-radius:50%;background:currentColor;animation:aemetDot .8s ease-in-out infinite alternate}#aemet-app-experience .aemet-loader-dots i:nth-child(2){animation-delay:.18s}#aemet-app-experience .aemet-loader-dots i:nth-child(3){animation-delay:.36s}#aemet-app-experience .aemet-loader-spinner{width:28px;height:28px;border:3px solid #ffffff35;border-top-color:currentColor;border-radius:50%;animation:aemetSpin .75s linear infinite}#aemet-app-experience .aemet-loader-bar{width:150px;height:4px;background:#ffffff30;border-radius:8px;overflow:hidden}#aemet-app-experience .aemet-loader-bar:after{content:"";display:block;width:42%;height:100%;background:currentColor;border-radius:8px;animation:aemetBar 1.1s ease-in-out infinite}#aemet-app-experience .aemet-skeleton-preview{display:flex;gap:6px;margin-top:5px}.aemet-skeleton-preview i{display:block;width:34px;height:7px;border-radius:6px;background:#ffffff25;animation:aemetPulse 1.2s ease-in-out infinite alternate}@keyframes aemetDot{to{transform:translateY(-6px);opacity:.45}}@keyframes aemetSpin{to{transform:rotate(360deg)}}@keyframes aemetBar{0%{transform:translateX(-110%)}100%{transform:translateX(260%)}}@keyframes aemetPulse{to{opacity:.35}}@media(prefers-reduced-motion:reduce){#aemet-app-experience *,#aemet-app-experience *:before{animation:none!important;transition:none!important}}';
-  document.head.append(style);
-  document.body.append(shell);
-  return shell;
-}
-function finishAppExperience(shell, config) {
-  if (!shell) return;
-  const enabled = config.splash_enabled === true || config.loading_enabled !== false;
-  if (!enabled) { shell.remove(); return; }
-  const logo = shell.querySelector('.aemet-app-experience-logo');
-  const title = shell.querySelector('.aemet-app-experience-title');
-  const subtitle = shell.querySelector('.aemet-app-experience-subtitle');
-  const loader = shell.querySelector('.aemet-app-loader');
-  shell.style.background = /^#[0-9a-f]{6}$/i.test(config.splash_background||'') ? config.splash_background : '#07152d';
-  shell.style.color = /^#[0-9a-f]{6}$/i.test(config.splash_text_color||'') ? config.splash_text_color : '#ffffff';
-  logo.src = config.splash_logo || '';
-  logo.hidden = !config.splash_logo;
-  title.textContent = config.splash_title || 'AEmet Systems';
-  subtitle.textContent = config.splash_subtitle || 'Loading your experience…';
-  loader.style.color = /^#[0-9a-f]{6}$/i.test(config.loader_color||'') ? config.loader_color : '#3b82f6';
-  loader.className = 'aemet-app-loader aemet-loader-' + (['dots','spinner','bar'].includes(config.loader_style) ? config.loader_style : 'dots');
-  if (config.skeleton_enabled === true) {
-    const skeleton = document.createElement('div');
-    skeleton.className = 'aemet-skeleton-preview';
-    skeleton.innerHTML = '<i></i><i></i><i></i>';
-    loader.after(skeleton);
-    if (config.skeleton_style === 'static') skeleton.querySelectorAll('i').forEach(el=>el.style.animation='none');
-  }
-  const duration = Math.max(300,Math.min(8000,Number(config.splash_duration_ms)||1200));
-  window.setTimeout(()=>{shell.classList.add('is-hidden');window.setTimeout(()=>shell.remove(),400);},config.splash_enabled===true?duration:250);
-}
 
 function buildSite(d) {
   applySiteInfo(d.site);
