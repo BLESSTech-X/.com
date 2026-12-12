@@ -58,13 +58,15 @@
       ],
       "id": "p1",
       "image": "https://i.ibb.co/ycTbLPMr/IMG-20260527-104413.png",
-      "after": "https://i.ibb.co/b54XCgj0/IMG-20260527-104501.png",
       "live_url": "",
       "description": "Online store project for a Lusaka clothing business, with inventory management for customers across Zambia.",
       "category": "ecommerce",
       "verified_results": false,
-      "before": "https://i.ibb.co/FbsFRR6C/IMG-20260527-105625.png",
-      "related_service_id": "ecommerce-store"
+      "related_service_id": "ecommerce-store",
+      "gallery": [
+        "https://i.ibb.co/FbsFRR6C/IMG-20260527-105625.png",
+        "https://i.ibb.co/b54XCgj0/IMG-20260527-104501.png"
+      ]
     },
     {
       "detail": "Built a restaurant website with an online ordering experience and menu management. No verified booking-growth figures are published.",
@@ -76,13 +78,15 @@
       ],
       "id": "p2",
       "image": "https://i.ibb.co/3m82Mtcs/1779872856638.png",
-      "after": "https://i.ibb.co/hJfMftf1/1779872789025.png",
       "live_url": "",
       "description": "Website and online ordering project for a Kitwe restaurant.",
       "category": "websites",
       "verified_results": false,
-      "before": "https://i.ibb.co/8g8sgwc1/1779872743011.png",
-      "related_service_id": "ecommerce-store"
+      "related_service_id": "ecommerce-store",
+      "gallery": [
+        "https://i.ibb.co/8g8sgwc1/1779872743011.png",
+        "https://i.ibb.co/hJfMftf1/1779872789025.png"
+      ]
     },
     {
       "detail": "Created a branded e-commerce platform including product photography guidance.",
@@ -94,13 +98,15 @@
       ],
       "id": "p3",
       "image": "https://i.ibb.co/7NXr6rcQ/1779873299972.png",
-      "after": "https://i.ibb.co/SXjmn4XG/1779873960115.png",
       "live_url": "",
       "description": "E-commerce store for beauty products with inventory management.",
       "category": "ecommerce",
       "verified_results": false,
-      "before": "https://i.ibb.co/6JwCr93v/1779873905415.png",
-      "related_service_id": "ecommerce-store"
+      "related_service_id": "ecommerce-store",
+      "gallery": [
+        "https://i.ibb.co/6JwCr93v/1779873905415.png",
+        "https://i.ibb.co/SXjmn4XG/1779873960115.png"
+      ]
     },
     {
       "detail": "Built a wholesale ordering portal with bulk-order capabilities. No independently verified expansion or sales figures are published.",
@@ -112,13 +118,14 @@
       ],
       "id": "p4",
       "image": "https://i.ibb.co/DDNbRWXM/1779874546541.png",
-      "after": "https://i.ibb.co/DDNbRWXM/1779874546541.png",
       "live_url": "",
       "description": "B2B wholesale portal concept for an agricultural supplier.",
       "category": "ecommerce",
       "verified_results": false,
-      "before": "https://i.ibb.co/xSGzxGSV/1779874746485.png",
-      "related_service_id": "ecommerce-store"
+      "related_service_id": "ecommerce-store",
+      "gallery": [
+        "https://i.ibb.co/xSGzxGSV/1779874746485.png"
+      ]
     },
     {
       "detail": "Created an online store with multi-currency support for an international-facing catalogue.",
@@ -130,13 +137,15 @@
       ],
       "id": "p5",
       "image": "https://i.ibb.co/5WZTpgKB/Copilot-20260120-122023.png",
-      "after": "https://i.ibb.co/nsF4VB5P/Copilot-20260120-112841.png",
       "live_url": "",
       "description": "Online store project for traditional Zambian crafts.",
       "category": "ecommerce",
       "verified_results": false,
-      "before": "https://i.ibb.co/Y7PqP4gg/Copilot-20260120-112636.png",
-      "related_service_id": "ecommerce-store"
+      "related_service_id": "ecommerce-store",
+      "gallery": [
+        "https://i.ibb.co/Y7PqP4gg/Copilot-20260120-112636.png",
+        "https://i.ibb.co/nsF4VB5P/Copilot-20260120-112841.png"
+      ]
     },
     {
       "detail": "Delivered complete brand identity.",
@@ -148,12 +157,10 @@
       ],
       "id": "p6",
       "image": "https://i.ibb.co/8LGJJCBQ/Screenshot-20260117-120600.jpg",
-      "after": null,
       "live_url": "",
       "description": "Logo and brand identity packages for Lusaka-based SMEs across retail, food, and services.",
       "category": "branding",
       "verified_results": false,
-      "before": null,
       "related_service_id": "logo-branding"
     },
     {
@@ -166,12 +173,10 @@
       ],
       "id": "new-project",
       "image": "https://aemetsys.pages.dev/uploads/1000325701-d3893a83.jpg",
-      "after": null,
       "live_url": "",
       "description": "",
       "category": "website",
       "verified_results": false,
-      "before": null,
       "related_service_id": "ecommerce-store"
     },
     {
@@ -197,12 +202,10 @@
       ],
       "id": "client-project-svc_13d0484159dd4117",
       "image": "https://aemetsys.pages.dev/uploads/client-work/1000333550-asset_3aeba30405f546d8.jpg",
-      "after": null,
       "live_url": "",
       "description": "A professional and highly Quality Premium Design for Your brand.\nA Brand Your Customers Recognize You by\nVery Memorable and Accurate to your delivery.",
       "category": "branding",
       "verified_results": false,
-      "before": null,
       "source_project_id": "svc_13d0484159dd4117",
       "related_service_id": "logo-branding"
     },
@@ -214,13 +217,14 @@
       ],
       "id": "client-project-svc_f94825dd4ebf4b7a",
       "image": "https://aemetsys.pages.dev/uploads/client-work/Screenshot-44-asset_b2664b4abdd34c3c.webp",
-      "after": "https://aemetsys.pages.dev/uploads/screenshot-45-14372989.png",
       "live_url": "https://wellness-a3c.pages.dev",
       "description": "High end proffessional website",
       "category": "websites",
       "verified_results": true,
-      "before": null,
-      "source_project_id": "svc_f94825dd4ebf4b7a"
+      "source_project_id": "svc_f94825dd4ebf4b7a",
+      "gallery": [
+        "https://aemetsys.pages.dev/uploads/screenshot-45-14372989.png"
+      ]
     }
   ],
   "contact_page": {
