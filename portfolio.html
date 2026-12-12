@@ -39,6 +39,44 @@ body{background:#f5f8fc;color:#14283f;font-family:'DM Sans',sans-serif}.portfoli
 .portfolio-backline{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 12px}.portfolio-backline a{color:#58728e;text-decoration:none;font-weight:750;font-size:.8rem}.portfolio-backline a:hover{color:#1769d2}
 @media(max-width:850px){.project-feature-top{grid-template-columns:1fr}.project-feature-image{height:auto;min-height:0;aspect-ratio:16/9}.portfolio-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.portfolio-shell{width:calc(100% - 24px);padding-top:22px}.portfolio-intro{padding-top:15px}.portfolio-grid{gap:10px;padding:12px;border-radius:17px}.project-card-body{padding:12px}.project-card h3{font-size:.86rem}.project-card p{font-size:.73rem;min-height:55px}.project-card-bottom{align-items:flex-start;flex-direction:column}.gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.project-feature-copy{padding:20px}.portfolio-toolbar{align-items:flex-start}}
+
+/* Portfolio gets its own editorial, gallery-first visual identity. */
+@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+body{background:#f3efe8;color:#20232b;font-family:'Space Grotesk',sans-serif}
+.portfolio-shell{width:min(1320px,calc(100% - 40px));padding-top:26px}
+.portfolio-backline a{color:#66616a}
+.portfolio-intro{position:relative;isolation:isolate;overflow:hidden;margin:0 calc((min(1320px,100vw - 40px) - 100vw)/2);padding:clamp(46px,8vw,100px) max(24px,calc((100vw - 1180px)/2)) clamp(42px,6vw,76px);background:linear-gradient(118deg,#171923 0%,#28243a 58%,#47304b 100%);color:#fff}
+.portfolio-intro:after{content:"";position:absolute;z-index:-1;width:430px;height:430px;right:4%;top:-42%;border-radius:50%;background:radial-gradient(circle,#f06a58 0%,rgba(240,106,88,.16) 42%,transparent 70%)}
+.portfolio-kicker{color:#ff9c82;letter-spacing:.16em}
+.portfolio-intro h1{font:400 clamp(3rem,8vw,6.1rem)/.98 'DM Serif Display',Georgia,serif;letter-spacing:-.035em;max-width:800px;margin:20px 0}
+.portfolio-intro p{max-width:610px;color:#d3ced9;font-size:1rem;line-height:1.8}
+.portfolio-toolbar{margin:38px 0 20px;align-items:end}
+.portfolio-toolbar h2{font:700 clamp(1.35rem,3vw,2rem) 'Space Grotesk',sans-serif;color:#25232b}
+.portfolio-toolbar p{color:#77717b}
+.portfolio-filter{border:1px solid #d6cec4;background:transparent;color:#504a50;border-radius:7px;padding:10px 15px}
+.portfolio-filter.active,.portfolio-filter:hover{background:#e76550;border-color:#e76550;color:#fff}
+.portfolio-grid{background:#e8e0d6;padding:16px;border-radius:10px;gap:16px}
+.project-card{border:0;border-radius:8px;background:#fff;box-shadow:0 8px 24px rgba(44,34,29,.07)}
+.project-card:hover{transform:translateY(-5px);box-shadow:0 18px 38px rgba(44,34,29,.14)}
+.project-card img{aspect-ratio:4/3}
+.project-card-body{padding:18px}
+.project-card-category,.project-card-bottom strong{color:#d75d49}
+.project-card h3{font:700 1.08rem 'Space Grotesk',sans-serif}
+.project-card p{color:#706b70}
+.project-card-bottom{border-color:#eee7df}
+.project-feature{border:0;border-radius:10px;box-shadow:0 18px 45px rgba(44,34,29,.12)}
+.project-feature-top{background:#201f29;color:#fff}
+.project-feature-copy h2{font:400 clamp(2rem,4vw,3.2rem)/1.08 'DM Serif Display',Georgia,serif;letter-spacing:-.02em}
+.project-feature-copy p{color:#d0cbd4}
+.project-eyebrow{color:#ff9c82}
+.project-tags span{background:#393441;color:#eee4eb}
+.project-feature-actions a,.project-feature-actions button{border-radius:7px}
+.project-feature-actions .primary{background:#e76550;border-color:#e76550}
+.project-feature-actions a:not(.primary){background:#393441;border-color:#514958;color:#fff}
+.project-gallery{background:#fff}
+.project-gallery h3{font-family:'Space Grotesk',sans-serif}
+@media(max-width:600px){.portfolio-shell{width:calc(100% - 20px)}.portfolio-intro{margin:0 -10px;padding:48px 22px 42px}.portfolio-intro h1{font-size:3.25rem}.portfolio-grid{padding:9px;gap:9px}.project-card{border-radius:7px}}
+
 </style></head><body>
 <main class="portfolio-shell">
 <div class="portfolio-backline"><a href="/"><i class="fa-solid fa-arrow-left"></i> Home</a><a href="/#portfolio">Homepage highlights</a></div>
