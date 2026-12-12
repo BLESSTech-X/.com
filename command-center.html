@@ -827,6 +827,9 @@ html,body,.layout,.maincol,.main{width:100%!important;max-width:none!important;m
  display:block!important;align-items:initial!important;
  margin:0 0 6px!important;padding:0!important;
 }
+/* Preserve the upload control's established side-by-side layout on Media Library. */
+#view-media>.pagehead{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important}
+@media(max-width:720px){#view-media>.pagehead{display:block!important}}
 .main>.view>.pagehead>div:first-child{
  display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:0!important;
 }
