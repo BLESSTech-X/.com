@@ -641,6 +641,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
  .view .client-work-grid,.view .client-workspace-panel{grid-template-columns:minmax(0,1fr)!important}
  .view .request-inbox-grid{grid-template-columns:minmax(0,1fr)}
 }
+</style>
 
 <style id="aemet-command-centre-content-width-v6">
 /* The page shell was full width, but individual view content blocks were still
@@ -733,6 +734,61 @@ html,body,.layout,.maincol,.main{width:100%;min-width:0}
 #view-services>#editor-services{padding-top:0!important;margin-top:0!important}
 #view-services>#editor-services>.workspace-toolbar{
  margin-top:0!important;margin-bottom:10px!important;
+}
+</style>
+
+
+<style id="aemet-global-view-width-and-spacing-fix-v7">
+/* Shared page layout: stretch each module and remove inherited top margins that created large header gaps. */
+html,body,.layout,.maincol,.main{width:100%!important;max-width:none!important;min-width:0!important}
+.layout{grid-template-columns:248px minmax(0,1fr)!important}
+.main{margin:0!important}
+.main>.view,.main>.view.active{width:100%!important;max-width:none!important;min-width:0!important}
+.main>.view.active{display:block!important}
+.main>.view>.pagehead{width:100%!important;max-width:none!important;margin:0 0 10px!important;padding-bottom:0!important}
+.main>.view>.pagehead+*{margin-top:0!important}
+.main>.view>.pagehead~*{box-sizing:border-box;max-width:none!important;min-width:0!important}
+.main>.view>.loading,
+.main>.view>[id^="editor-"].loading,
+.main>.view>#reviewsManager.loading{
+ width:100%!important;max-width:none!important;min-width:0!important;
+ padding:0!important;margin:0!important;text-align:left!important;
+ background:transparent!important;border:0!important;min-height:0!important;
+}
+.main>.view>[id^="editor-"],
+.main>.view>#reviewsManager,
+.main>.view>#cmsSettingsPanel{
+ display:block;width:100%!important;max-width:none!important;min-width:0!important;
+ margin:0!important;padding:0!important;
+}
+.main>.view>[id^="editor-"]>.workspace-toolbar{
+ width:100%!important;max-width:none!important;min-width:0!important;
+ margin:0 0 10px!important;position:relative!important;top:auto!important;
+}
+.main>.view>[id^="editor-"]>.editor-section,
+.main>.view>[id^="editor-"]>.workspace-section,
+.main>.view>[id^="editor-"]>.content-library,
+.main>.view>[id^="editor-"]>.object-fields,
+.main>.view>[id^="editor-"]>.workspace-savebar{
+ width:100%!important;max-width:none!important;min-width:0!important;
+ margin-left:0!important;margin-right:0!important;
+}
+.main>.view :is(.staff-wrap,.client-ops,.sales-hub,.client-workspace,
+ .client-workspace-panel,.client-work-grid,.dashboard-bottom,.dashboard-metrics,
+ .dashboard-welcome,.dashboard-topline,.request-inbox-grid,.request-inbox-panel,
+ .review-admin-grid,.staff-grid,.section-stack,.content-grid,.blog-layout,
+ .workspace-module-grid,.workspace-content,.workspace-main,.module-content,
+ .module-body,.module-grid,.settings-layout,.editor-layout,.media-layout,
+ .portfolio-layout){
+ width:100%!important;max-width:none!important;min-width:0!important;
+ margin-left:0!important;margin-right:0!important;
+}
+.main>.view .section-stack{grid-template-columns:minmax(0,1fr)!important}
+@media(max-width:720px){
+ .layout{display:block!important;width:100%!important}
+ .main{width:100%!important;padding-left:12px!important;padding-right:12px!important}
+ .main>.view>.pagehead{margin-bottom:8px!important}
+ .main>.view>[id^="editor-"]>.workspace-toolbar{margin-bottom:8px!important}
 }
 </style>
 
