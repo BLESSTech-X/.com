@@ -2,12 +2,10 @@
 let SITE_DATA = null;
 
 document.addEventListener('DOMContentLoaded', () => {
-  const appExperience = createAppExperienceShell();
   fetch('./data.json')
     .then(r => { if (!r.ok) throw new Error('data.json load failed'); return r.json(); })
-    .then(data => { SITE_DATA = data; buildSite(data); finishAppExperience(appExperience, data.app_experience || {}); })
+    .then(data => { SITE_DATA = data; buildSite(data); })
     .catch(err => {
-      appExperience?.remove();
       console.error('AEmet Systems: homepage content could not be loaded', err);
       const message = '<div class="content-load-error" role="status"><strong>We could not load this section just now.</strong><p>Please refresh the page. If you need help immediately, contact us on WhatsApp.</p><a href="https://wa.me/260979603741" target="_blank" rel="noopener">Contact us on WhatsApp <span aria-hidden="true">↗</span></a></div>';
       ['servicesGrid', 'portfolioGrid'].forEach(id => {
@@ -18,7 +16,6 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 
-/* ── BRANDED APP EXPERIENCE ── */
 function createAppExperienceShell() {
   const shell = document.createElement('div');
   shell.id = 'aemet-app-experience';
