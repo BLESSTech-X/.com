@@ -560,4 +560,47 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 }
 </style>
 
+
+<style id="aemet-command-centre-spacing-v4">
+/* Consistent breathing room for every Command Centre module and nested workspace. */
+:root{--cc-page-x:clamp(18px,2.2vw,34px);--cc-page-top:clamp(22px,2vw,30px);--cc-panel-gap:14px}
+.main{width:100%!important;max-width:none!important;margin:0!important;padding:var(--cc-page-top) var(--cc-page-x) 58px!important}
+.view,.view.active{min-width:0!important;width:100%!important}
+.view.active{padding:0!important}
+.view>.pagehead{margin:0 0 20px!important}
+.view>.hero,.view>.stats,.view>.content-grid,.view>.panel,.view>.section-stack,
+.view>.editor-toolbar,.view>.editor-note,.view>.editor-section,.view>.object-fields,
+.view>.content-library,.view>.publish-box,.view>.workspace-help,
+.view>.review-admin-summary,.view>.review-admin-grid,
+.view>.staff-wrap,.view>.sales-hub,.view>.client-ops,
+.view>.client-workspace,.view>.workspace-toolbar,.view>.workspace-savebar{
+ margin-top:var(--cc-panel-gap)!important
+}
+.view>.pagehead+.hero,.view>.pagehead+.stats,.view>.pagehead+.content-grid,
+.view>.pagehead+.panel,.view>.pagehead+.section-stack,.view>.pagehead+.editor-toolbar,
+.view>.pagehead+.editor-note,.view>.pagehead+.editor-section,.view>.pagehead+.object-fields,
+.view>.pagehead+.content-library,.view>.pagehead+.publish-box,.view>.pagehead+.review-admin-summary,
+.view>.pagehead+.review-admin-grid,.view>.pagehead+.staff-wrap,.view>.pagehead+.sales-hub,
+.view>.pagehead+.client-ops{margin-top:0!important}
+.view .sales-hub{width:100%!important;max-width:none!important;margin-left:0!important;margin-right:0!important}
+.view .staff-wrap{width:100%!important;max-width:none!important;margin-left:0!important;margin-right:0!important;padding:0!important}
+.view .staff-grid,.view .staff-panel,.view .review-admin-grid,
+.view .section-stack,.view .content-grid,.view .blog-layout{min-width:0}
+.view .panel,.view .editor-section,.view .staff-panel,.view .sales-section,
+.view .object-fields,.view .homepage-field-group,.view .blog-editor,
+.view .review-admin-card{min-width:0}
+.view .panel,.view .editor-section,.view .staff-panel,.view .sales-section,
+.view .blog-editor,.view .review-admin-card{padding:clamp(14px,1.4vw,20px)}
+/* Give every module a consistent inset, including dynamically mounted areas. */
+.view .sales-hub,.view .client-ops,.view .staff-wrap{box-sizing:border-box}
+@media(max-width:720px){
+ :root{--cc-page-x:13px;--cc-page-top:17px;--cc-panel-gap:11px}
+ .main{padding:var(--cc-page-top) var(--cc-page-x) 88px!important}
+ .view>.pagehead{margin-bottom:15px!important}
+ .view .panel,.view .editor-section,.view .staff-panel,.view .sales-section,
+ .view .blog-editor,.view .review-admin-card{padding:13px!important}
+ .view .staff-wrap{padding:0!important}
+}
+</style>
+
 </body></html>
