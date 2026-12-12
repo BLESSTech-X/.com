@@ -473,4 +473,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
   #publishTop{height:32px!important;min-height:32px!important;padding:0 10px!important;font-size:9px!important}
 }
 </style>
+<style id="aemet-full-width-workspace">
+/* Use the available workspace width; keep every panel contained rather than narrowing it into a central column. */
+.layout{width:100%;max-width:none!important;grid-template-columns:248px minmax(0,1fr)!important}
+.maincol,.main,.view,.view.active{width:100%!important;max-width:none!important;min-width:0!important}
+.main{padding-left:clamp(14px,1.8vw,28px)!important;padding-right:clamp(14px,1.8vw,28px)!important}
+.view>.panel,.view>.editor-section,.view>.content-library,.view>.object-fields,.view>.staff-panel,.view>.publish-box,.view>.workspace-toolbar,.view>.workspace-savebar{width:100%;max-width:none!important}
+.view .content-grid,.view .blog-layout,.view .client-work-grid{width:100%;max-width:none}
+@media(max-width:720px){.layout{display:block!important}.main{padding-left:12px!important;padding-right:12px!important}.view{padding-top:10px}}
+</style>
 </body></html>
