@@ -205,7 +205,7 @@ window.__aemetPreparePortfolioFromClientProject=function(project){
  setDirty();showView("portfolio");openItemEditor(["portfolio"],index,isNew);
 };
 function renderActiveEditor(){
- const group=groups[currentView];if(!group||!draft)return;const root=$("#editor-"+currentView);root.innerHTML="";
+ const group=groups[currentView];if(!group||!draft)return;const root=$("#editor-"+currentView);root.classList.remove("loading");root.innerHTML="";
  const toolbar=document.createElement("div");toolbar.className="workspace-toolbar";const hint=document.createElement("div");hint.className="workspace-hint";hint.innerHTML="<span>✦</span> Changes publish to GitHub";const refresh=document.createElement("button");refresh.className="btn";refresh.type="button";refresh.textContent="↻ Refresh";refresh.onclick=async()=>{if(dirty&&!confirm("Discard unpublished changes and reload?"))return;await loadContent();renderActiveEditor();};toolbar.append(hint,refresh);root.append(toolbar);
  group.keys.forEach(key=>{const value=draft[key];if(value===undefined)return;const section=document.createElement("section");section.className="editor-section workspace-section";
  if(Array.isArray(value))section.append(renderArray(key,value,[key]));
