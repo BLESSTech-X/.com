@@ -603,4 +603,44 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 }
 </style>
 
+
+<style id="aemet-inner-content-full-width-v5">
+/* Correct the inner width caps that made the workspace look narrow inside its full-width shell. */
+.main,.maincol,.view,.view.active{width:100%!important;max-width:none!important;min-width:0!important}
+.view>.staff-wrap,.view>.staff-wrap.client-ops,
+.view .staff-wrap,.view .staff-wrap.client-ops,
+.view .client-ops,.view .sales-hub,
+.view .client-workspace-panel,
+.view .client-workspace-panel[data-client-panel="conversations"],
+.view .client-work-grid,.view .dashboard-bottom,
+.view .request-inbox-grid,.view .request-inbox-panel,
+.view .review-admin-grid,.view .staff-grid,
+.view .section-stack,.view .content-grid,.view .blog-layout{
+ width:100%!important;max-width:none!important;min-width:0!important;
+ margin-left:0!important;margin-right:0!important;
+}
+.view .staff-wrap,.view .staff-wrap.client-ops{padding-left:0!important;padding-right:0!important}
+.view .sales-hub{max-width:none!important}
+.view .client-ops{max-width:none!important}
+.view .client-workspace-panel[data-client-panel="conversations"]{max-width:none!important}
+.view .client-workspace-panel[data-client-panel="conversations"]>.staff-panel,
+.view .client-workspace-panel[data-client-panel="conversations"] .staff-panel{width:100%!important;max-width:none!important}
+.view .client-work-grid{grid-template-columns:minmax(0,1fr)!important}
+.view .request-inbox-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.view .project-pipeline-grid{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.view .sales-hub>*{min-width:0}
+.view .sales-hub .sales-section,
+.view .sales-hub .sales-kpi{width:100%;max-width:none}
+.view .pagehead p{max-width:100%!important}
+@media(max-width:900px){
+ .view .request-inbox-grid{grid-template-columns:minmax(0,1fr)}
+ .view .project-pipeline-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:720px){
+ .view .staff-wrap,.view .staff-wrap.client-ops{padding:0!important}
+ .view .client-work-grid,.view .client-workspace-panel{grid-template-columns:minmax(0,1fr)!important}
+ .view .request-inbox-grid{grid-template-columns:minmax(0,1fr)}
+}
+</style>
+
 </body></html>
