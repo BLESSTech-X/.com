@@ -16,9 +16,12 @@
   if(topBack)topBack.hidden=id==="dashboard";
   if(id!=="dashboard"){
    const head=panel.querySelector(".pagehead");
-   if(head&&!head.querySelector(".aemet-section-back")){
-    const b=document.createElement("button");b.type="button";b.className="btn aemet-section-back";b.textContent="← Back to dashboard";b.style.cssText="margin:0 0 14px;display:inline-flex;";
-    b.addEventListener("click",()=>openView("dashboard"));head.prepend(b);
+   /* Keep navigation outside the heading: the heading's CSS expects its title
+      wrapper to remain the first child. Injecting the button inside it broke
+      that layout and introduced an unwanted flex gap/margin on every section. */
+   if(head&&!panel.querySelector(".aemet-section-back")){
+    const b=document.createElement("button");b.type="button";b.className="btn aemet-section-back";b.textContent="← Back to dashboard";b.style.cssText="margin:0 0 6px;display:inline-flex;";
+    b.addEventListener("click",()=>openView("dashboard"));panel.insertBefore(b,head);
    }
   }
  }
