@@ -727,4 +727,19 @@
     "contact_image": "https://aemetsys.pages.dev/uploads/1000349339-bfebd41a.jpg"
   },
   "site_edits": {}
+,
+  "app_experience": {
+    "splash_enabled": true,
+    "splash_logo": "https://i.ibb.co/q3tBYPWT/IMG-20261127-WA2531.jpg",
+    "splash_title": "AEmet Systems",
+    "splash_subtitle": "Technology that moves ideas forward.",
+    "splash_background": "#07152d",
+    "splash_text_color": "#ffffff",
+    "splash_duration_ms": 1200,
+    "loading_enabled": true,
+    "loader_style": "dots",
+    "loader_color": "#3b82f6",
+    "skeleton_enabled": true,
+    "skeleton_style": "shimmer"
+  }
 }
