@@ -105,6 +105,14 @@ function fieldControl(key,value,path,full=false){
   amount.addEventListener("input",update);period.addEventListener("change",update);
   const grid=document.createElement("div");grid.className="field-grid";const amountWrap=document.createElement("div");amountWrap.className="field";const amountLabel=document.createElement("label");amountLabel.textContent="Amount (ZMW)";amountWrap.append(amountLabel,amount);const periodWrap=document.createElement("div");periodWrap.className="field";const periodLabel=document.createElement("label");periodLabel.textContent="Charging period";periodWrap.append(periodLabel,period);grid.append(amountWrap,periodWrap);wrap.append(grid,hint);return wrap;
  }
+ if(path[0]==="app_experience"&&["loader_style","skeleton_style"].includes(key)){
+  const select=document.createElement("select");
+  const choices=key==="loader_style"?[["dots","Moving dots"],["spinner","Spinner"],["bar","Progress bar"]]:[["shimmer","Shimmer"],["pulse","Soft pulse"],["static","Static placeholders"]];
+  select.innerHTML=choices.map(([v,t])=>'<option value="'+v+'">'+t+'</option>').join("");
+  select.value=String(value||choices[0][0]);
+  select.addEventListener("change",()=>setAt(path,select.value));
+  wrap.append(select);return wrap;
+ }
  if(path[0]==="services"&&path.length===3&&key==="category"){
   const select=document.createElement("select");select.innerHTML='<option value="">Choose a service category</option>'+SERVICE_CATEGORIES.map(item=>'<option value="'+item.value+'">'+item.label+'</option>').join("");select.value=String(value||"");
   select.addEventListener("change",()=>{setAt(path,select.value);const item=getAt(path.slice(0,2));if(!item.badge||item.badge==="New service")setAt(path.slice(0,2).concat("badge"),SERVICE_CATEGORIES.find(x=>x.value===select.value)?.label||"New service");});
