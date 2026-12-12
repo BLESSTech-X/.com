@@ -4131,3 +4131,16 @@ body{padding-top:var(--header-h)!important}
   #portfolio .portfolio-showcase-heading{gap:12px !important;margin-bottom:20px !important}
   #portfolio .portfolio-showcase-description{font-size:.84rem !important}
 }
+
+
+/* Portfolio intro statement — stronger visual emphasis */
+#portfolio .portfolio-showcase-description{
+  font-size:1.04rem !important;
+  font-weight:800 !important;
+  line-height:1.4 !important;
+  letter-spacing:.015em !important;
+  color:#37313a !important;
+}
+@media(max-width:760px){
+  #portfolio .portfolio-showcase-description{font-size:.96rem !important}
+}
