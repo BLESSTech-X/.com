@@ -677,8 +677,6 @@ html,body,.layout,.maincol,.main{width:100%;min-width:0}
  .main > .view > *{max-width:none!important}
 }
 </style>
-</style>
-
 
 <style id="aemet-services-pricing-layout-fix-v1">
 /* Services & pricing: remove the dead space below its heading and let the catalogue occupy the dashboard width. */
@@ -821,6 +819,42 @@ html,body,.layout,.maincol,.main{width:100%!important;max-width:none!important;m
  .main>.view>.pagehead .eyebrow{margin-bottom:1px!important}
  .main>.view>.pagehead p{margin-top:2px!important}
 }
+
+<style id="aemet-universal-heading-to-content-gap-v9">
+/* One consistent, compact transition from every section heading to its first content block. */
+.main>.view>.pagehead{
+  display:flex!important;
+  align-items:flex-start!important;
+  margin:0 0 3px!important;
+  padding:0!important;
+}
+.main>.view>.pagehead>div:first-child{gap:0!important}
+.main>.view>.pagehead .eyebrow{margin:0 0 1px!important;line-height:1.15!important}
+.main>.view>.pagehead h1{margin:0!important;line-height:1.08!important}
+.main>.view>.pagehead p{margin:2px 0 0!important;line-height:1.3!important}
+.main>.view>.pagehead~*{
+  margin-block-start:0!important;
+  padding-block-start:0!important;
+}
+.main>.view>.pagehead~[id^="editor-"]>*:first-child,
+.main>.view>.pagehead~#reviewsManager>*:first-child,
+.main>.view>.pagehead~#cmsSettingsPanel>*:first-child{
+  margin-block-start:0!important;
+}
+.main>.view>.pagehead~[id^="editor-"]>.workspace-toolbar,
+.main>.view>.pagehead~[id^="editor-"]>.editor-toolbar{
+  margin-top:0!important;
+}
+.main>.view>.pagehead~.editor-note,
+.main>.view>.pagehead~.media-grid,
+.main>.view>.pagehead~.publish-box,
+.main>.view>.pagehead~.review-admin-summary,
+.main>.view>.pagehead~.review-admin-grid{margin-top:0!important}
+@media(max-width:720px){
+  .main>.view>.pagehead{margin-bottom:2px!important}
+  .main>.view>.pagehead p{margin-top:1px!important}
+}
+</style>
 </style>
 
 </body></html>
