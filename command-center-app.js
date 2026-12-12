@@ -105,6 +105,19 @@ function fieldControl(key,value,path,full=false){
   amount.addEventListener("input",update);period.addEventListener("change",update);
   const grid=document.createElement("div");grid.className="field-grid";const amountWrap=document.createElement("div");amountWrap.className="field";const amountLabel=document.createElement("label");amountLabel.textContent="Amount (ZMW)";amountWrap.append(amountLabel,amount);const periodWrap=document.createElement("div");periodWrap.className="field";const periodLabel=document.createElement("label");periodLabel.textContent="Charging period";periodWrap.append(periodLabel,period);grid.append(amountWrap,periodWrap);wrap.append(grid,hint);return wrap;
  }
+ if(path[0]==="app_experience"&&["splash_background","splash_text_color","loader_color"].includes(key)){
+  const select=document.createElement("select");
+  const palettes=[
+   ["#07152d","Midnight navy"],["#0b1f3a","Deep navy"],["#123b68","Royal blue"],["#3b82f6","Electric blue"],["#60a5fa","Light blue"],["#ffffff","White"],["#f1f5f9","Soft silver"],["#cbd5e1","Silver"],["#111827","Charcoal"],["#000000","Black"]
+  ];
+  select.innerHTML=palettes.map(([v,t])=>'<option value="'+v+'">'+t+'</option>').join("")+'<option value="__custom">Custom colour…</option>';
+  const current=String(value||"").toLowerCase(),known=palettes.some(([v])=>v===current);
+  select.value=known?current:"__custom";
+  const custom=document.createElement("input");custom.type="color";custom.value=/^#[0-9a-f]{6}$/i.test(current)?current:"#07152d";custom.hidden=known;
+  select.addEventListener("change",()=>{if(select.value==="__custom"){custom.hidden=false;setAt(path,custom.value);}else{custom.hidden=true;setAt(path,select.value);}});
+  custom.addEventListener("input",()=>setAt(path,custom.value));
+  wrap.append(select,custom);return wrap;
+ }
  if(path[0]==="app_experience"&&["loader_style","skeleton_style"].includes(key)){
   const select=document.createElement("select");
   const choices=key==="loader_style"?[["dots","Moving dots"],["spinner","Spinner"],["bar","Progress bar"]]:[["shimmer","Shimmer"],["pulse","Soft pulse"],["static","Static placeholders"]];
