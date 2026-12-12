@@ -792,4 +792,35 @@ html,body,.layout,.maincol,.main{width:100%!important;max-width:none!important;m
 }
 </style>
 
+
+<style id="aemet-heading-description-content-tight-v8">
+/* Keep page title, supporting sentence and first content block visually together on every dashboard page. */
+.main>.view>.pagehead{
+ display:flex!important;align-items:flex-start!important;
+ gap:8px!important;margin:0 0 7px!important;padding:0!important;
+}
+.main>.view>.pagehead>div:first-child{display:flex;flex-direction:column;align-items:flex-start;gap:0!important}
+.main>.view>.pagehead .eyebrow{margin:0 0 2px!important;line-height:1.2!important}
+.main>.view>.pagehead h1{margin:0!important;line-height:1.12!important}
+.main>.view>.pagehead p{margin:3px 0 0!important;line-height:1.4!important}
+.main>.view>.pagehead+.workspace-toolbar,
+.main>.view>.pagehead+.editor-toolbar,
+.main>.view>.pagehead+.panel,
+.main>.view>.pagehead+.stats,
+.main>.view>.pagehead+.content-grid,
+.main>.view>.pagehead+.section-stack,
+.main>.view>.pagehead+[id^="editor-"]{margin-top:0!important;padding-top:0!important}
+.main>.view>[id^="editor-"]>.workspace-toolbar{margin-top:0!important;margin-bottom:7px!important}
+.main>.view .client-section-heading{gap:4px!important;margin-bottom:7px!important}
+.main>.view .client-section-heading h2,
+.main>.view .staff-top h1{margin:0!important;line-height:1.15!important}
+.main>.view .client-section-heading p,
+.main>.view .staff-top p{margin:2px 0 0!important;line-height:1.4!important}
+@media(max-width:720px){
+ .main>.view>.pagehead{gap:5px!important;margin-bottom:6px!important}
+ .main>.view>.pagehead .eyebrow{margin-bottom:1px!important}
+ .main>.view>.pagehead p{margin-top:2px!important}
+}
+</style>
+
 </body></html>
