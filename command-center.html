@@ -678,4 +678,48 @@ html,body,.layout,.maincol,.main{width:100%;min-width:0}
 </style>
 </style>
 
+
+<style id="aemet-services-pricing-layout-fix-v1">
+/* Services & pricing: remove the dead space below its heading and let the catalogue occupy the dashboard width. */
+#view-services{width:100%!important;max-width:none!important;min-width:0!important}
+#view-services>.pagehead{margin-bottom:8px!important}
+#view-services>#editor-services{
+ display:block!important;width:100%!important;max-width:none!important;min-width:0!important;
+ margin:0!important;padding:0!important;
+}
+#view-services #editor-services>.workspace-toolbar{
+ position:relative!important;top:auto!important;width:100%!important;max-width:none!important;
+ margin:0 0 10px!important;
+}
+#view-services #editor-services>.workspace-section,
+#view-services #editor-services>.editor-section,
+#view-services #editor-services>.content-library,
+#view-services #editor-services>.workspace-savebar{
+ width:100%!important;max-width:none!important;min-width:0!important;
+ margin-left:0!important;margin-right:0!important;
+}
+#view-services #editor-services .content-library{
+ width:100%!important;max-width:none!important;min-width:0!important;
+}
+#view-services #editor-services .visual-content-grid{
+ display:grid!important;width:100%!important;max-width:none!important;min-width:0!important;
+ grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))!important;
+ gap:12px!important;
+}
+#view-services #editor-services .visual-content-disclosure{
+ width:100%!important;max-width:none!important;min-width:0!important;
+}
+#view-services #editor-services .visual-content-disclosure>.visual-card-summary{
+ width:100%!important;min-width:0!important;
+}
+#view-services #editor-services .visual-content-disclosure[open]>.visual-card-media,
+#view-services #editor-services .visual-content-disclosure[open]>.visual-card-body{
+ width:100%!important;max-width:none!important;
+}
+@media(max-width:720px){
+ #view-services>.pagehead{margin-bottom:7px!important}
+ #view-services #editor-services .visual-content-grid{grid-template-columns:minmax(0,1fr)!important;gap:8px!important}
+}
+</style>
+
 </body></html>
