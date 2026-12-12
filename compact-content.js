@@ -18,6 +18,8 @@ const style=`
 .aemet-compact-row .compact-expanded .tag-row,.aemet-compact-row .compact-expanded .skill-tags{display:flex;flex-wrap:wrap;gap:7px;margin:9px 0}
 .aemet-compact-row .compact-expanded .btn{margin:4px 7px 4px 0}
 #servicesGrid,#portfolioGrid,#processSteps,#teamGrid,#faqList,#statsGrid{width:100%;min-width:0}
+#services #servicesGrid.aemet-compact-list{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px!important}
+#portfolio #portfolioGrid.aemet-compact-list{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px!important;overflow:visible!important;padding:0!important;background:transparent!important;border:0!important;scroll-snap-type:none!important}
 #servicesGrid,#portfolioGrid,#processSteps,#teamGrid,#faqList{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px!important;overflow:visible!important;padding:0!important;background:transparent!important;border:0!important}
 #servicesGrid .service-post-card,#portfolioGrid .portfolio-card,#teamGrid .team-card{width:100%!important;max-width:none!important;min-width:0!important;flex:none!important}
 #testimonialSlider{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))!important;gap:12px!important;overflow:visible!important}
