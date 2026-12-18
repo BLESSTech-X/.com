@@ -23,12 +23,13 @@ export async function onRequest({request,params}){
  if(!id||! /^[a-z0-9-]{1,80}$/.test(id))return new Response("Image not found",{status:404});
  try{
   const origin=new URL(request.url).origin,base=new URL(origin),baseHost=base.hostname;
-  const dataResponse=await fetch(new URL("/data.json",origin),{headers:{"accept":"application/json"}});
-  if(!dataResponse.ok)throw new Error("Service data unavailable");
-  const data=await dataResponse.json(),service=(data.services||[]).find(item=>item&&item.id===id&&item.published!==false);
-  if(!service)return new Response("Image not found",{status:404});
-  const candidates=[service.image,...(Array.isArray(service.gallery)?service.gallery:[])]
-   .map(value=>safeCandidate(value,origin,baseHost)).filter((value,index,list)=>value&&list.indexOf(value)===index);
+  const isArticle=id.startsWith("article-"),contentId=isArticle?id.slice(8):id;
+  const dataResponse=await fetch(new URL(isArticle?"/articles.json":"/data.json",origin),{headers:{"accept":"application/json"}});
+  if(!dataResponse.ok)throw new Error("Share content unavailable");
+  const data=await dataResponse.json(),record=(isArticle?(data.articles||[]):(data.services||[])).find(item=>item&&item.id===contentId&&item.published!==false);
+  if(!record)return new Response("Image not found",{status:404});
+  const sourceImages=isArticle?[record.share_image,record.image]:[record.image,...(Array.isArray(record.gallery)?record.gallery:[])];
+  const candidates=sourceImages.map(value=>safeCandidate(value,origin,baseHost)).filter((value,index,list)=>value&&list.indexOf(value)===index);
   for(const candidate of candidates){
    let upstream;
    // Ask Cloudflare Image Resizing to create a crawler-friendly landscape rendition
