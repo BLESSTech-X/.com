@@ -14,12 +14,13 @@
       "featured": true,
       "published": true,
       "image_alt": "",
-      "author": "",
+      "author": "AEmet Editorial Team",
       "read_time": "",
       "seo_title": "",
       "seo_description": "",
       "cta_heading": "",
-      "cta_description": ""
+      "cta_description": "",
+      "image_original": ""
     },
     {
       "id": "ecommerce-stores-sell-online-zambia",
@@ -40,7 +41,8 @@
       "seo_title": "",
       "seo_description": "",
       "cta_heading": "",
-      "cta_description": ""
+      "cta_description": "",
+      "image_original": ""
     },
     {
       "id": "custom-business-systems-save-time",
@@ -61,7 +63,8 @@
       "seo_title": "",
       "seo_description": "",
       "cta_heading": "",
-      "cta_description": ""
+      "cta_description": "",
+      "image_original": ""
     },
     {
       "id": "software-development-built-around-your-idea",
@@ -82,7 +85,8 @@
       "seo_title": "",
       "seo_description": "",
       "cta_heading": "",
-      "cta_description": ""
+      "cta_description": "",
+      "image_original": ""
     },
     {
       "id": "business-automation-save-time",
@@ -90,7 +94,7 @@
       "category": "Business Automation",
       "date": "2026-12-18",
       "excerpt": "Business automation helps reduce repeated work and missed tasks.",
-      "image": "https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=1400&h=850&q=85",
+      "image": "/uploads/article-cover-49e19618.jpg",
       "share_caption": "Business Automation: Save Time on Daily Tasks — Business automation helps reduce repeated work and missed tasks. START SELLING NOW at AEmet Systems.",
       "cta_label": "START SELLING NOW",
       "cta_url": "/contact.html?service=custom-software&service_name=Custom%20Software%20%2F%20Business%20System&message=I%20read%20the%20article%20%22Business%20Automation%3A%20Save%20Time%20on%20Daily%20Tasks%22%20and%20would%20like%20a%20quotation%20for%20Custom%20Software%20%2F%20Business%20System.%20Please%20help%20me%20understand%20the%20best%20scope%20and%20next%20steps.&entry_point=article_service_quote&utm_source=aemet_website&utm_medium=article_cta&utm_campaign=service_quote&utm_content=business-automation-save-time",
@@ -103,7 +107,8 @@
       "seo_title": "",
       "seo_description": "",
       "cta_heading": "",
-      "cta_description": ""
+      "cta_description": "",
+      "image_original": "/uploads/1000368658-c13eaf99.jpg"
     },
     {
       "id": "digital-platforms-connect-customers-services",
@@ -124,7 +129,8 @@
       "seo_title": "",
       "seo_description": "",
       "cta_heading": "",
-      "cta_description": ""
+      "cta_description": "",
+      "image_original": ""
     },
     {
       "id": "free-business-technology-consultation-bonus",
@@ -145,7 +151,8 @@
       "seo_title": "",
       "seo_description": "",
       "cta_heading": "",
-      "cta_description": ""
+      "cta_description": "",
+      "image_original": ""
     },
     {
       "id": "why-your-business-needs-a-website",
@@ -166,7 +173,8 @@
       "seo_description": "",
       "share_caption": "",
       "cta_heading": "",
-      "cta_description": ""
+      "cta_description": "",
+      "image_original": ""
     },
     {
       "id": "turn-whatsapp-enquiries-into-orders",
@@ -187,7 +195,8 @@
       "seo_description": "",
       "share_caption": "",
       "cta_heading": "",
-      "cta_description": ""
+      "cta_description": "",
+      "image_original": ""
     },
     {
       "id": "small-business-tasks-to-systemise",
@@ -208,7 +217,8 @@
       "seo_description": "",
       "share_caption": "",
       "cta_heading": "",
-      "cta_description": ""
+      "cta_description": "",
+      "image_original": ""
     },
     {
       "id": "questions-before-hiring-a-web-developer",
@@ -229,7 +239,8 @@
       "seo_description": "",
       "share_caption": "",
       "cta_heading": "",
-      "cta_description": ""
+      "cta_description": "",
+      "image_original": ""
     }
   ]
 }
