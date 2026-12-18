@@ -8,8 +8,8 @@ const addList=(id,items)=>{let d=document.getElementById(id);if(!d){d=document.c
 addList("aemetArticleCategories",categories);addList("aemetArticleAuthors",authors);
 function enhance(){
  const host=document.querySelector(root);if(!host)return;
- const category=host.querySelector('[data-key="category"]');if(category){category.setAttribute("list","aemetArticleCategories");category.setAttribute("autocomplete","off");}
- const author=host.querySelector('[data-key="author"]');if(author){author.setAttribute("list","aemetArticleAuthors");author.setAttribute("autocomplete","off");}
+ const makeSelect=(key,items)=>{const input=host.querySelector('[data-key="'+key+'"]');if(!input||input.tagName==="SELECT")return;const select=document.createElement("select");select.dataset.key=key;const values=items.slice();if(input.value&&!values.includes(input.value))values.unshift(input.value);select.innerHTML=values.map(value=>'<option value="'+value.replace(/&/g,"&amp;").replace(/"/g,"&quot;")+'">'+value.replace(/&/g,"&amp;").replace(/</g,"&lt;")+'</option>').join("");select.value=input.value;input.replaceWith(select);select.addEventListener("change",()=>{input.value=select.value;input.dispatchEvent(new Event("input",{bubbles:true}));});};
+ makeSelect("category",categories);makeSelect("author",authors);
  const id=host.querySelector('[data-key="id"]');if(id){id.readOnly=true;id.title="Generated automatically from the article title.";}
  const rt=host.querySelector('[data-key="read_time"]');if(rt){rt.readOnly=true;rt.title="Calculated automatically from the article word count.";}
  if(id&&!host.querySelector("#articleAutoUrl")){const box=document.createElement("div");box.className="article-auto-url";box.innerHTML="<b>Live page address</b><span id='articleAutoUrl'></span>";id.closest(".article-field").after(box);}
