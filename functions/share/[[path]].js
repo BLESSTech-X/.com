@@ -28,7 +28,7 @@ export async function onRequest({request,params}){
    const id=parts[1];if(!id||parts.length!==2)return new Response("Article not found",{status:404});
    const data=await loadJson(url,"/articles.json"),article=(data.articles||[]).find(item=>item&&item.id===id&&item.published!==false);
    if(!article)return new Response("Article not found",{status:404});
-   const title=String(article.title||"AEmet Systems Article"),description=String(article.share_caption||article.excerpt||"Read practical insights from AEmet Systems."),pageUrl=new URL("/article.html?id="+encodeURIComponent(id),url.origin).href,originalImage=safeImage(article.image,url.origin),image=new URL("/share-image/article-"+encodeURIComponent(id),url.origin).href;
+   const title=String(article.title||"AEmet Systems Article"),description=String(article.share_caption||article.excerpt||"Read practical insights from AEmet Systems."),pageUrl=new URL("/article.html?id="+encodeURIComponent(id),url.origin).href,originalImage=safeImage(article.image,url.origin),image=new URL("/share-image/article-"+encodeURIComponent(id)+"?v="+shareVersion(article),url.origin).href;
    return responseHtml({title,description,pageUrl,previewUrl:url.href,image,alternateImages:originalImage?[originalImage]:[],type:"article"});
   }
   const id=parts[0];if(parts.length!==1)return new Response("Service not found",{status:404});
