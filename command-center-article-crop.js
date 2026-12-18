@@ -45,6 +45,6 @@ async function recrop(){
  try{const r=await fetch(url);if(!r.ok)throw new Error("Original image could not be loaded.");const blob=await r.blob();const file=new File([blob],"article-original."+((blob.type.split("/")[1]||"jpeg").replace("jpeg","jpg")),{type:blob.type||"image/jpeg"});const cropped=await crop(file);if(!cropped)return;const croppedUrl=await upload(cropped);document.dispatchEvent(new CustomEvent("aemet-article-crop-saved",{detail:{original:url,cropped:croppedUrl}}));}catch(e){alert(e.message||"Could not re-edit this image.");}
 }
 function addButton(){const host=document.querySelector(root),uploadLabel=host?.querySelector('label[for="articleCoverUpload"]');if(!uploadLabel||host.querySelector("#articleRecropButton"))return;const button=document.createElement("button");button.type="button";button.id="articleRecropButton";button.className="btn article-upload-btn";button.textContent="Adjust crop / re-edit";button.onclick=recrop;uploadLabel.after(button);}
-const observer=new MutationObserver(addButton);
+let cropButtonQueued=false;const observer=new MutationObserver(()=>{if(cropButtonQueued)return;cropButtonQueued=true;requestAnimationFrame(()=>{cropButtonQueued=false;addButton();});});
 document.addEventListener("DOMContentLoaded",()=>{const host=document.querySelector(root);if(host){observer.observe(host,{childList:true,subtree:true});addButton();}});
 })();
