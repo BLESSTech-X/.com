@@ -1004,6 +1004,7 @@ async function api(context){
         article.date=safeText(article.date,20);
         article.excerpt=safeText(article.excerpt,1000);
         article.image=safeText(article.image,1500);
+        article.image_original=safeText(article.image_original,1500);
         article.image_alt=safeText(article.image_alt,300);
         article.author=safeText(article.author,120);
         article.read_time=safeText(article.read_time,40);
