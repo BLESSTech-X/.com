@@ -4144,3 +4144,6 @@ body{padding-top:var(--header-h)!important}
 @media(max-width:760px){
   #portfolio .portfolio-showcase-description{font-size:.96rem !important}
 }
+
+/* Service card engagement actions */
+.service-post-actions button.is-liked{color:#d94369!important;border-color:#f2bfd0!important;background:#fff5f8!important}.service-post-actions button [data-engagement-count]{font-variant-numeric:tabular-nums;font-weight:850}
