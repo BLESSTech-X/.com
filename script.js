@@ -182,7 +182,7 @@ function renderServices(services) {
         <button type="button" onclick="shareService('${id}')" aria-label="Share ${title}" title="Share service"><i class="fas fa-share-nodes" aria-hidden="true"></i><span>Share</span></button>
         <a href="https://wa.me/?text=${waMessage}" target="_blank" rel="noopener noreferrer" aria-label="Share ${title} on WhatsApp"><i class="fab fa-whatsapp" aria-hidden="true"></i><span>WhatsApp</span></a>
         <a href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}" target="_blank" rel="noopener noreferrer" aria-label="Share ${title} on Facebook"><i class="fab fa-facebook" aria-hidden="true"></i><span>Facebook</span></a>
-        <button type="button" onclick="copyServiceLink('${id}')" aria-label="Copy link for ${title}" title="Copy service link"><i class="fas fa-link" aria-hidden="true"></i><span>Copy link</span></button>
+        <button type="button" data-service-like="${id}" aria-label="Like ${title}" aria-pressed="false" title="Like service"><i class="fas fa-heart" aria-hidden="true"></i><span data-engagement-label>Like</span> <b data-engagement-count>0</b></button>
       </div>
       <div class="service-post-cta">
         <button class="btn btn-primary btn-sm" type="button" onclick="quoteService('${esc(s.title)}','${esc(s.price || 'Quote requested')}','${id}')"><i class="fas fa-comment-dots" aria-hidden="true"></i> Request a Quote</button>
