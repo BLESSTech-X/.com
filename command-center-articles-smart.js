@@ -31,6 +31,6 @@ document.addEventListener("input",e=>{
  updating=false;
  const url=host.querySelector("#articleAutoUrl");if(url&&id)url.textContent="https://aemetsys.pages.dev/article.html?id="+encodeURIComponent(id.value);
 },true);
-const observer=new MutationObserver(enhance);
+let enhanceQueued=false;const observer=new MutationObserver(()=>{if(enhanceQueued)return;enhanceQueued=true;requestAnimationFrame(()=>{enhanceQueued=false;enhance();});});
 document.addEventListener("DOMContentLoaded",()=>{const host=document.querySelector(root);if(host){observer.observe(host,{childList:true,subtree:true});enhance();}});
 })();
