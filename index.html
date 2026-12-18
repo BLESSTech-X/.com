@@ -880,61 +880,93 @@
       </div>
     </section>
 
-    <!-- FEATURED ARTICLES — latest published editorial insights -->
+    <!-- CALCULATOR -->
+    <section class="section calc-section" id="calculator"><div class="container"><div class="feature-preview feature-preview-calculator"><div class="feature-preview-visual"><img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=720&q=85" alt="Business analytics dashboard on a screen" loading="lazy"><span><i class="fas fa-chart-line"></i> Plan with clarity</span></div><div class="feature-preview-copy"><span class="feature-eyebrow">MAKE INFORMED DECISIONS</span><h2 class="section-title">Understand the numbers before you invest.</h2><p class="section-sub">Estimate project return, payback time and e-commerce profit with a simple calculator. Results are estimates, not guarantees.</p></div><a href="calculator.html" class="btn btn-primary btn-lg">Open Growth Calculator <i class="fas fa-arrow-right"></i></a></div></div></section>
+
+    <!-- FEATURED ARTICLES — animated editorial billboard -->
     <style id="homepage-articles-showcase">
-      .home-articles-section{background:#f3f7fc;color:#122b46;padding:clamp(54px,7vw,88px) 0}
-      .home-articles-heading{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:26px}
-      .home-articles-heading .feature-eyebrow{color:#1769d2}
-      .home-articles-heading h2{font:800 clamp(1.9rem,4vw,3rem)/1.1 Manrope,sans-serif;letter-spacing:-.05em;color:#122b46;margin:9px 0}
-      .home-articles-heading p{max-width:560px;color:#657990;line-height:1.7;margin:0}
-      .home-articles-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
-      .home-article-card{display:grid;grid-template-columns:minmax(150px,.9fr) minmax(0,1.1fr);min-height:225px;overflow:hidden;border:1px solid #e0e8f2;border-radius:18px;background:#fff;box-shadow:0 10px 28px rgba(19,48,78,.06);transition:transform .2s,box-shadow .2s}
-      .home-article-card:hover{transform:translateY(-4px);box-shadow:0 17px 36px rgba(19,48,78,.12)}
-      .home-article-card>img{width:100%;height:100%;min-height:225px;object-fit:cover;background:#e6edf5}
-      .home-article-copy{display:flex;flex-direction:column;align-items:flex-start;padding:20px}
-      .home-article-category{color:#1769d2;font-size:.67rem;font-weight:850;letter-spacing:.1em;text-transform:uppercase}
-      .home-article-copy h3{font:800 1.12rem/1.32 Manrope,sans-serif;letter-spacing:-.025em;color:#142e4b;margin:10px 0}
-      .home-article-copy p{font-size:.82rem;line-height:1.65;color:#687d92;margin:0 0 14px}
-      .home-article-meta{font-size:.7rem;color:#91a0b1;font-weight:650;margin-bottom:14px}
-      .home-article-link{display:inline-flex;align-items:center;gap:8px;margin-top:auto;color:#1769d2;text-decoration:none;font-size:.8rem;font-weight:850}
-      .home-article-link:hover{text-decoration:underline}
-      .home-articles-bottom{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:22px;padding-top:18px;border-top:1px solid #dfe8f2}
-      .home-articles-bottom span{color:#71849a;font-size:.72rem;font-weight:800;letter-spacing:.08em}
-      .home-articles-all{display:inline-flex;align-items:center;gap:9px;padding:11px 16px;border-radius:10px;background:#1769d2;color:#fff;text-decoration:none;font-size:.78rem;font-weight:850}
-      .home-articles-all:hover{background:#1056b2}
-      @media(max-width:760px){.home-articles-heading{align-items:flex-start;flex-direction:column}.home-articles-grid{grid-template-columns:1fr}.home-article-card{grid-template-columns: minmax(110px,.8fr) minmax(0,1.2fr);min-height:190px}.home-article-card>img{min-height:190px}.home-article-copy{padding:15px}.home-article-copy h3{font-size:.98rem}.home-article-copy p{font-size:.76rem}}
-      @media(max-width:430px){.home-article-card{grid-template-columns:1fr}.home-article-card>img{aspect-ratio:16/9;min-height:0;max-height:190px}.home-article-copy{min-height:190px}.home-articles-bottom{align-items:flex-start;flex-direction:column}.home-articles-all{width:100%;justify-content:center}}
+      .home-articles-section{position:relative;overflow:hidden;background:linear-gradient(135deg,#07172d,#0b2748 55%,#0b1d35);color:#fff;padding:clamp(58px,7vw,92px) 0}
+      .home-articles-section:before{content:"";position:absolute;width:440px;height:440px;right:-150px;top:-210px;border-radius:50%;background:radial-gradient(circle,rgba(28,133,235,.23),transparent 68%);pointer-events:none}
+      .home-articles-section .container{position:relative;z-index:1}
+      .home-articles-heading{margin-bottom:25px}.home-articles-heading .feature-eyebrow{color:#67c4ff;font-size:.7rem;font-weight:850;letter-spacing:.16em}
+      .home-articles-heading h2{font:800 clamp(2rem,4vw,3.1rem)/1.08 Manrope,sans-serif;letter-spacing:-.055em;color:#fff;margin:10px 0}
+      .home-articles-heading p{max-width:590px;color:#b9cbe0;line-height:1.7;margin:0}
+      .home-articles-billboard{border:1px solid rgba(149,196,238,.22);border-radius:24px;overflow:hidden;background:#0a203a;box-shadow:0 24px 65px rgba(0,0,0,.25)}
+      .home-article-slide{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(300px,.88fr);min-height:390px;animation:homeArticleIn .55s cubic-bezier(.2,.75,.25,1) both}
+      @keyframes homeArticleIn{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:translateX(0)}}
+      .home-article-art{position:relative;min-height:390px;background:#102b49;overflow:hidden}.home-article-art:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 58%,#0a203a 100%)}
+      .home-article-art img{width:100%;height:100%;position:absolute;inset:0;object-fit:cover}
+      .home-article-art-label{position:absolute;z-index:1;left:22px;top:22px;padding:8px 11px;border:1px solid rgba(255,255,255,.25);border-radius:30px;background:rgba(4,20,39,.66);color:#fff;font-size:.65rem;font-weight:850;letter-spacing:.1em;text-transform:uppercase}
+      .home-article-copy{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:clamp(24px,4vw,48px);min-width:0}
+      .home-article-category{color:#70c8ff;font-size:.68rem;font-weight:850;letter-spacing:.13em;text-transform:uppercase}
+      .home-article-copy h3{font:800 clamp(1.45rem,3vw,2.35rem)/1.16 Manrope,sans-serif;letter-spacing:-.045em;color:#fff;margin:13px 0}
+      .home-article-copy p{font-size:.91rem;line-height:1.75;color:#b9cbe0;margin:0 0 17px}
+      .home-article-meta{font-size:.72rem;color:#8ea8c3;font-weight:700;margin-bottom:20px}
+      .home-article-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+      .home-article-link,.home-article-action{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:10px 15px;border-radius:10px;font:800 .78rem Manrope,sans-serif;text-decoration:none;cursor:pointer;transition:transform .18s,background .18s,border-color .18s}
+      .home-article-link{background:#1688e8;color:#fff;border:1px solid #1688e8}.home-article-link:hover{background:#0873cd;transform:translateY(-2px)}
+      .home-article-action{background:rgba(255,255,255,.06);color:#e8f3ff;border:1px solid rgba(184,213,240,.25)}
+      .home-article-action:hover,.home-article-action.is-liked{background:rgba(33,137,226,.18);border-color:#56b9ff;color:#8bd2ff}
+      .home-article-action.is-liked .fa-heart{color:#ff7793}
+      .home-articles-controls{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:18px}
+      .home-articles-progress{display:flex;align-items:center;gap:10px;color:#a9bfd5;font-size:.75rem;font-weight:750}
+      .home-articles-dots{display:flex;align-items:center;gap:7px}
+      .home-articles-dot{width:7px;height:7px;border:0;border-radius:50%;background:#49647f;padding:0;cursor:pointer;transition:width .2s,background .2s}
+      .home-articles-dot[aria-current="true"]{width:25px;border-radius:8px;background:#50b9ff}
+      .home-articles-nav{display:flex;align-items:center;gap:9px}
+      .home-articles-nav button{min-width:42px;height:42px;padding:0 13px;border-radius:24px;border:1px solid rgba(177,210,240,.3);background:rgba(255,255,255,.06);color:#fff;cursor:pointer}
+      .home-articles-nav button:hover{background:#1688e8;border-color:#1688e8}
+      .home-articles-bottom{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:23px;padding-top:17px;border-top:1px solid rgba(174,204,233,.18)}
+      .home-articles-bottom span{color:#91abc5;font-size:.7rem;font-weight:800;letter-spacing:.1em}
+      .home-articles-all{display:inline-flex;align-items:center;gap:9px;padding:11px 16px;border-radius:10px;background:#fff;color:#12365b;text-decoration:none;font-size:.78rem;font-weight:850}
+      @media(max-width:760px){.home-article-slide{grid-template-columns:1fr;min-height:0}.home-article-art{min-height:230px;max-height:260px}.home-article-art:after{background:linear-gradient(0deg,#0a203a 0%,transparent 48%)}.home-article-copy{padding:22px}.home-article-copy h3{font-size:1.55rem}.home-articles-controls{flex-wrap:wrap}.home-articles-progress{order:2;width:100%;justify-content:center}}
+      @media(max-width:430px){.home-articles-section{padding:48px 0}.home-article-art{min-height:190px}.home-article-actions{width:100%}.home-article-actions>*{flex:1}.home-articles-bottom{align-items:flex-start;flex-direction:column}.home-articles-all{width:100%;justify-content:center}}
+      @media(prefers-reduced-motion:reduce){.home-article-slide{animation:none!important}}
     </style>
     <section class="section home-articles-section" id="homeArticlesShowcase" aria-labelledby="homeArticlesTitle">
       <div class="container">
-        <div class="home-articles-heading">
-          <div><span class="feature-eyebrow">AEMET SYSTEMS · ARTICLES & INSIGHTS</span><h2 id="homeArticlesTitle">Ideas that move you forward.</h2><p>Practical guidance on websites, e-commerce and smarter business systems—made to help you take your next step with confidence.</p></div>
-        </div>
-        <div class="home-articles-grid" id="homeArticlesGrid" aria-live="polite"><div class="articles-loading">Loading featured articles…</div></div>
+        <div class="home-articles-heading"><span class="feature-eyebrow">AEMET SYSTEMS · EDITORIAL SPOTLIGHT</span><h2 id="homeArticlesTitle">Ideas worth sharing.</h2><p>One useful insight at a time. Discover practical thinking on technology, digital growth and smarter business.</p></div>
+        <div class="home-articles-billboard" id="homeArticlesBillboard" aria-live="polite"><div class="articles-loading">Loading articles…</div></div>
+        <div class="home-articles-controls" id="homeArticlesControls" hidden><div class="home-articles-progress"><span id="homeArticleCounter">01 / 01</span><div class="home-articles-dots" id="homeArticlesDots"></div></div><div class="home-articles-nav"><button type="button" id="homeArticlePrev" aria-label="Previous article"><i class="fas fa-arrow-left"></i></button><button type="button" id="homeArticleNext">Next <i class="fas fa-arrow-right"></i></button></div></div>
         <div class="home-articles-bottom"><span>READ SOMETHING USEFUL. PUT IT INTO ACTION.</span><a class="home-articles-all" href="/articles.html">Explore all articles <i class="fas fa-arrow-right"></i></a></div>
       </div>
     </section>
     <script>
     (function(){
-      var root=document.getElementById('homeArticlesShowcase'),grid=document.getElementById('homeArticlesGrid');
-      if(!root||!grid)return;
+      var root=document.getElementById('homeArticlesShowcase'),billboard=document.getElementById('homeArticlesBillboard'),controls=document.getElementById('homeArticlesControls'),dots=document.getElementById('homeArticlesDots');
+      if(!root||!billboard)return;
+      var articles=[],index=0,timer=null,paused=false;
       var esc=function(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
       var dateLabel=function(v){var d=new Date(String(v||''));return Number.isNaN(d.getTime())?'':d.toLocaleDateString('en-ZM',{day:'numeric',month:'short',year:'numeric'});};
+      var liked=function(id){try{return localStorage.getItem('aemet-article-liked:'+id)==='1';}catch(e){return false;}};
+      function render(){
+        var a=articles[index],image=String(a.image||'').trim(),safeImage=/^https?:\/\//i.test(image)?image:'',isLiked=liked(a.id);
+        billboard.innerHTML='<article class="home-article-slide"><div class="home-article-art"><span class="home-article-art-label">Featured insight · '+String(index+1).padStart(2,'0')+'</span><img src="'+esc(safeImage)+'" alt="'+esc(a.title)+'" loading="lazy"></div><div class="home-article-copy"><span class="home-article-category">'+esc(a.category||'Insights')+'</span><h3>'+esc(a.title)+'</h3><p>'+esc(a.excerpt||'')+'</p><span class="home-article-meta">'+dateLabel(a.date)+' · AEmet Systems</span><div class="home-article-actions"><a class="home-article-link" href="/article.html?id='+encodeURIComponent(a.id)+'">Read article <i class="fas fa-arrow-right"></i></a><button type="button" class="home-article-action '+(isLiked?'is-liked':'')+'" data-article-like="'+esc(a.id)+'" aria-pressed="'+isLiked+'"><i class="fas fa-heart"></i> <span>'+(isLiked?'Liked':'Like')+'</span></button><button type="button" class="home-article-action" data-article-share="'+esc(a.id)+'"><i class="fas fa-share-nodes"></i> Share</button></div></div></article>';
+        document.getElementById('homeArticleCounter').textContent=String(index+1).padStart(2,'0')+' / '+String(articles.length).padStart(2,'0');
+        dots.innerHTML=articles.map(function(item,i){return '<button type="button" class="home-articles-dot" data-article-dot="'+i+'" aria-label="Show article '+(i+1)+'" aria-current="'+(i===index)+'"></button>';}).join('');
+      }
+      function stop(){if(timer){clearInterval(timer);timer=null;}}
+      function restart(){stop();if(articles.length>1&&!paused&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches)timer=setInterval(function(){go(index+1);},7500);}
+      function go(next){if(!articles.length)return;index=(next+articles.length)%articles.length;render();restart();}
+      document.getElementById('homeArticlePrev').addEventListener('click',function(){go(index-1);});
+      document.getElementById('homeArticleNext').addEventListener('click',function(){go(index+1);});
+      dots.addEventListener('click',function(e){var b=e.target.closest('[data-article-dot]');if(b)go(Number(b.dataset.articleDot));});
+      billboard.addEventListener('click',async function(e){
+        var like=e.target.closest('[data-article-like]');
+        if(like){var id=like.dataset.articleLike;try{if(liked(id))localStorage.removeItem('aemet-article-liked:'+id);else localStorage.setItem('aemet-article-liked:'+id,'1');}catch(err){}render();return;}
+        var share=e.target.closest('[data-article-share]');
+        if(share){var a=articles.find(function(x){return x.id===share.dataset.articleShare;});if(!a)return;var url=location.origin+'/share/article/'+encodeURIComponent(a.id);try{if(navigator.share)await navigator.share({title:a.title,text:a.excerpt||a.title,url:url});else if(navigator.clipboard){await navigator.clipboard.writeText(url);share.innerHTML='<i class="fas fa-check"></i> Copied';}}catch(err){if(err.name!=='AbortError')window.prompt('Copy article link:',url);}}
+      });
+      root.addEventListener('mouseenter',function(){paused=true;stop();});
+      root.addEventListener('mouseleave',function(){paused=false;restart();});
+      root.addEventListener('focusin',function(){paused=true;stop();});
+      root.addEventListener('focusout',function(){paused=false;restart();});
       fetch('/articles.json',{cache:'no-store'}).then(function(r){if(!r.ok)throw Error('Articles unavailable');return r.json();}).then(function(payload){
-        var articles=(payload.articles||[]).filter(function(a){return a&&a.id&&a.published!==false;}).sort(function(a,b){return String(b.date||'').localeCompare(String(a.date||''));});
-        var featured=articles.filter(function(a){return a.featured===true;}).slice(0,2);
-        if(!featured.length)featured=articles.slice(0,2);
-        if(!featured.length){root.hidden=true;return;}
-        grid.innerHTML=featured.map(function(a){
-          var image=String(a.image||'').trim(),safeImage=/^https?:\/\//i.test(image)?image:'';
-          return '<article class="home-article-card"><img src="'+esc(safeImage)+'" alt="'+esc(a.title)+'" loading="lazy"><div class="home-article-copy"><span class="home-article-category">'+esc(a.category||'Insights')+'</span><h3>'+esc(a.title)+'</h3><p>'+esc(a.excerpt||'')+'</p><span class="home-article-meta">'+dateLabel(a.date)+'</span><a class="home-article-link" href="/article.html?id='+encodeURIComponent(a.id)+'">Read article <i class="fas fa-arrow-right"></i></a></div></article>';
-        }).join('');
+        articles=(payload.articles||[]).filter(function(a){return a&&a.id&&a.published!==false;}).sort(function(a,b){return Number(b.featured===true)-Number(a.featured===true)||String(b.date||'').localeCompare(String(a.date||''));});
+        if(!articles.length){root.hidden=true;return;}controls.hidden=false;render();restart();
       }).catch(function(){root.hidden=true;});
     })();
     </script>
-
-    <!-- CALCULATOR -->
-    <section class="section calc-section" id="calculator"><div class="container"><div class="feature-preview feature-preview-calculator"><div class="feature-preview-visual"><img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=720&q=85" alt="Business analytics dashboard on a screen" loading="lazy"><span><i class="fas fa-chart-line"></i> Plan with clarity</span></div><div class="feature-preview-copy"><span class="feature-eyebrow">MAKE INFORMED DECISIONS</span><h2 class="section-title">Understand the numbers before you invest.</h2><p class="section-sub">Estimate project return, payback time and e-commerce profit with a simple calculator. Results are estimates, not guarantees.</p></div><a href="calculator.html" class="btn btn-primary btn-lg">Open Growth Calculator <i class="fas fa-arrow-right"></i></a></div></div></section>
 
     <!-- PROCESS -->
     <section class="section section-alt" id="process"><div class="container"><div class="process-preview-head"><div class="process-preview-copy"><span class="feature-eyebrow">A CLEAR PATH FROM IDEA TO LAUNCH</span><h2 class="section-title">How We Work</h2><p class="section-sub">A straightforward process with clear milestones, agreed scope and practical handover.</p><a href="process.html" class="btn btn-outline process-inline-cta">Explore Our Process <i class="fas fa-arrow-right"></i></a></div><img class="process-preview-image" src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=900&q=85" alt="Creative team working together on a digital project" loading="lazy"></div><div class="process-preview-steps"><span><b>01</b> Discover</span><i class="fas fa-arrow-right"></i><span><b>02</b> Plan</span><i class="fas fa-arrow-right"></i><span><b>03</b> Design</span><i class="fas fa-arrow-right"></i><span><b>04</b> Build</span><i class="fas fa-arrow-right"></i><span><b>05</b> Launch</span></div></div></section>
