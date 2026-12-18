@@ -179,10 +179,10 @@ function renderServices(services) {
         <a class="service-post-details" href="/service.html?id=${encodeURIComponent(s.id)}">Details <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
       </div>
       <div class="service-post-actions" aria-label="Share this service">
-        <button type="button" onclick="shareService('${id}')" aria-label="Share ${title}" title="Share service"><i class="fas fa-share-nodes" aria-hidden="true"></i><span>Share</span></button>
-        <a href="https://wa.me/?text=${waMessage}" target="_blank" rel="noopener noreferrer" aria-label="Share ${title} on WhatsApp"><i class="fab fa-whatsapp" aria-hidden="true"></i><span>WhatsApp</span></a>
-        <a href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}" target="_blank" rel="noopener noreferrer" aria-label="Share ${title} on Facebook"><i class="fab fa-facebook" aria-hidden="true"></i><span>Facebook</span></a>
-        <button type="button" data-service-like="${id}" aria-label="Like ${title}" aria-pressed="false" title="Like service"><i class="fas fa-heart" aria-hidden="true"></i><span data-engagement-label>Like</span> <b data-engagement-count>0</b></button>
+        <button type="button" data-service-share="${id}" onclick="shareService('${id}')" aria-label="Share ${title}" title="Share service"><i class="fas fa-share-nodes" aria-hidden="true"></i><span>Share</span></button>
+        <a href="https://wa.me/?text=${waMessage}" target="_blank" rel="noopener noreferrer" data-service-share="${id}" aria-label="Share ${title} on WhatsApp"><i class="fab fa-whatsapp" aria-hidden="true"></i><span>WhatsApp</span></a>
+        <a href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}" target="_blank" rel="noopener noreferrer" data-service-share="${id}" aria-label="Share ${title} on Facebook"><i class="fab fa-facebook" aria-hidden="true"></i><span>Facebook</span></a>
+        <span class="service-share-count">Shares <b data-service-share-count="${id}">0</b></span><button type="button" data-service-like="${id}" aria-label="Like ${title}" aria-pressed="false" title="Like service"><i class="fas fa-heart" aria-hidden="true"></i><span data-engagement-label>Like</span> <b data-engagement-count>0</b></button>
       </div>
       <div class="service-post-cta">
         <button class="btn btn-primary btn-sm" type="button" onclick="quoteService('${esc(s.title)}','${esc(s.price || 'Quote requested')}','${id}')"><i class="fas fa-comment-dots" aria-hidden="true"></i> Request a Quote</button>
