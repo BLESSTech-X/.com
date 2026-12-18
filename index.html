@@ -966,7 +966,7 @@
       root.addEventListener('mouseleave',function(){paused=false;restart();});
       root.addEventListener('focusin',function(){paused=true;stop();});
       root.addEventListener('focusout',function(){paused=false;restart();});
-      fetch('/articles.json',{cache:'no-store'}).then(function(r){if(!r.ok)throw Error('Articles unavailable');return r.json();}).then(function(payload){
+      fetch('/articles.json',{cache:'no-store'}).then(function(r){if(!r.ok)throw Error('Articles unavailable');return r.json();}).then(async function(payload){
         articles=(payload.articles||[]).filter(function(a){return a&&a.id&&a.published!==false;}).sort(function(a,b){return Number(b.featured===true)-Number(a.featured===true)||String(b.date||'').localeCompare(String(a.date||''));});
         if(!articles.length){root.hidden=true;return;}controls.hidden=false;await Promise.all(articles.map(async function(a){try{engagementState[a.id]=await window.AEmetEngagement.get('article',a.id);}catch(e){engagementState[a.id]={liked:false,counts:{likes:0,shares:0}};}}));render();restart();
       }).catch(function(){root.hidden=true;});
