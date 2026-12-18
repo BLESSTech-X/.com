@@ -983,6 +983,47 @@ async function api(context){
   if(["POST","PUT","PATCH","DELETE"].includes(method)&&!originOK(request)) return json({error:"Invalid request origin"},403);
   if(!env.DB) return json({error:"Database binding DB is not configured."},503);
   if(route==="auth/me"&&method==="GET") return json({ok:true,user:{email:session.email,role:session.role}});
+  if(route==="articles"&&(method==="GET"||method==="PUT")){
+    try{
+      const file=await githubRequest(env,"/contents/articles.json?ref=main");
+      const decoded=JSON.parse(decodeBase64(file.content));
+      if(method==="GET")return json({ok:true,articles:Array.isArray(decoded.articles)?decoded.articles:[],sha:file.sha,source:"GitHub main"});
+      const input=await request.json().catch(()=>({}));
+      if(!Array.isArray(input.articles))return json({error:"Articles must be supplied as a list."},400);
+      if(!input.sha||input.sha!==file.sha)return json({error:"Articles were changed elsewhere. Reload the list before saving to avoid overwriting newer edits.",code:"ARTICLE_VERSION_CONFLICT"},409);
+      const seen=new Set();
+      for(const article of input.articles){
+        if(!article||typeof article!=="object"||Array.isArray(article))return json({error:"Each article must be a valid record."},400);
+        article.id=safeText(article.id,100);
+        article.title=safeText(article.title,180);
+        if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(article.id))return json({error:"Every article needs a URL ID using lowercase letters, numbers and hyphens."},400);
+        if(seen.has(article.id))return json({error:"Duplicate article URL ID: "+article.id},400);
+        seen.add(article.id);
+        if(!article.title)return json({error:"Every article needs a title."},400);
+        article.category=safeText(article.category,80);
+        article.date=safeText(article.date,20);
+        article.excerpt=safeText(article.excerpt,1000);
+        article.image=safeText(article.image,1500);
+        article.image_alt=safeText(article.image_alt,300);
+        article.author=safeText(article.author,120);
+        article.read_time=safeText(article.read_time,40);
+        article.seo_title=safeText(article.seo_title,180);
+        article.seo_description=safeText(article.seo_description,1000);
+        article.share_caption=safeText(article.share_caption,1000);
+        article.cta_heading=safeText(article.cta_heading,180);
+        article.cta_description=safeText(article.cta_description,1000);
+        article.cta_label=safeText(article.cta_label,100);
+        article.cta_url=safeText(article.cta_url,3000);
+        article.body=String(article.body||"").slice(0,100000);
+        article.featured=article.featured===true;
+        article.published=article.published!==false;
+      }
+      const content=JSON.stringify({articles:input.articles},null,2)+"\n";
+      const result=await githubRequest(env,"/contents/articles.json",{method:"PUT",body:JSON.stringify({message:safeText(input.message,120)||"Update articles in AEmet Command Centre",content:encodeBase64(content),sha:file.sha,branch:"main"})});
+      await audit(env.DB,session.email,"articles.publish","website","articles.json","Saved "+input.articles.length+" articles from Command Centre");
+      return json({ok:true,commit:result.commit?.sha||null,sha:result.content?.sha||null,count:input.articles.length});
+    }catch(e){return json({error:e.message||"Could not load or save articles.",code:"ARTICLES_GITHUB_ERROR"},409);}
+  }
   if(route==="cms-config"&&method==="GET"){
     try{
       const file=await githubRequest(env,"/contents/admin/config.yml?ref=main");
