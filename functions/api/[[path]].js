@@ -9,21 +9,31 @@ const customerPhoneKey=v=>{let n=String(v||"").replace(/\D/g,"");if(n.startsWith
 const parse=(v,fallback={})=>{try{return JSON.parse(v)}catch{return fallback}};
 const getSession=async(req,env)=>{const t=(req.headers.get("Cookie")||"").split(";").map(x=>x.trim()).find(x=>x.startsWith("aemet_session="))?.slice(14);return verifySession(t,env.AUTH_SECRET)};
 const originOK=req=>{const origin=req.headers.get("Origin");return !origin||origin===new URL(req.url).origin};
+let cachedGitHubInstallationToken="",cachedGitHubTokenExpires=0,githubTokenPromise=null;
 async function githubToken(env){
   // Fine-grained PAT is an optional server-side credential. Never expose it to the browser.
   if(env.GITHUB_FINE_GRAINED_TOKEN) return env.GITHUB_FINE_GRAINED_TOKEN;
-  const appId=env.GITHUB_APP_ID,installation=env.GITHUB_INSTALLATION_ID,privateKey=env.GITHUB_APP_PRIVATE_KEY;
-  if(!appId||!installation||!privateKey) throw new Error("GitHub App credentials are not configured");
-  const b64=o=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/=/g,"").replace(/\+/g,"-").replace(/\//g,"_");
-  const pem=privateKey.replace(/\\n/g,"\n").replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----|\s/g,"");
-  const der=Uint8Array.from(atob(pem),c=>c.charCodeAt(0));
-  const key=await crypto.subtle.importKey("pkcs8",der,{name:"RSASSA-PKCS1-v1_5",hash:"SHA-256"},false,["sign"]);
-  const iat=Math.floor(Date.now()/1000)-30, header=b64({alg:"RS256",typ:"JWT"}), body=b64({iss:appId,iat,exp:iat+540});
-  const unsigned=header+"."+body, sig=await crypto.subtle.sign("RSASSA-PKCS1-v1_5",key,new TextEncoder().encode(unsigned));
-  const jwt=unsigned+"."+btoa(String.fromCharCode(...new Uint8Array(sig))).replace(/=/g,"").replace(/\+/g,"-").replace(/\//g,"_");
-  const r=await fetch("https://api.github.com/app/installations/"+installation+"/access_tokens",{method:"POST",headers:{authorization:"Bearer "+jwt,accept:"application/vnd.github+json","x-github-api-version":"2022-11-28","user-agent":"AEmet-Command-Centre"}});
-  if(!r.ok) throw new Error("GitHub installation token request failed ("+r.status+")");
-  return (await r.json()).token;
+  if(cachedGitHubInstallationToken&&Date.now()<cachedGitHubTokenExpires-60000) return cachedGitHubInstallationToken;
+  if(githubTokenPromise) return githubTokenPromise;
+  githubTokenPromise=(async()=>{
+    const appId=env.GITHUB_APP_ID,installation=env.GITHUB_INSTALLATION_ID,privateKey=env.GITHUB_APP_PRIVATE_KEY;
+    if(!appId||!installation||!privateKey) throw new Error("GitHub App credentials are not configured");
+    const b64=o=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/=/g,"").replace(/\\+/g,"-").replace(/\\//g,"_");
+    const pem=privateKey.replace(/\\\\n/g,"\\n").replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----|\\s/g,"");
+    const der=Uint8Array.from(atob(pem),c=>c.charCodeAt(0));
+    const key=await crypto.subtle.importKey("pkcs8",der,{name:"RSASSA-PKCS1-v1_5",hash:"SHA-256"},false,["sign"]);
+    const iat=Math.floor(Date.now()/1000)-30,header=b64({alg:"RS256",typ:"JWT"}),body=b64({iss:appId,iat,exp:iat+540});
+    const unsigned=header+"."+body,sig=await crypto.subtle.sign("RSASSA-PKCS1-v1_5",key,new TextEncoder().encode(unsigned));
+    const jwt=unsigned+"."+btoa(String.fromCharCode(...new Uint8Array(sig))).replace(/=/g,"").replace(/\\+/g,"-").replace(/\\//g,"_");
+    const response=await fetch("https://api.github.com/app/installations/"+installation+"/access_tokens",{method:"POST",headers:{authorization:"Bearer "+jwt,accept:"application/vnd.github+json","x-github-api-version":"2022-11-28","user-agent":"AEmet-Command-Centre"}});
+    if(!response.ok) throw new Error("GitHub installation token request failed ("+response.status+")");
+    const data=await response.json();
+    if(!data.token) throw new Error("GitHub installation token response was invalid");
+    cachedGitHubInstallationToken=data.token;
+    cachedGitHubTokenExpires=data.expires_at?Date.parse(data.expires_at):Date.now()+45*60*1000;
+    return cachedGitHubInstallationToken;
+  })();
+  try{return await githubTokenPromise;}finally{githubTokenPromise=null;}
 }
 async function githubRequest(env,path,options={}){
   const token=await githubToken(env);
