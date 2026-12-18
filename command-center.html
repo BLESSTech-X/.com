@@ -91,6 +91,7 @@
 <button data-view="contact"><span class="ico">☎</span>Contact page</button>
 <button data-view="services"><span class="ico">◇</span>Services & pricing</button>
 <button data-view="portfolio"><span class="ico">▧</span>Portfolio</button>
+<button data-view="articles"><span class="ico">✎</span>Articles & insights</button>
 <button data-view="testimonials"><span class="ico">☆</span>Testimonials</button>
 <button data-view="reviews"><span class="ico">✍</span>Customer reviews</button>
 <button data-view="clients"><span class="ico">✉</span>Client requests <span class="notification-badge" id="staffClientsBadge" hidden>0</span></button>
@@ -137,6 +138,11 @@
 <section class="view" id="view-visuals"><div class="pagehead"><div><div class="eyebrow">Visual control room</div><h1>Images & backgrounds</h1><p>Change the look of your website. Upload images or choose from your media library, then publish.</p></div></div><div id="editor-visuals" class="loading">Loading visual settings…</div></section>
 <section class="view" id="view-app-experience"><div class="pagehead"><div><div class="eyebrow">First impressions & loading</div><h1>App experience</h1><p>Manage the splash screen, loading animation and skeleton placeholders visitors see while your website opens.</p></div></div><div id="editor-app-experience" class="loading">Loading app experience settings…</div></section>
 <section class="view" id="view-cms-settings"><div class="pagehead"><div><div class="eyebrow">⚙️ Configuration</div><h1>CMS settings</h1><p>Manage your GitHub content connection without opening Decap.</p></div></div><div id="cmsSettingsPanel" class="cms-settings-panel"><div class="loading">Loading settings…</div></div></section>
+<section class="view" id="view-articles">
+<div class="pagehead"><div><div class="eyebrow">Editorial workspace</div><h1>Articles & insights</h1><p>Create, edit, organise, feature and publish AEmet articles. This workspace uses the existing Decap CMS and GitHub publishing connection.</p></div><a class="btn primary" href="/admin/#/collections/articles" target="_blank" rel="noopener">Open full editor ↗</a></div>
+<div class="editor-note"><b>Manage your articles here.</b> Add new articles, edit titles and content, update cover images and categories, set publication dates, mark featured articles, and publish or unpublish content. Changes are saved to the existing <code>articles.json</code> collection on GitHub.</div>
+<div class="panel" style="padding:0;overflow:hidden"><iframe title="AEmet Articles & Insights editor" src="/admin/#/collections/articles" loading="lazy" style="display:block;width:100%;height:78vh;min-height:650px;border:0;background:#fff"></iframe></div>
+</section>
 <section class="view" id="view-media"><div class="pagehead"><div><div class="eyebrow">Asset management</div><h1>Media library</h1><p>🗂️ Upload and manage website images.</p></div><label class="media-upload-zone" for="mediaUpload" id="mediaUploadZone"><span class="media-upload-symbol">↑</span><span><b>Upload images</b><small>Drop files here or browse your device · JPG, PNG, WebP or GIF · 10 MB max</small></span></label><input id="mediaUpload" type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden></div><div id="mediaStatus" class="editor-note">Images can be uploaded up to 10 MB each. Supported formats: JPG, PNG, WebP and GIF.</div><div class="media-grid" id="mediaGrid"><div class="loading">Loading media…</div></div></section>
 <section class="view" id="view-clients">
 <div class="staff-wrap client-ops"><style>
