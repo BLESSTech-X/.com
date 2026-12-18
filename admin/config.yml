@@ -282,23 +282,11 @@ collections:
             widget: list
             summary: "{{title}}"
             fields:
-              - label: Article ID
-                name: id
-                widget: string
-              - label: Title
-                name: title
-                widget: string
-              - label: Category
-                name: category
-                widget: string
-              - label: Publication Date
-                name: date
-                widget: string
               - label: Article URL ID
                 name: id
                 widget: string
-                hint: This is the article's permanent URL identifier. Keep it unchanged when editing an existing article.
-              - label: Title
+                hint: Permanent URL identifier. Keep unchanged when editing an existing article.
+              - label: Article Title
                 name: title
                 widget: string
               - label: Category
@@ -311,7 +299,7 @@ collections:
               - label: Short Description
                 name: excerpt
                 widget: text
-                hint: A clear summary used on article cards and as the default search description.
+                hint: Summary used on article cards and as the default search description.
               - label: Cover Image
                 name: image
                 widget: image
@@ -319,7 +307,6 @@ collections:
                 name: image_alt
                 widget: string
                 required: false
-                hint: Briefly describe the image for accessibility and search engines.
               - label: Article Author
                 name: author
                 widget: string
@@ -333,7 +320,7 @@ collections:
                 name: seo_title
                 widget: string
                 required: false
-                hint: Optional search-result/browser title. Falls back to the article title.
+                hint: Optional search-result and browser title. Falls back to the article title.
               - label: SEO Meta Description
                 name: seo_description
                 widget: text
@@ -342,7 +329,7 @@ collections:
               - label: Article Content
                 name: body
                 widget: markdown
-                hint: Use ## for section headings, **text** for bold text, and - for bullet points. Keep each paragraph separated by a blank line.
+                hint: Use ## for section headings, **text** for bold text, and - for bullet points. Separate paragraphs with a blank line.
               - label: Share Caption
                 name: share_caption
                 widget: text
@@ -355,7 +342,7 @@ collections:
                 name: cta_description
                 widget: text
                 required: false
-              - label: Call To Action Button Text
+              - label: CTA Button Text
                 name: cta_label
                 widget: string
                 required: false
@@ -363,20 +350,12 @@ collections:
                 name: cta_url
                 widget: string
                 required: false
-                hint: Use the relevant service quotation URL, for example /contact.html?service=website-creation. This controls where the article's main CTA sends visitors.
+                hint: Relevant service quotation URL. Example: /contact.html?service=website-creation. This controls where the article CTA sends visitors.
               - label: Featured on Homepage
                 name: featured
                 widget: boolean
                 default: false
               - label: Published on Website
-                name: published
-                widget: boolean
-                default: true
-              - label: Featured
-                name: featured
-                widget: boolean
-                default: false
-              - label: Published
                 name: published
                 widget: boolean
                 default: true
