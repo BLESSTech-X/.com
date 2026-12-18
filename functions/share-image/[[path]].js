@@ -20,7 +20,7 @@ function safeCandidate(value,base,baseHost){
 export async function onRequest({request,params}){
  if(request.method!=="GET"&&request.method!=="HEAD")return new Response("Method not allowed",{status:405});
  const raw=params.path,id=Array.isArray(raw)?raw[0]:String(raw||"").split("/")[0];
- if(!id||! /^[a-z0-9-]{1,80}$/.test(id))return new Response("Image not found",{status:404});
+ if(!id||! /^[a-z0-9-]{1,120}$/.test(id))return new Response("Image not found",{status:404});
  try{
   const origin=new URL(request.url).origin,base=new URL(origin),baseHost=base.hostname;
   const isArticle=id.startsWith("article-"),contentId=isArticle?id.slice(8):id;
