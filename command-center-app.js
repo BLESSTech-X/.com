@@ -259,23 +259,18 @@ async function loadContent(){
  const r=await api("content");
  if(!r||!r.data||typeof r.data!=="object")throw Error("The content API returned an invalid website data object.");
  base=clone(r.data);draft=clone(r.data);sha=r.sha;clearDirty();updateDashboard();
- // Build every editor as soon as content arrives, not only the currently selected view.
- const selectedView=currentView;
- for(const view of Object.keys(groups)){
-  currentView=view;
-  const root=$("#editor-"+view);
-  if(!root)continue;
+ // Render only the editor the administrator is viewing. Other sections are built on demand.
+ const group=groups[currentView],root=$("#editor-"+currentView);
+ if(group&&root){
   try{
-   const group=groups[view];
    const missing=group.keys.filter(key=>draft[key]===undefined);
    if(missing.length)throw Error("Missing content field: "+missing.join(", "));
    renderActiveEditor();
   }catch(error){
-   root.innerHTML='<div class="notice" role="alert" style="border-color:#f0c7c7;background:#fff7f7;color:#8a3434"><b>This section could not be displayed.</b><br><span>'+esc(error.message||"Unknown rendering error")+'</span></div>';
-   console.error("AEmet editor render failed:",view,error);
+   root.innerHTML='<div class="notice" role="alert" style="border-color:#f0c7c7;background:#fff7f7;color:#8a3434"><b>This section could not be displayed.</b><br><span>'+esc(error.message||"Unknown error")+'</span></div>';
+   console.error("AEmet editor render failed:",currentView,error);
   }
  }
- currentView=selectedView;
 }
 function validateServiceCatalogue(){
  const seen=new Set(),errors=[];
@@ -313,7 +308,7 @@ async function publishContent(){
  finally{$("#publishTop").disabled=false;$("#publishMain").disabled=false;}
 }
 function ensureSectionBack(view){const top=$(".topbar"),crumb=$("#crumb");if(!top||!crumb)return;let topBack=$("#workspaceBackButton");if(!topBack){topBack=document.createElement("button");topBack.id="workspaceBackButton";topBack.type="button";topBack.className="btn";topBack.textContent="← Back";topBack.style.cssText="border:1px solid #dce5ed;background:#fff;color:#23415e;border-radius:8px;padding:8px 12px;font-size:11px;font-weight:700;margin-right:12px;";topBack.addEventListener("click",()=>showView("dashboard"));top.insertBefore(topBack,crumb);}topBack.hidden=view==="dashboard";const panel=$("#view-"+view);if(panel)panel.querySelectorAll(":scope > .aemet-section-back").forEach(button=>button.remove());}
-function showView(view){if(!$("#view-"+view))return;currentView=view;try{localStorage.setItem("aemet-command-centre-view",view);}catch(e){}$$("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===view));$$(".view").forEach(p=>p.classList.toggle("active",p.id==="view-"+view));$("#crumb").textContent=({dashboard:"Dashboard","cms-settings":"CMS settings",home:"Homepage",announcement:"Announcement bar",stats:"Website statistics",about:"About page",contact:"Contact page",services:"Services & pricing",portfolio:"Portfolio",testimonials:"Testimonials",team:"Team",process:"How we work",faq:"FAQs",settings:"Brand settings",visuals:"Images & backgrounds","app-experience":"App experience",media:"Media library",publishing:"Publishing",reviews:"Customer reviews"})[view]||view;history.replaceState(null,"","#"+view);if(groups[view])renderActiveEditor();if(view==="media")loadMedia();if(view==="cms-settings")loadCmsSettings();if(view==="publishing")updatePublishView();if(view==="reviews")loadReviews();document.body.classList.remove("aemet-mobile-nav-open");window.scrollTo({top:0,behavior:"smooth"});}
+function showView(view){if(!$("#view-"+view))return;currentView=view;try{localStorage.setItem("aemet-command-centre-view",view);}catch(e){}$$("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===view));$$(".view").forEach(p=>p.classList.toggle("active",p.id==="view-"+view));$("#crumb").textContent=({dashboard:"Dashboard","cms-settings":"CMS settings",home:"Homepage",announcement:"Announcement bar",stats:"Website statistics",about:"About page",contact:"Contact page",services:"Services & pricing",portfolio:"Portfolio",testimonials:"Testimonials",team:"Team",process:"How we work",faq:"FAQs",settings:"Brand settings",visuals:"Images & backgrounds","app-experience":"App experience",media:"Media library",publishing:"Publishing",reviews:"Customer reviews"})[view]||view;history.replaceState(null,"","#"+view);if(groups[view])renderActiveEditor();if(view==="media")loadMedia();if(view==="cms-settings")loadCmsSettings();if(view==="publishing")updatePublishView();if(view==="reviews")loadReviews();document.body.classList.remove("aemet-mobile-nav-open");document.dispatchEvent(new CustomEvent("aemet:view-changed",{detail:{view}}));window.scrollTo({top:0,behavior:"auto"});}
 window.__aemetShowView=showView;
 function updateDashboard(){
  if(!draft)return;const services=(draft.services||[]).filter(x=>x.published!==false).length,projects=(draft.portfolio||[]).length;$("#statServices").textContent=services;$("#statPortfolio").textContent=projects;$("#statSections").textContent=Object.keys(draft).length;
