@@ -35,14 +35,17 @@
   return true;
  }
  document.addEventListener("click",event=>{
+  /* The main Command Centre app already owns navigation clicks. Never intercept
+     clicks in the capture phase: doing so prevents the clicked control and its
+     own handler from receiving the event, which can make the interface appear frozen. */
+  if(typeof window.__aemetShowView==="function")return;
   const target=event.target instanceof Element?event.target.closest("[data-view],[data-jump]"):null;
   if(!target)return;
   const id=target.dataset.view||target.dataset.jump;
   if(!id||!$("#view-"+id))return;
   event.preventDefault();
-  event.stopImmediatePropagation();
   openView(id);
- },true);
+ });
  window.addEventListener("hashchange",()=>{const id=location.hash.slice(1);if($("#view-"+id))openView(id);});
  let initial=location.hash.slice(1);
  if(!initial){try{initial=localStorage.getItem("aemet-command-centre-view")||"";}catch(e){}}
