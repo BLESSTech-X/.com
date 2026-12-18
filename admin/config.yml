@@ -294,27 +294,84 @@ collections:
               - label: Publication Date
                 name: date
                 widget: string
+              - label: Article URL ID
+                name: id
+                widget: string
+                hint: This is the article's permanent URL identifier. Keep it unchanged when editing an existing article.
+              - label: Title
+                name: title
+                widget: string
+              - label: Category
+                name: category
+                widget: string
+              - label: Publication Date
+                name: date
+                widget: string
+                hint: Use YYYY-MM-DD.
               - label: Short Description
                 name: excerpt
                 widget: text
+                hint: A clear summary used on article cards and as the default search description.
               - label: Cover Image
                 name: image
                 widget: image
-              - label: Article Content
-                name: body
-                widget: text
-              - label: Share Caption
-                name: share_caption
+              - label: Image Description (Alt Text)
+                name: image_alt
                 widget: string
                 required: false
-              - label: Call To Action Text
+                hint: Briefly describe the image for accessibility and search engines.
+              - label: Article Author
+                name: author
+                widget: string
+                required: false
+              - label: Estimated Reading Time
+                name: read_time
+                widget: string
+                required: false
+                hint: Example: 4 min read.
+              - label: SEO Page Title
+                name: seo_title
+                widget: string
+                required: false
+                hint: Optional search-result/browser title. Falls back to the article title.
+              - label: SEO Meta Description
+                name: seo_description
+                widget: text
+                required: false
+                hint: Optional search description. Falls back to the short description.
+              - label: Article Content
+                name: body
+                widget: markdown
+                hint: Use ## for section headings, **text** for bold text, and - for bullet points. Keep each paragraph separated by a blank line.
+              - label: Share Caption
+                name: share_caption
+                widget: text
+                required: false
+              - label: CTA Heading
+                name: cta_heading
+                widget: string
+                required: false
+              - label: CTA Supporting Text
+                name: cta_description
+                widget: text
+                required: false
+              - label: Call To Action Button Text
                 name: cta_label
                 widget: string
                 required: false
-              - label: Call To Action Link
+              - label: Quotation / Destination Link
                 name: cta_url
                 widget: string
                 required: false
+                hint: Use the relevant service quotation URL, for example /contact.html?service=website-creation. This controls where the article's main CTA sends visitors.
+              - label: Featured on Homepage
+                name: featured
+                widget: boolean
+                default: false
+              - label: Published on Website
+                name: published
+                widget: boolean
+                default: true
               - label: Featured
                 name: featured
                 widget: boolean
