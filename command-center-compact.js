@@ -31,6 +31,6 @@ function run(scope){
   list.forEach(card=>compact(card,rule));
  });
 }
-function start(){run(document);let pending=new Set(),scheduled=false;const observer=new MutationObserver(records=>{records.forEach(record=>record.addedNodes.forEach(node=>{if(node.nodeType!==1)return;if(node===document.body||node.contains(document.body))return;pending.add(node);}));if(scheduled||!pending.size)return;scheduled=true;requestAnimationFrame(()=>{scheduled=false;const batch=[...pending];pending.clear();batch.forEach(node=>{if(node.isConnected)run(node);});});});observer.observe(document.body,{childList:true,subtree:true});window.__aemetCompactManagement={refresh:()=>run(document)};}
+function start(){run(document);let pending=new Set(),scheduled=false;const observer=new MutationObserver(records=>{records.forEach(record=>record.addedNodes.forEach(node=>{if(node.nodeType!==1)return;if(node===document.body||node.contains(document.body))return;pending.add(node);}));if(scheduled||!pending.size)return;scheduled=true;requestAnimationFrame(()=>{scheduled=false;const batch=[...pending];pending.clear();const queued=new Set(batch);const roots=batch.filter(node=>{for(let parent=node.parentElement;parent;parent=parent.parentElement)if(queued.has(parent))return false;return true;});roots.forEach(node=>{if(node.isConnected)run(node);});});});observer.observe(document.body,{childList:true,subtree:true});window.__aemetCompactManagement={refresh:()=>run(document)};}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
 })();
