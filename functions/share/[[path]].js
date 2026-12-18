@@ -4,7 +4,7 @@ async function loadJson(url,path){const response=await fetch(new URL(path,url.or
 function responseHtml({title,description,pageUrl,previewUrl,image,alternateImages=[],type="website"}){
  const t=escapeHtml(title),d=escapeHtml(description),p=escapeHtml(pageUrl),u=escapeHtml(previewUrl);
  const imageCandidates=[...new Set([image,...alternateImages].filter(Boolean))];
- const imageTags=imageCandidates.map(candidate=>{const src=escapeHtml(candidate);return '<meta property="og:image" content="'+src+'"><meta property="og:image:secure_url" content="'+src+'"><meta property="og:image:alt" content="'+t+'">';}).join("");
+ const imageTags=imageCandidates.map(candidate=>{const src=escapeHtml(candidate);return '<meta property="og:image" content="'+src+'"><meta property="og:image:secure_url" content="'+src+'"><meta property="og:image:alt" content="'+t+'"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">';}).join("");
  const primary=imageCandidates[0]?escapeHtml(imageCandidates[0]):"";
  const html='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+
  '<title>'+t+'</title><meta name="description" content="'+d+'"><link rel="canonical" href="'+p+'">'+
