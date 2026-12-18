@@ -12,7 +12,10 @@ function crop(file){
    document.body.append(modal);
    const canvas=modal.querySelector("canvas"),ctx=canvas.getContext("2d"),stage=modal.querySelector(".aemet-crop-stage"),zoomControl=modal.querySelector("[data-zoom]");
    function paint(){canvas.width=ratio.W;canvas.height=ratio.H;canvas.style.aspectRatio=ratio.w+"/"+ratio.h;stage.style.aspectRatio=ratio.w+"/"+ratio.h;const scale=Math.max(canvas.width/img.width,canvas.height/img.height)*zoom,w=img.width*scale,h=img.height*scale,x=(canvas.width-w)/2+dx*canvas.width,y=(canvas.height-h)/2+dy*canvas.height;ctx.fillStyle="#edf3f8";ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,x,y,w,h);}
-   function done(value){modal.remove();URL.revokeObjectURL(src);resolve(value);}
+   function done(value){if(!modal.isConnected)return;modal.remove();document.removeEventListener("keydown",onKey,true);URL.revokeObjectURL(src);resolve(value);}
+   const onKey=e=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();done(null);}};
+   document.addEventListener("keydown",onKey,true);
+   modal.addEventListener("click",e=>{if(e.target===modal)done(null);});
    modal.querySelector("[data-close]").onclick=modal.querySelector("[data-cancel]").onclick=()=>done(null);
    modal.querySelector("[data-ratio]").onchange=e=>{ratio=ratios[Number(e.target.value)]||ratios[0];dx=0;dy=0;paint();};
    zoomControl.oninput=()=>{zoom=Number(zoomControl.value);paint();};
