@@ -30,3 +30,8 @@
 .articles-section-heading .articles-kicker{color:#1769c4}
 @media(max-width:700px){.articles-shell{padding-top:18px}.articles-intro{grid-template-columns:minmax(0,1fr);min-height:0;padding:24px 20px;border-radius:17px}.articles-intro-art{position:absolute;right:-48px;bottom:-76px;opacity:.16;transform:scale(.9);pointer-events:none}.articles-intro-copy{max-width:100%}.articles-intro h1{max-width:440px;font-size:clamp(1.8rem,8vw,2.55rem)}.articles-intro p{max-width:420px;font-size:.84rem}.articles-search{max-width:100%;margin-top:15px}.articles-featured{margin-top:19px}}
 @media(prefers-reduced-motion:no-preference){.articles-art-card{animation:articlesCardFloat 6s ease-in-out infinite}@keyframes articlesCardFloat{0%,100%{transform:rotate(5deg) translateY(0)}50%{transform:rotate(2deg) translateY(-5px)}}}
+
+/* Clear, consistent red-and-white active state for article likes */
+.article-like-button.is-liked,.article-share-row .article-like-button.is-liked{background:#e3264f!important;border-color:#e3264f!important;color:#fff!important}
+.article-like-button.is-liked i,.article-like-button.is-liked b{color:#fff!important}
+.article-like-button:focus-visible{outline:3px solid #f5a2b4;outline-offset:2px}
