@@ -48,7 +48,7 @@
 .article-body li:before{content:"✓";position:absolute;left:14px;top:10px;display:grid;place-items:center;width:19px;height:19px;border-radius:50%;background:#e4f1ff;color:#1769d2;font-size:.72rem;font-weight:900}
 .article-glance{display:flex;align-items:center;gap:15px;margin:22px 0 25px;padding:15px 18px;border:1px solid #cfe3fb;border-radius:14px;background:linear-gradient(110deg,#edf6ff,#f8fbff)}
 .article-glance>span{flex:none;padding:6px 8px;border-radius:7px;background:#123a65;color:#fff;font-size:.61rem;font-weight:900;letter-spacing:.1em}
-.article-glance p{margin:0;color:#16416d;font-size:.92rem;font-weight:750;line-height:1.55}
+.article-glance p{margin:0;color:#16416d;font-size:.92rem;font-weight:400;line-height:1.55}
 .article-faq-list{display:grid;gap:10px;margin:12px 0 24px}
 .article-faq-item{padding:14px 16px;border:1px solid #e4edf6;border-radius:12px;background:#fff;box-shadow:0 5px 15px #173b6308}
 .article-faq-item h3{margin:0 0 5px;color:#163b62;font:800 .94rem/1.4 Manrope,sans-serif}
