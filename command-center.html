@@ -170,6 +170,7 @@
 <script src="/command-center-app.js?v=20261212-layoutfix4"></script>
 <script src="/command-center-articles.js?v=20261218-direct2" defer></script>
 <script src="/command-center-articles-smart.js?v=20261218-smart1" defer></script>
+<script src="/command-center-article-crop.js?v=20261218-crop1" defer></script>
 <script src="/command-center-ui.js?v=2"></script>
 <script src="/site-visual-editor.js" defer></script>
 <script src="/command-center-navigation.js?v=20261218-articles1"></script>
@@ -896,4 +897,22 @@ html,body,.layout,.maincol,.main{width:100%!important;max-width:none!important;m
 #articlesWorkspace .article-auto-url{display:flex;flex-direction:column;gap:5px;margin-top:10px;padding:10px 12px;border:1px solid #e2eaf1;border-radius:8px;background:#f7fafc;font-size:9px;color:#62778b}
 #articlesWorkspace .article-auto-url span{overflow-wrap:anywhere;color:#1769a6}
 </style>
-</body></html>
+
+<style id="aemet-article-crop-ui">
+#articlesWorkspace #articleRecropButton{margin-top:6px}
+.aemet-crop-overlay{position:fixed;inset:0;z-index:100000;background:rgba(5,18,34,.78);display:grid;place-items:center;padding:18px}
+.aemet-crop-dialog{width:min(760px,100%);max-height:94vh;overflow:auto;background:#fff;border-radius:16px;padding:18px;box-shadow:0 24px 90px rgba(0,0,0,.35);color:#18344e}
+.aemet-crop-dialog header,.aemet-crop-dialog footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.aemet-crop-dialog header b{display:block;font-size:16px}.aemet-crop-dialog header small{display:block;color:#6c8093;margin-top:4px;font-size:12px}
+.aemet-crop-dialog header button{border:0;background:#eef3f8;border-radius:9px;width:34px;height:34px;font-size:22px;color:#24425f}
+.aemet-crop-stage{width:100%;max-height:58vh;margin:16px auto;background:#eaf0f5;display:grid;place-items:center;overflow:hidden;border-radius:10px}
+.aemet-crop-stage canvas{display:block;width:100%;max-height:58vh;object-fit:contain;touch-action:none;cursor:grab}
+.aemet-crop-stage canvas:active{cursor:grabbing}
+.aemet-crop-tools{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:12px 0}
+.aemet-crop-tools label{display:grid;gap:5px;font-size:11px;font-weight:700;color:#536a80}
+.aemet-crop-tools select{padding:8px;border:1px solid #dbe4ed;border-radius:7px;background:#fff;color:#1d3b57}
+.aemet-crop-tools input{width:min(220px,42vw);accent-color:#1478c8}
+.aemet-crop-tools button,.aemet-crop-dialog footer button{padding:9px 13px;border-radius:8px;border:1px solid #dbe4ed;background:#f7fafc;color:#294660;font-weight:700;font-size:12px}
+.aemet-crop-dialog footer [data-apply]{background:#126fba;color:#fff;border-color:#126fba}
+@media(max-width:560px){.aemet-crop-overlay{padding:8px}.aemet-crop-dialog{padding:12px}.aemet-crop-tools{gap:8px}.aemet-crop-tools label{width:100%}.aemet-crop-tools input{width:100%}}
+</style></body></html>
