@@ -112,6 +112,29 @@ async function contentWrite(env,data,sha,message){
 async function api(context){
   const {request,env}=context, url=new URL(request.url), rawPath=context.params.path, parts=(Array.isArray(rawPath)?rawPath:(typeof rawPath==="string"?rawPath.split("/"):[])).filter(Boolean);
   const route=parts.join("/"), method=request.method;
+  // Public, anonymous engagement counters for published website content.
+  if(route==="engagement"&&(method==="GET"||method==="POST")){
+    if(!env.DB)return json({error:"Engagement storage is temporarily unavailable."},503);
+    const input=method==="POST"?await request.json().catch(()=>({})):Object.fromEntries(url.searchParams.entries());
+    const type=safeText(input.type,12),target=safeText(input.id,100),action=safeText(input.action,12);
+    if(!["article","service"].includes(type)||! /^[a-zA-Z0-9_-]{1,100}$/.test(target))return json({error:"Choose a valid article or service."},400);
+    const token=safeText(request.headers.get("X-AEmet-Visitor"),120);
+    if(token.length<16)return json({error:"A visitor identifier is required."},400);
+    const ip=request.headers.get("CF-Connecting-IP")||"unknown";
+    const bytes=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(token+"|"+ip));
+    const visitorHash=Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,"0")).join("");
+    if(method==="POST"){
+      if(!originOK(request))return json({error:"Invalid request origin."},403);
+      if(action==="like")await env.DB.prepare("INSERT OR IGNORE INTO site_engagement(target_type,target_id,action,visitor_hash,created_at) VALUES(?,?, 'like',?,?)").bind(type,target,visitorHash,now()).run();
+      else if(action==="unlike")await env.DB.prepare("DELETE FROM site_engagement WHERE target_type=? AND target_id=? AND action='like' AND visitor_hash=?").bind(type,target,visitorHash).run();
+      else if(action==="share")await env.DB.prepare("INSERT OR IGNORE INTO site_engagement(target_type,target_id,action,visitor_hash,created_at) VALUES(?,?, 'share',?,?)").bind(type,target,visitorHash,now()).run();
+      else return json({error:"Unsupported engagement action."},400);
+    }
+    const rows=await env.DB.prepare("SELECT action,COUNT(*) AS total FROM site_engagement WHERE target_type=? AND target_id=? GROUP BY action").bind(type,target).all();
+    const counts={likes:0,shares:0};for(const row of rows.results||[])if(row.action==="like")counts.likes=Number(row.total||0);else if(row.action==="share")counts.shares=Number(row.total||0);
+    const own=await env.DB.prepare("SELECT 1 AS liked FROM site_engagement WHERE target_type=? AND target_id=? AND action='like' AND visitor_hash=?").bind(type,target,visitorHash).first();
+    return json({ok:true,counts,liked:!!own});
+  }
   // Public customer reviews are moderated before they appear on the website.
   if(route==="reviews"&&method==="GET"){
     if(!env.DB)return json({error:"Reviews are temporarily unavailable."},503);
