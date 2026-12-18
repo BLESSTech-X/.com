@@ -18,13 +18,13 @@ async function githubToken(env){
   githubTokenPromise=(async()=>{
     const appId=env.GITHUB_APP_ID,installation=env.GITHUB_INSTALLATION_ID,privateKey=env.GITHUB_APP_PRIVATE_KEY;
     if(!appId||!installation||!privateKey) throw new Error("GitHub App credentials are not configured");
-    const b64=o=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/=/g,"").replace(/\\+/g,"-").replace(/\\//g,"_");
-    const pem=privateKey.replace(/\\\\n/g,"\\n").replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----|\\s/g,"");
+    const b64=o=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/=/g,"").replace(/\+/g,"-").replace(/\//g,"_");
+    const pem=privateKey.replace(/\\n/g,"\n").replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----|\s/g,"");
     const der=Uint8Array.from(atob(pem),c=>c.charCodeAt(0));
     const key=await crypto.subtle.importKey("pkcs8",der,{name:"RSASSA-PKCS1-v1_5",hash:"SHA-256"},false,["sign"]);
     const iat=Math.floor(Date.now()/1000)-30,header=b64({alg:"RS256",typ:"JWT"}),body=b64({iss:appId,iat,exp:iat+540});
     const unsigned=header+"."+body,sig=await crypto.subtle.sign("RSASSA-PKCS1-v1_5",key,new TextEncoder().encode(unsigned));
-    const jwt=unsigned+"."+btoa(String.fromCharCode(...new Uint8Array(sig))).replace(/=/g,"").replace(/\\+/g,"-").replace(/\\//g,"_");
+    const jwt=unsigned+"."+btoa(String.fromCharCode(...new Uint8Array(sig))).replace(/=/g,"").replace(/\+/g,"-").replace(/\//g,"_");
     const response=await fetch("https://api.github.com/app/installations/"+installation+"/access_tokens",{method:"POST",headers:{authorization:"Bearer "+jwt,accept:"application/vnd.github+json","x-github-api-version":"2022-11-28","user-agent":"AEmet-Command-Centre"}});
     if(!response.ok) throw new Error("GitHub installation token request failed ("+response.status+")");
     const data=await response.json();
