@@ -192,8 +192,12 @@ async function sendQuoteEmail(q,returnCustomerId=""){const d=data(q);if(!d.email
  const w=targetWindow||window.open("","_blank");
  if(!w){alert("Your browser blocked the quotation print window. Allow pop-ups for this site, then try again.");return;}
  try{
-  w.document.open();w.document.write(html);w.document.close();w.focus();
-  setTimeout(()=>{try{w.focus();w.print();}catch(err){alert("The quotation opened, but printing could not start. Use Ctrl+P in the quotation window.");}},700);
+  const blob=new Blob([html],{type:"text/html;charset=utf-8"}),url=URL.createObjectURL(blob);
+  let printed=false;
+  const startPrint=()=>{if(printed)return;printed=true;try{w.focus();w.print();}catch(err){alert("The quotation opened, but printing could not start. Use the browser menu and choose Print.");}setTimeout(()=>URL.revokeObjectURL(url),60000);};
+  w.addEventListener("load",()=>setTimeout(startPrint,350),{once:true});
+  w.location.replace(url);
+  setTimeout(()=>{if(!printed&&w&&!w.closed)startPrint();},2500);
  }catch(err){try{w.close();}catch(_){}alert("Could not prepare the quotation for printing: "+err.message);}
 
 }
